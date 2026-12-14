@@ -1,8 +1,9 @@
 # Baseline CV/JD text similarity service.
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
+from documents import extract_text
 from pydantic import BaseModel, Field
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+from screening_model import score_cvs
 
 
 # Create the standalone API application; this module does not call the Node backend.
@@ -51,19 +52,11 @@ def health() -> dict[str, str]:
 # Validate input and serialize output with the declared response model.
 @app.post("/screen", response_model=ScreeningResponse)
 def screen_candidates(request: ScreeningRequest) -> ScreeningResponse:
-    # Fit the job description and candidate texts in the same vocabulary.
-    documents = [
-        request.job_description,
-        *(candidate.cv_text for candidate in request.candidates),
-    ]
-    # Calculate TF-IDF weights for this request; no pretrained model is loaded.
-    vectors = TfidfVectorizer().fit_transform(documents)
-    # Compare row zero (the job description) with the remaining CV rows.
-    scores = cosine_similarity(vectors[0:1], vectors[1:]).flatten()
+    scores = score_cvs(request.job_description, [c.cv_text for c in request.candidates])
 
     # Pair scores with candidates and sort from highest similarity to lowest.
     ranked_candidates = sorted(
-        zip(request.candidates, scores.tolist()),
+        zip(request.candidates, scores),
         key=lambda candidate_and_score: candidate_and_score[1],
         reverse=True,
     )
@@ -80,3 +73,18 @@ def screen_candidates(request: ScreeningRequest) -> ScreeningResponse:
             for candidate, score in ranked_candidates
         ],
     )
+
+
+@app.post("/extract")
+async def extract_resume(request: Request) -> dict[str, str]:
+    content = bytearray()
+    async for chunk in request.stream():
+        if len(content) + len(chunk) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="File too large")
+        content.extend(chunk)
+    try:
+        text = await run_in_threadpool(extract_text, bytes(content))
+    except Exception as exc:
+        # Malformed, encrypted and image-only resumes need human review.
+        raise HTTPException(status_code=422, detail="Manual review required") from exc
+    return {"text": text}

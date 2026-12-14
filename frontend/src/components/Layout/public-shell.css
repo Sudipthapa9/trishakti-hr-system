@@ -2,15 +2,9 @@
 @reference "../../index.css";
 /* arrange the contained elements; set text hierarchy and readability; apply the intended surface or text colors; control dimensions. */
 .public-site {
-  --primary: #194e65;
-  --primary-foreground: #fff;
-  --color-action-primary: #194e65;
-  --color-action-primary-hover: #133d50;
-  --background: #fff8ef;
-  --color-bg-canvas: #fff8ef;
   min-height: 100svh;
-  background: #fff8ef;
-  color: #2a3029;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
   font-family: Inter, "Segoe UI", sans-serif;
   font-size: 14px;
   display: flex;
@@ -24,15 +18,15 @@
   gap: 24px;
   min-height: 64px;
   padding: 12px 40px;
-  border-bottom: 1px solid #dedbd1;
-  background: #f3eee4;
+  border-bottom: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .public-brand {
   text-decoration: none;
   font-size: 18px;
   font-weight: 650;
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 /* arrange the contained elements; set spacing between this region and its content; set text hierarchy and readability. */
 .public-header nav {
@@ -44,11 +38,11 @@
 /* apply the intended surface or text colors. */
 .public-header nav > a {
   text-decoration: none;
-  color: #526052;
+  color: var(--color-text-secondary);
 }
 /* set spacing between this region and its content. */
 .public-header nav > a:first-child {
-  border-bottom: 2px solid #194e65;
+  border-bottom: 2px solid var(--color-action-primary);
   padding: 12px 0;
 }
 /* position this element relative to its surrounding layout. */
@@ -60,7 +54,7 @@
   list-style: none;
   cursor: pointer;
   font-size: 12px;
-  color: #526052;
+  color: var(--color-text-secondary);
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors; position this element relative to its surrounding layout; control dimensions. */
 .public-header details p {
@@ -71,7 +65,7 @@
   width: 240px;
   padding: 18px;
   background: white;
-  border: 1px solid #dedbd1;
+  border: 1px solid var(--color-border-default);
   border-radius: 6px;
   line-height: 1.5;
 }
@@ -88,14 +82,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background: #e1dccf;
+  background: var(--color-action-soft);
   padding: 48px 40px;
   margin-top: auto;
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .public-footer .public-brand {
   font-size: 14px;
-  color: #527153;
+  color: var(--color-action-text);
 }
 /* arrange the contained elements; set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .public-footer > div {
@@ -103,12 +97,12 @@
   gap: 22px;
   flex-wrap: wrap;
   font-size: 10px;
-  color: #7a8473;
+  color: var(--color-text-secondary);
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .public-footer small {
   font-size: 10px;
-  color: #89927e;
+  color: var(--color-text-secondary);
 }
 /* define the visual boundary or interaction treatment. */
 .public-footer a {
@@ -117,7 +111,7 @@
 /* apply the intended surface or text colors. */
 .public-site [data-slot="input"],
 .public-site [data-slot="textarea"] {
-  background: #fff8ef;
+  background: var(--color-bg-canvas);
   border-radius: 4px;
 }
 /* set text hierarchy and readability. */
@@ -130,7 +124,7 @@
   flex-wrap: wrap;
   gap: 10px;
   font-size: 11px;
-  color: #6d7d6b;
+  color: var(--color-text-secondary);
 }
 /* arrange the contained elements; set spacing between this region and its content; apply the intended surface or text colors. */
 .job-metadata span {
@@ -138,13 +132,13 @@
   align-items: center;
   gap: 4px;
   padding: 3px 6px;
-  background: #edf0e4;
+  background: var(--color-tint);
   border-radius: 4px;
 }
 /* apply the intended surface or text colors. */
 .job-metadata span + span {
-  background: #e9eeef;
-  color: #5c7984;
+  background: var(--color-action-soft);
+  color: var(--color-action-text);
 }
 @media (max-width: 800px) {
   /* Viewport-specific adjustment: set spacing between this region and its content. */

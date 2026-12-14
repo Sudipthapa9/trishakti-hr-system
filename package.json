@@ -1,0 +1,10 @@
+{
+  "name": "trishakti-hr-system",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test:screening": "node scripts/dev.mjs --screening-test",
+    "test": "npm --prefix backend test && npm --prefix frontend test && node scripts/dev.mjs --test"
+  }
+}

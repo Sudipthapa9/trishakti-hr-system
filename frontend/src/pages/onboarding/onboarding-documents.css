@@ -1,7 +1,7 @@
 .onboarding-documents {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #dedfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
@@ -12,15 +12,15 @@
   justify-content: space-between;
   gap: 10px;
   padding: 16px 20px;
-  background: #faf4ea;
-  border-bottom: 1px solid #e9e4da;
+  background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border-default);
 }
 .onboarding-documents h2 {
   font-size: 13px;
   font-weight: 500;
 }
 .onboarding-documents header button {
-  color: #194e65;
+  color: var(--color-action-primary);
   font-size: 11px;
 }
 .onboarding-documents-content {
@@ -29,7 +29,7 @@
 .onboarding-documents-content > p {
   font-size: 10px;
   line-height: 1.6;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-document-upload {
   display: flex;
@@ -55,7 +55,7 @@
 }
 .onboarding-document-empty > p {
   font-size: 10px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-document-empty button {
   min-height: 64px;
@@ -71,9 +71,9 @@
 }
 .onboarding-document-grid > div {
   padding: 12px;
-  border: 1px solid #e6e2d9;
+  border: 1px solid var(--color-border-default);
   border-radius: 5px;
-  background: #fffaf4;
+  background: var(--color-bg-surface);
 }
 .onboarding-document-grid p {
   font-size: 11px;

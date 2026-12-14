@@ -1,3 +1,4 @@
+import { AuthLanding } from "@/pages/auth/auth-landing";
 /**
  * Declares public and authenticated routes. Layout and authentication behavior live in their own modules.
  */
@@ -16,7 +17,6 @@ import {
   CommunicationRoute,
   OfferGenerationRoute,
 } from "@/routes/workspace-pages";
-import { CandidateAnalysisPage } from "@/pages/screening/candidate-analysis-page";
 import { InterviewsPage } from "@/pages/interviews/interviews-page";
 import { OnboardingPage } from "@/pages/onboarding/onboarding-page";
 import { EmployeeRecordPage } from "@/pages/employees/employee-record-page";
@@ -34,6 +34,9 @@ export default function App() {
       {/* Declare this URL match or nested layout boundary. */}
       <Route element={<AuthSessionGate />}>
         {/* Declare this URL match or nested layout boundary. */}
+        <Route path="/sign-up" element={<AuthLanding key="signup" mode="signup" />} />
+        <Route path="/forgot-password" element={<AuthLanding key="forgot" mode="forgot" />} />
+        <Route path="/reset-password" element={<AuthLanding key="reset" mode="reset" />} />
         <Route path="/404" element={<PublicNotFoundPage />} />
         {/* Declare this URL match or nested layout boundary. */}
         <Route path="/careers" element={<CareersPage />} />
@@ -76,7 +79,7 @@ export default function App() {
             {/* Declare this URL match or nested layout boundary. */}
             <Route
               path="/screening/:candidateId"
-              element={<CandidateAnalysisPage />}
+              element={<Navigate to="/screening" replace />}
             />
             {/* Declare this URL match or nested layout boundary. */}
             <Route path="/interviews" element={<InterviewsPage />} />

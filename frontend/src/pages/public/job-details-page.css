@@ -26,14 +26,14 @@
 .public-job-intro > p {
   font-size: 16px;
   line-height: 1.7;
-  color: #7c8674;
+  color: var(--color-text-secondary);
   margin: 20px 0 30px;
 }
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .public-job-section {
   padding: 24px;
-  background: #fffdf7;
-  border: 1px solid #f0eadc;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
   margin-bottom: 30px;
 }
 /* arrange the contained elements; set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
@@ -42,18 +42,18 @@
   gap: 8px;
   align-items: center;
   font-size: 19px;
-  color: #333c30;
+  color: var(--color-text-primary);
 }
 /* apply the intended surface or text colors; control dimensions. */
 .public-job-section h2 svg {
   width: 20px;
-  color: #6c8b94;
+  color: var(--color-action-text);
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .public-job-section p,
 .public-job-section li {
   font-size: 13px;
-  color: #89917e;
+  color: var(--color-text-secondary);
   line-height: 1.7;
   margin-top: 14px;
 }
@@ -67,21 +67,21 @@
 }
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .public-application {
-  background: #fffdf8;
+  background: var(--color-bg-surface);
   padding: 24px;
-  border: 1px solid #ece5d6;
+  border: 1px solid var(--color-border-default);
   border-radius: 4px;
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .public-application > h2 {
   font-size: 23px;
-  color: #323c2c;
+  color: var(--color-text-primary);
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .public-application > p {
   font-size: 12px;
   line-height: 1.5;
-  color: #8a9380;
+  color: var(--color-text-secondary);
   margin-top: 8px;
 }
 /* arrange the contained elements; set spacing between this region and its content. */
@@ -93,11 +93,11 @@
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .public-application label {
   font-size: 11px;
-  color: #6d7864;
+  color: var(--color-text-secondary);
 }
 /* apply the intended surface or text colors. */
 .public-application label > span {
-  color: #c97873;
+  color: var(--color-status-danger);
 }
 /* set text hierarchy and readability; control dimensions. */
 .public-application input {
@@ -124,8 +124,8 @@
   gap: 8px;
   min-height: 125px;
   position: relative;
-  border: 1px dashed #b8bead;
-  background: #fff8ef;
+  border: 1px dashed var(--color-control-border);
+  background: var(--color-bg-canvas);
   cursor: pointer;
   padding: 16px;
   text-align: center;
@@ -140,7 +140,7 @@
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .public-resume-upload small {
   font-size: 10px;
-  color: #9a9f8e;
+  color: var(--color-text-secondary);
 }
 /* position this element relative to its surrounding layout; control dimensions. */
 .public-resume-upload input {
@@ -153,7 +153,7 @@
 }
 /* Focus feedback: define the visual boundary or interaction treatment. */
 .public-resume-upload:focus-within {
-  outline: 2px solid #194e65;
+  outline: 2px solid var(--color-action-primary);
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 /* set spacing between this region and its content. */

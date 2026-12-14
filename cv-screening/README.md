@@ -1,35 +1,8 @@
 # CV Screening Service
 
-This standalone Python service ranks **already-extracted CV text** against a
-job description using TF-IDF and cosine similarity. It does not load a
-pre-trained model, extract text from PDF/DOCX files, or make hiring decisions.
+From the project root, run `npm run dev` to launch the frontend, Express API and this local Python service. See http://127.0.0.1:8000/docs for the API and http://127.0.0.1:8000/health for readiness.
 
-## Run locally
-
-From this folder, create and activate a virtual environment, then install the
-dependencies:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m uvicorn app:app --reload --host 127.0.0.1 --port 8000
-```
-
-The API is available at `http://127.0.0.1:8000`. Interactive API documentation
-is at `http://127.0.0.1:8000/docs`.
-
-## Run with Docker Compose
-
-From the repository root:
-
-```powershell
-docker compose up --build cv-screening
-```
-
-The service is published only on localhost at `http://127.0.0.1:8000`.
-Other services on the Compose network can reach it at
-`http://cv-screening:8000`.
+The protected Express route reads a job’s attached CVs one at a time. POST /extract accepts raw PDF or DOCX bytes up to 10 MiB. It returns text or flags a file for manual review. Scanned images without text, encrypted PDFs, PDFs over 50 pages and documents beyond the 100,000-character limit need manual review. Keep this internal service bound to loopback. It does not store files or decide which candidates advance.
 
 ## Screen candidates
 

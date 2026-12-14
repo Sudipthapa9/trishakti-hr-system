@@ -26,14 +26,14 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #c3ebcc;
-  color: #547957;
+  background: var(--color-status-success-bg);
+  color: var(--color-action-text);
   margin: 0 auto 40px;
 }
 /* set spacing between this region and its content; apply the intended surface or text colors; control dimensions. */
 .confirmation-check svg {
-  background: #517653;
-  color: #cce9cd;
+  background: var(--color-action-primary);
+  color: var(--color-status-success-bg);
   padding: 5px;
   border-radius: 50%;
   width: 44px;
@@ -42,7 +42,7 @@
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .application-confirmation h1 {
   font-size: 44px;
-  color: #194e65;
+  color: var(--color-action-primary);
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1.2;
@@ -51,20 +51,20 @@
 .application-confirmation > section > p {
   font-size: 16px;
   line-height: 1.7;
-  color: #7e887a;
+  color: var(--color-text-secondary);
   margin-top: 28px;
 }
 /* arrange the contained elements; set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .confirmation-reference {
   display: block;
   margin-top: 16px;
-  color: #899681;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .confirmation-next {
-  background: #f3eee5;
-  border: 1px solid #dcded2;
+  background: var(--color-tint);
+  border: 1px solid var(--color-border-default);
   border-radius: 7px;
   margin-top: 56px;
   padding: 24px;
@@ -81,7 +81,7 @@
   align-items: flex-start;
   gap: 12px;
   margin-top: 18px;
-  color: #6f8a6c;
+  color: var(--color-action-text);
 }
 /* set spacing between this region and its content. */
 .confirmation-next > div > svg {
@@ -92,13 +92,13 @@
 .confirmation-next p {
   font-size: 12px;
   line-height: 1.5;
-  color: #89917f;
+  color: var(--color-text-secondary);
 }
 /* arrange the contained elements; set text hierarchy and readability; apply the intended surface or text colors. */
 .confirmation-next strong {
   display: block;
   font-size: 13px;
-  color: #626e5b;
+  color: var(--color-text-secondary);
   font-weight: 600;
 }
 /* arrange the contained elements. */

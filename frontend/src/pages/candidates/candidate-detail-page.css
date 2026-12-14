@@ -1,13 +1,13 @@
 @reference "../../index.css";
 .candidate-detail-page {
-  color: #292d29;
+  color: var(--color-text-primary);
 }
 .candidate-back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   justify-self: start;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .candidate-back-link svg {
@@ -23,7 +23,7 @@
 }
 .candidate-profile-heading > div > p {
   margin-bottom: 6px;
-  color: #8a929a;
+  color: var(--color-text-secondary);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -36,7 +36,7 @@
 .candidate-profile-heading > div > span {
   display: block;
   margin-top: 7px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 .candidate-profile-layout {
@@ -53,9 +53,9 @@
 .candidate-identity-panel,
 .candidate-edit-panel {
   padding: 24px;
-  border: 1px solid #e1dfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
-  background: #fffdf8;
+  background: var(--color-bg-surface);
 }
 .candidate-identity-panel {
   display: flex;
@@ -69,8 +69,8 @@
   margin-bottom: 16px;
 }
 .candidate-profile-avatar [data-slot="avatar-fallback"] {
-  color: #194e65;
-  background: #e7eeec;
+  color: var(--color-action-primary);
+  background: var(--color-action-soft);
   font-size: 26px;
   font-weight: 600;
 }
@@ -80,7 +80,7 @@
 }
 .candidate-profile-type {
   margin-top: 5px;
-  color: #8a929a;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .candidate-contact {
@@ -89,7 +89,7 @@
   width: 100%;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #e8e4db;
+  border-top: 1px solid var(--color-border-default);
   text-align: left;
 }
 .candidate-contact a,
@@ -101,10 +101,10 @@
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 12px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .candidate-contact a {
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 .candidate-contact svg,
 .candidate-profile-meta svg {
@@ -118,7 +118,7 @@
   width: 100%;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid #e8e4db;
+  border-top: 1px solid var(--color-border-default);
 }
 .candidate-profile-meta p {
   font-size: 11px;
@@ -129,7 +129,7 @@
 }
 .candidate-edit-panel > p {
   margin: 10px 0 16px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -166,19 +166,19 @@
 }
 .candidate-applications-panel > header p {
   margin-top: 5px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .candidate-applications-panel > header > span {
   border-radius: 12px;
   padding: 4px 10px;
-  background: #eeeae1;
-  color: #737b86;
+  background: var(--color-border-default);
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .candidate-application-card {
   overflow: hidden;
-  border: 1px solid #e1dfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
@@ -202,8 +202,8 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: #edf2f2;
-  color: #194e65;
+  background: var(--color-tint);
+  color: var(--color-action-primary);
 }
 .candidate-application-position svg {
   width: 17px;
@@ -215,7 +215,7 @@
 }
 .candidate-application-position p {
   margin-top: 5px;
-  color: #8a929a;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .candidate-application-meta {
@@ -225,14 +225,14 @@
   gap: 8px;
   padding: 0 20px 18px;
   font-size: 10px;
-  color: #8a929a;
+  color: var(--color-text-secondary);
 }
 .candidate-cv-received {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   margin-left: auto;
-  color: #527665;
+  color: var(--color-action-text);
 }
 .candidate-cv-received svg {
   width: 13px;
@@ -240,12 +240,12 @@
 }
 .candidate-stage-panel {
   padding: 0 20px;
-  border-top: 1px solid #eeeae2;
-  background: #fffdf8;
+  border-top: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
 }
 .candidate-stage-panel label {
   font-size: 11px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .candidate-stage-panel select {
   min-width: 0;
@@ -258,11 +258,11 @@
 }
 .candidate-submission-details {
   padding: 16px 20px;
-  border-top: 1px solid #eeeae2;
+  border-top: 1px solid var(--color-border-default);
 }
 .candidate-submission-details summary {
   cursor: pointer;
-  color: #194e65;
+  color: var(--color-action-primary);
   font-size: 12px;
 }
 .candidate-submission-details dl {
@@ -281,7 +281,7 @@
   margin-top: 10px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 1.8;
 }
@@ -292,13 +292,13 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  border-top: 1px solid #eeeae2;
-  background: #faf6ee;
+  border-top: 1px solid var(--color-border-default);
+  background: var(--color-bg-canvas);
 }
 .candidate-application-card > footer > span {
   overflow-wrap: anywhere;
   font-size: 10px;
-  color: #8a929a;
+  color: var(--color-text-secondary);
 }
 .candidate-application-card > footer button {
   font-size: 11px;
@@ -308,16 +308,16 @@
   justify-items: center;
   gap: 12px;
   padding: 50px 24px;
-  border: 1px dashed #dedfd6;
+  border: 1px dashed var(--color-border-default);
   border-radius: 9px;
-  background: #fffdf8;
+  background: var(--color-bg-surface);
   text-align: center;
 }
 .candidate-applications-empty > svg {
-  color: #8a929a;
+  color: var(--color-text-secondary);
 }
 .candidate-applications-empty p {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 @media (max-width: 900px) {

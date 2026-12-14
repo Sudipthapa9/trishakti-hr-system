@@ -16,82 +16,46 @@ frontend/                React, TypeScript, and Vite application
 cv-screening/            Standalone Python text-similarity API
 infrastructure/          Legacy Keycloak stack configuration (see below)
 keycloak-export/         Private local identity backup; ignored by Git
-docker-compose.yml       Main stack: databases, Keycloak, and screening
+package.json             Root development and test commands
+scripts/dev.mjs          Local process launcher
+docker-compose.yml       Optional legacy development services
 ```
 
-## Prerequisites
+## Run locally
 
-- Node.js 20 or newer
-- npm
-- Docker Desktop with Docker Compose
-- A local Keycloak development configuration
+Install Node.js 22.13+ with npm and Python 3.12–3.14 with pip and venv. Configure backend/.env from backend/.env.example with the existing Supabase PostgreSQL connection and Brevo settings. A new database needs the numbered backend migrations in order. The launcher never runs migrations or imports users.
 
-## Local Setup
+From the project root:
 
-Run Docker Compose commands from the repository root using the root `docker-compose.yml`. Install npm dependencies separately in `backend/` and `frontend/`; there is no root npm application.
-
-`infrastructure/keycloak/docker-compose.yml` belongs to an older, separate stack. Its `keycloak-keycloak-1` and `keycloak-postgres-1` containers were still running during the 2 November 2026 cleanup. Keep that configuration until its users and database have been reviewed for retirement. Do not remove its volumes merely to tidy the project.
-
-1. Create local environment files from the documented variable names. Keep real values only in ignored `.env` files.
-2. Start the local infrastructure:
-
-   ```bash
-   docker compose up -d postgres app-postgres keycloak
-   ```
-
-3. Start the backend:
-
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
-
-4. Start the frontend in a second terminal:
-
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-The development services use these local addresses:
-
-- Frontend: `http://localhost:5173`
-- Backend: `http://localhost:4000`
-- Keycloak: `http://localhost:8080`
-
-The ports and URLs are development defaults. Do not expose them as production configuration.
-
-## Review local sign-in before switching
-
-Keycloak remains the default. To preview the local form in PowerShell, run these commands in a new terminal.
-
-```powershell
-cd frontend
-$env:VITE_AUTH_MODE = "local"
+```sh
 npm run dev
 ```
 
-Open http://localhost:5173/ and inspect the form. Close this terminal to discard the override. Signing in and saving a password require migration 012. Do not activate accounts during a preview.
+The first run installs missing npm packages and creates cv-screening/.venv. Allow time for the Python wheels to install. Subsequent starts reuse the environment. Set PYTHON to a Python executable path if it is not on PATH. Keep the default development ports free. Open http://localhost:5173/ once the ready message appears. The Express API uses port 4000 and the local Python service uses http://127.0.0.1:8000/health. Press Ctrl+C in the running terminal to stop the group.
 
-### Permission checks
+No Docker daemon is required. Supabase and Brevo still need internet access. The optional Compose files and retired identity volumes are retained for recovery. Do not run Compose alongside the local launcher on the same ports.
 
-With the local Compose app database running on port 5433, run the integration test from the repository root. It uses a temporary schema inside a rolled-back transaction and a test signing key.
+## Staff accounts
 
-```powershell
-cd backend
-$env:TEST_LOCAL_AUTH = "1"
-node --env-file=../.env --test tests/local-auth.test.js
-```
+Run migrations 012 and 013 in order on a fresh application database after the business migrations. For the one-time transition from the legacy realm, run `node scripts/import-accounts.js` from backend with the original project identity database running. This applies both migrations and verifies each subject, username, status and business role in one transaction. It does not copy passwords. Leave the legacy profile stopped after migration.
 
-### Rollout after review
+Apply `backend/migrations/014_recovery_email.sql` after migration 013 or the legacy import. New registrations supply a recovery address. Confirm the address belongs to the staff member before assigning privileges. For imported users, verify identity and set the address from a private terminal in backend with `node scripts/account.js email USERNAME address@example.com`.
 
-1. Apply `backend/migrations/012_local_auth.sql` to the approved application database. Keep the private schema outside the public API. Set `FRONTEND_ORIGIN` to the exact browser origin. Use same-site HTTPS and `NODE_ENV=production` in production.
-2. Set `LOCAL_AUTH_ENABLED=true` and restart the backend. Set `VITE_AUTH_MODE=local` and restart or rebuild the frontend. Keep Keycloak running with `ALLOW_KEYCLOAK=true`. Each existing user verifies their account once and sets a new password. Their subject ID and effective app roles come from the signed token. Existing accounts cannot be overwritten through activation.
-3. Compare each user's access with Keycloak. HR and HR Head have workspace access. A manager alone or an account without an HR role sees pending access. The HR-only and manager-only test endpoints require their exact roles.
-4. Roles are copied once. During coexistence, apply role changes and suspensions in both systems and revoke affected local sessions. Local passwords and accounts currently require administrator support for recovery and provisioning. Verify those procedures and real user logins before retiring Keycloak.
-5. After verification, disable token access with `ALLOW_KEYCLOAK=false` and hide activation with `VITE_ALLOW_ACTIVATION=false`. Keep the original identity database for rollback. To restore the old UI, enable Keycloak on the backend and set `VITE_AUTH_MODE=keycloak` on the frontend.
+Run `npm run email:check` to check Brevo without sending mail. Set FRONTEND_ORIGIN to the exact browser origin users can reach from their email client. The default localhost link only works on the development machine. **Forgot password?** sends a single-use link valid for 20 minutes, with a two-minute cooldown. Saving a password revokes current sessions and outstanding setup codes.
+
+From a private terminal in backend:
+
+- `node scripts/account.js list` shows users, roles and password setup status.
+- `node scripts/account.js code USERNAME` creates a private emergency reset link valid for 20 minutes. Verify the account owner before sharing that link. Saving the new password invalidates previous sessions.
+- New signups start without privileges. Verify staff identity before assigning roles with `node scripts/account.js roles USERNAME hr hr-head`. This replaces the entire role list. Use `none` to remove access. A manager alone has no HR workspace access.
+
+Set FRONTEND_ORIGIN to the exact frontend origin. Use same-site HTTPS and NODE_ENV=production in production.
+
+## Tests
+
+After setup, run `npm test` at the root. Account and role tests use an in-memory PostgreSQL instance with synthetic data. Seven older business integration tests require a dedicated test database and are disabled by default. Do not enable RUN_DATABASE_TESTS against the shared application database.
+
+With the local services running, run `npm run test:screening` from another terminal to exercise the authenticated Express route against the Python service with synthetic PDF, DOCX, blank and missing CVs.
 
 ## Secret Safety
 
@@ -115,7 +79,7 @@ The last command is a review aid, not proof that a value is safe. Inspect every 
 
 ## Current Scope
 
-The MVP focuses on authentication and RBAC, job management, candidate management, CV upload and metadata, TF-IDF plus cosine-similarity screening, required-skill checks, interviews, communication, offer generation, onboarding, employee record creation, security, testing, and documentation.
+The MVP focuses on authentication and RBAC, job management, candidate management, CV upload and metadata, TF-IDF plus cosine-similarity screening, job-specific skills, interviews, communication, offer generation, onboarding, employee record creation, security, testing, and documentation.
 
 Payroll, attendance, performance management, contract renewal, full offboarding, external job-platform integrations, and advanced analytics remain future enhancements.
 
@@ -125,8 +89,10 @@ The MVP uses:
 
 - TF-IDF to represent CV and job-description text
 - Cosine similarity to calculate relevance
-- Explicit required-skill checks and configurable business weighting
+- Vacancy title, description, responsibilities and skill names as the reference text
 - HR review as the final decision step
+
+In **CV Screening**, select a job with a description, responsibilities or skills and click **Run screening**. Each request considers up to 100 applications for a single vacancy. Unreadable or missing files require manual review. Scores are computed on demand without saving extracted text or changing stages. Scores measure word overlap, not hiring probability. Skill weights are not applied.
 
 The MVP does not train or call a GPT, BERT, Llama, or other generative model for candidate decisions.
 

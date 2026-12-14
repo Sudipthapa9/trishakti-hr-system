@@ -22,17 +22,14 @@ app.use((req, res, next) => {
 });
 // Parse JSON before validation and route handlers inspect req.body.
 app.use(express.json());
-if (process.env.LOCAL_AUTH_ENABLED === "true") {
-  app.use("/api/auth", require("./routes/auth.routes"));
-} else {
-  app.get("/api/auth/session", (req, res) => res.sendStatus(401));
-}
+app.use("/api/auth", require("./routes/auth.routes"));
 
 // Mount the protected verification routes under one API prefix.
 app.use("/api/test", testRoutes);
 
 // Mount the jobs routes under one API prefix.
 app.use("/api/jobs", jobsRoutes);
+app.use("/api/screening", require("./routes/screening.routes"));
 app.use("/api/applications", applicationsRoutes);
 app.use("/api/candidates", candidatesRoutes);
 app.use("/api/communications", communicationsRoutes);

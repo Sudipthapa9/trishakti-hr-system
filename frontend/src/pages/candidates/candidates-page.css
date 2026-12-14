@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 20px;
-  border: 1px solid #dedfd9;
+  border: 1px solid var(--color-border-default);
   border-radius: 8px;
   background: white;
 }
@@ -51,9 +51,9 @@
 .page-candidates-candidates-page .pipeline-column {
   min-width: 0;
   padding: 12px;
-  border: 1px solid #e6e1d7;
+  border: 1px solid var(--color-border-default);
   border-radius: 12px;
-  background: #f5f1e9;
+  background: var(--color-tint);
 }
 
 .page-candidates-candidates-page .pipeline-column-heading {
@@ -79,8 +79,8 @@
   min-width: 24px;
   padding: 2px 7px;
   border-radius: 20px;
-  background: #e8e3d9;
-  color: #59605c;
+  background: var(--color-border-default);
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 
@@ -90,10 +90,10 @@
 }
 
 .page-candidates-candidates-page .pipeline-candidate-card[data-slot="card"] {
-  border: 1px solid #d9ddd9;
+  border: 1px solid var(--color-border-default);
   border-radius: 8px;
   background: white;
-  box-shadow: 0 2px 4px rgb(25 78 101 / 4%);
+  box-shadow: 0 2px 4px rgb(16 80 63 / 4%);
 }
 
 .page-candidates-candidates-page
@@ -109,7 +109,7 @@
 }
 
 .page-candidates-candidates-page .pipeline-candidate-card a:hover {
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 
 .page-candidates-candidates-page .pipeline-candidate-card [data-slot="avatar"] {
@@ -131,20 +131,20 @@
   gap: 8px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid #eeeae2;
-  color: #6b7475;
+  border-top: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
   font-size: 10px;
 }
 
 .page-candidates-candidates-page .pipeline-candidate-footer > span {
   padding: 2px 6px;
   border-radius: 4px;
-  background: #f3eee5;
+  background: var(--color-tint);
 }
 
 .page-candidates-candidates-page .pipeline-loaded-count {
   margin: 0;
-  color: #6b7475;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
@@ -161,7 +161,7 @@
 .page-candidates-candidates-page .add-candidate-panel p,
 .page-candidates-candidates-page .add-candidate-panel small,
 .page-candidates-candidates-page .pipeline-help {
-  color: #6b7475;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .page-candidates-candidates-page .add-candidate-fields {

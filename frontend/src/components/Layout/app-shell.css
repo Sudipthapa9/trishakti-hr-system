@@ -2,19 +2,7 @@
 @reference "../../index.css";
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .hr-workspace {
-  --primary: #194e65;
-  --primary-foreground: #fff;
-  --ring: #194e65;
-  --color-action-primary: #194e65;
-  --color-action-primary-hover: #133d50;
-  --background: #fff8ef;
-  --color-bg-canvas: #fff8ef;
-  --sidebar: #f0ece3;
-  --sidebar-accent: #e4e4df;
-  --sidebar-accent-foreground: #194e65;
-  --sidebar-foreground: #344d58;
-  --sidebar-border: #d9d8d2;
-  color: #242927;
+  color: var(--color-text-primary);
   font-size: 14px;
   background: var(--background);
 }
@@ -34,7 +22,7 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 /* arrange the contained elements; set text hierarchy and readability. */
 .workspace-brand strong {
@@ -53,10 +41,10 @@
 .workspace-logo {
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 40px;
   height: 40px;
-  border-radius: 7px;
-  background: #194e65;
+  border-radius: var(--radius-lg);
+  background: var(--color-action-primary);
   color: white;
   font-weight: 700;
 }
@@ -89,6 +77,8 @@
 }
 /* set text hierarchy and readability. */
 .hr-workspace [data-active="true"] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
   font-weight: 600;
 }
 /* set spacing between this region and its content. */
@@ -151,8 +141,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #dce3df;
-  color: #194e65;
+  background: var(--color-action-soft);
+  color: var(--color-action-primary);
 }
 /* apply the intended surface or text colors. */
 .workspace-inset {
@@ -166,8 +156,8 @@
   gap: 24px;
   height: 64px;
   padding: 0 32px;
-  border-bottom: 1px solid #d9d6ce;
-  background: #e5dfd3;
+  border-bottom: 1px solid var(--color-control-border);
+  background: var(--color-bg-surface);
 }
 /* set text hierarchy and readability. */
 .workspace-header-title {
@@ -182,10 +172,10 @@
   width: 290px;
   min-width: 0;
   padding: 0 12px;
-  border: 1px solid #d9d7d0;
+  border: 1px solid var(--color-control-border);
   border-radius: 20px;
-  background: #fff8ef;
-  color: #7a807c;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors; control dimensions. */
 .workspace-search [data-slot="input"] {
@@ -226,7 +216,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #cf5c5c;
+  background: var(--color-status-danger);
 }
 /* set spacing between this region and its content; apply the intended surface or text colors; position this element relative to its surrounding layout; control dimensions. */
 .workspace-header-actions details p {
@@ -243,7 +233,7 @@
 /* set spacing between this region and its content; set text hierarchy and readability. */
 .admin-panel {
   padding-left: 16px;
-  border-left: 1px solid #c9c9c0;
+  border-left: 1px solid var(--color-control-border);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -266,7 +256,7 @@
 }
 /* apply the intended surface or text colors. */
 .hr-dashboard .workspace-header {
-  background: #f6f1e8;
+  background: var(--color-tint);
 }
 /* control dimensions. */
 .hr-dashboard .workspace-brand {
@@ -279,8 +269,8 @@
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .hr-workspace [data-slot="card"] {
   background: #fff;
-  border: 1px solid #dedfd9;
-  box-shadow: 0 2px 5px #233b4610;
+  border: 1px solid var(--color-border-default);
+  box-shadow: 0 2px 5px rgb(16 80 63 / 6%);
   border-radius: 10px;
   padding-block: 0;
   gap: 0;
@@ -318,14 +308,14 @@
 /* arrange the contained elements. */
 /* apply the intended surface or text colors. */
 .hr-workspace .form-select {
-  background: #fff8ef;
-  border-color: #d9d8d0;
+  background: var(--color-bg-canvas);
+  border-color: var(--color-control-border);
   border-radius: 5px;
 }
 /* apply the intended surface or text colors. */
 .hr-workspace [data-slot="input"],
 .hr-workspace [data-slot="textarea"] {
-  background: #fffaf3;
+  background: var(--color-bg-surface);
 }
 /* set text hierarchy and readability. */
 .hr-workspace .demo-note {
@@ -412,7 +402,7 @@
 }
 /* apply the intended surface or text colors. */
 .hr-workspace .page-heading h1 {
-  color: #262c25;
+  color: var(--color-text-primary);
 }
 
 /* apply the intended surface or text colors. */
@@ -436,7 +426,7 @@
 /* define the visual boundary or interaction treatment. */
 
 .hr-workspace [data-slot="table-row"] {
-  border-color: #e2e4dc;
+  border-color: var(--color-border-default);
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 

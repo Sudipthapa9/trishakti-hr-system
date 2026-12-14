@@ -1,138 +1,65 @@
-import { legacy } from "./session";
-import { LocalProvider } from "./LocalProvider";
-/** Keeps the Keycloak session and role display synchronized without storing tokens. */
-import { useNavigate } from "react-router-dom";
-import { useEffect, useState, type ReactNode } from "react";
-import keycloak from "@/keycloak";
-import { AuthContext, type AuthState } from "./auth-context";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { AuthContext } from "./auth-context";
 import { hasWorkspaceAccess } from "./workspace-access";
+import { authRequest } from "./session";
 
-// The adapter can initialize only once, including during React StrictMode remounts.
-let initialization: Promise<boolean> | undefined;
-const returnKey = "trishakti:return-to";
-function initialize() {
-  if (!initialization) {
-    const path = window.location.pathname;
-    const isPublic =
-      path === "/404" || path === "/careers" || path.startsWith("/careers/");
-    if (!isPublic && path !== "/")
-      sessionStorage.setItem(returnKey, path + window.location.search);
-    initialization = keycloak.init({
-      onLoad: isPublic ? undefined : "check-sso",
-      redirectUri: window.location.origin + "/",
-      pkceMethod: "S256",
-      checkLoginIframe: false,
-    });
-  }
-  return initialization;
-}
-function readIdentity() {
-  const claim = keycloak.tokenParsed?.realm_access?.roles;
-  const roles = Array.isArray(claim)
-    ? claim.filter((role): role is string => typeof role === "string")
-    : [];
-  return {
-    username: keycloak.tokenParsed?.preferred_username || "User",
-    roles: roles.filter((role) => ["hr", "hr-head", "manager"].includes(role)),
-  };
-}
+type Identity = { username: string; roles: string[] };
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  return legacy ? <LegacyProvider>{children}</LegacyProvider> : <LocalProvider>{children}</LocalProvider>;
-}
-function LegacyProvider({ children }: { children: ReactNode }) {
-  const [authState, setAuthState] = useState<AuthState>("loading");
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [identity, setIdentity] = useState({
-    username: "User",
-    roles: [] as string[],
-  });
-  const navigate = useNavigate();
+  const [user, setUser] = useState<Identity | null>();
+  const [error, setError] = useState<string | null>(null);
+  const sequence = useRef(0);
+  const refresh = useCallback(async () => {
+    const request = ++sequence.current;
+    const response = await authRequest("session");
+    if (!response.ok && response.status !== 401) throw new Error("Session unavailable");
+    const identity = response.ok ? await response.json() : null;
+    if (request === sequence.current) {
+      setUser(identity);
+      setError(null);
+    }
+  }, []);
   useEffect(() => {
-    let active = true;
-    function signedOut() {
-      if (!active) return;
-      setAuthState("signed-out");
-      setIdentity({ username: "User", roles: [] });
+    function expired() {
+      sequence.current++;
+      setUser(null);
+      setError("Your session ended. Please sign in again.");
     }
-    function synchronize() {
-      if (!active) return;
-      setIdentity(readIdentity());
-      setAuthState(keycloak.authenticated ? "signed-in" : "signed-out");
-      if (keycloak.authenticated) setAuthError(null);
-    }
-    function expireSession() {
-      keycloak.clearToken();
-      signedOut();
-    }
-    keycloak.onAuthLogout = signedOut;
-    keycloak.onAuthSuccess = synchronize;
-    keycloak.onAuthRefreshSuccess = synchronize;
-    keycloak.onAuthRefreshError = expireSession;
-    keycloak.onTokenExpired = () => {
-      void keycloak.updateToken(30).catch(expireSession);
-    };
-    void initialize()
-      .then((authenticated) => {
-        if (!active) return;
-        synchronize();
-        if (authenticated) {
-          const returnTo = sessionStorage.getItem(returnKey);
-          sessionStorage.removeItem(returnKey);
-          if (returnTo?.startsWith("/") && !returnTo.startsWith("//"))
-            navigate(returnTo, { replace: true });
-        }
-      })
-      .catch(() => {
-        if (active)
-          setAuthError(
-            "Could not connect to sign-in. Check Keycloak and reload this page.",
-          );
-        signedOut();
+    function check() {
+      void refresh().catch(() => {
+        setUser(null);
+        setError("Could not connect to the HR service. Try again.");
       });
-    // Refresh proactively so an idle workspace does not retain an expired token.
-    const timer = window.setInterval(() => {
-      if (keycloak.authenticated)
-        void keycloak.updateToken(60).catch(expireSession);
-    }, 30000);
+    }
+    check();
+    const timer = window.setInterval(check, 60000);
+    window.addEventListener("tshr-expired", expired);
     return () => {
-      active = false;
       window.clearInterval(timer);
-      keycloak.onAuthLogout = undefined;
-      keycloak.onAuthSuccess = undefined;
-      keycloak.onAuthRefreshSuccess = undefined;
-      keycloak.onAuthRefreshError = undefined;
-      keycloak.onTokenExpired = undefined;
+      window.removeEventListener("tshr-expired", expired);
     };
-  }, [navigate]);
+  }, [refresh]);
+
+  async function logout() {
+    try {
+      const response = await authRequest("logout", {});
+      if (!response.ok) throw new Error();
+      sequence.current++;
+      setUser(null);
+      window.location.replace("/");
+    } catch {
+      window.alert("Sign-out failed. Check your connection and try again.");
+    }
+  }
+  const roles = user?.roles ?? [];
   return (
-    <AuthContext.Provider
-      value={{
-        authState,
-        authError,
-        ...identity,
-        roleLabel: identity.roles.length
-          ? identity.roles.join(", ")
-          : "Access pending",
-        canAccessWorkspace: hasWorkspaceAccess(identity.roles),
-        refreshAccess: async () => {
-          if (!keycloak.authenticated) throw new Error("Please sign in again.");
-          await keycloak.updateToken(-1);
-          setIdentity(readIdentity());
-        },
-        logout: () => {
-          void keycloak
-            .logout({ redirectUri: window.location.origin + "/" })
-            .catch(() => {
-              keycloak.clearToken();
-              setAuthState("signed-out");
-              setIdentity({ username: "User", roles: [] });
-              setAuthError(
-                "Signed out of this page, but Keycloak could not be reached. Your single sign-on session may still be active.",
-              );
-            });
-        },
-      }}
-    >
+    <AuthContext.Provider value={{
+      authState: user === undefined ? "loading" : user ? "signed-in" : "signed-out",
+      username: user?.username ?? "User", roles,
+      roleLabel: roles.join(", ") || "Access pending",
+      canAccessWorkspace: hasWorkspaceAccess(roles),
+      authError: error, refreshAccess: refresh, logout,
+    }}>
       {children}
     </AuthContext.Provider>
   );

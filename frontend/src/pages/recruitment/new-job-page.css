@@ -12,7 +12,7 @@
   gap: 6px;
   font-size: 16px;
   font-weight: 600;
-  border-bottom: 1px solid #e6e0d4;
+  border-bottom: 1px solid var(--color-border-default);
   padding-bottom: 10px;
   margin-bottom: 18px;
 }
@@ -50,8 +50,8 @@
 .job-ai-section {
   margin-top: 28px;
   padding: 24px;
-  background: #faf4e9;
-  border-top: 1px solid #e3ddcf;
+  background: var(--color-tint);
+  border-top: 1px solid var(--color-border-default);
 }
 .job-ai-heading {
   display: flex;
@@ -67,7 +67,7 @@
 }
 .job-ai-heading p {
   font-size: 11px;
-  color: #858a7e;
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 .job-ai-heading > [data-slot="badge"] {
@@ -82,8 +82,8 @@
 }
 .job-skill-box {
   padding: 18px;
-  background: #fff9ef;
-  border: 1px solid #ded9cd;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
   border-radius: 6px;
 }
 .job-skill-box header {
@@ -146,11 +146,11 @@
   gap: 32px;
   padding-top: 24px;
   margin-top: 24px;
-  border-top: 1px solid #e3ddcf;
+  border-top: 1px solid var(--color-border-default);
 }
 .job-ai-footer small {
   font-size: 10px;
-  color: #8b9183;
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 .job-ai-footer input {
@@ -163,12 +163,12 @@
 
 .new-job-form .publish-job-button {
   min-width: 160px;
-  background: #194e65;
+  background: var(--color-action-primary);
   color: white;
 }
 
 .new-job-form .publish-job-button:hover {
-  background: #133d50;
+  background: var(--color-action-primary-hover);
 }
 .new-job-form .form-actions button {
   font-size: 12px;

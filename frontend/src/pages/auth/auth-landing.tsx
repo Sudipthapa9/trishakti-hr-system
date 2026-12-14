@@ -1,112 +1,142 @@
-import { legacy } from "@/auth/session";
-import { LocalSignIn } from "./local-sign-in";
-import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
-/**
- * Presents authentication entry actions; Keycloak owns credential entry, registration, and recovery.
- */
-import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/pages/auth/brand-mark";
-import "./auth-landing.css";
-
-import keycloak from "../../keycloak";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/auth/auth-context";
+import { authRequest } from "@/auth/session";
+import { Button } from "@/components/ui/button";
+import { BrandMark } from "./brand-mark";
 
-// Return the application entry URL used after Keycloak finishes an authentication action.
-function getAuthRedirectUri() {
-  return `${window.location.origin}/`;
+const screens = {
+  login: ["Sign in", "Sign in"],
+  signup: ["Create account", "Create account"],
+  forgot: ["Forgot password?", "Send reset link"],
+  reset: ["Choose a new password", "Save password"],
+};
+type Mode = keyof typeof screens;
+const field = "h-11 w-full rounded-lg border border-input bg-white px-3 text-base font-normal outline-none focus:border-teal-700 focus:ring-3 focus:ring-teal-700/10";
+const link = "font-semibold text-accent-foreground hover:underline focus-visible:underline";
+
+function PasswordField({ name, login }: { name: "password" | "confirm"; login?: boolean }) {
+  const [visible, setVisible] = useState(false);
+  const label = name === "confirm" ? "Confirm password" : "Password";
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label htmlFor={name}>{label}</label>
+        {login && <Link className={link} to="/forgot-password">Forgot password?</Link>}
+      </div>
+      <div className="relative">
+        <input id={name} name={name} type={visible ? "text" : "password"}
+          autoComplete={login ? "current-password" : "new-password"}
+          minLength={login ? undefined : 12} maxLength={256} required
+          className={field + " pr-12"} />
+        <button type="button" className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-slate-500 hover:text-teal-800"
+          aria-label={(visible ? "Hide " : "Show ") + label.toLowerCase()}
+          onClick={() => setVisible(!visible)}>
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+      {!login && name === "password" && <p className="text-xs font-normal text-slate-600">Use at least 12 characters.</p>}
+    </div>
+  );
 }
 
-// Presents authentication entry actions; Keycloak owns credential entry, registration, and recovery.
-export function AuthLanding() {
-  const { authError } = useAuth();
+export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
+  const { authState, authError, refreshAccess } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [code] = useState(() => mode === "reset" ? location.hash.slice(1) : "");
+  const [invalid, setInvalid] = useState(mode === "reset" && !/^[a-f0-9]{48}$/.test(code));
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const login = mode === "login";
+  const signup = mode === "signup";
+  const forgot = mode === "forgot";
+  const [title, action] = screens[mode];
+
+  useEffect(() => {
+    if (mode === "reset" && location.hash) navigate(location.pathname, { replace: true });
+  }, [location.hash, location.pathname, mode, navigate]);
+
+  if (mode !== "reset" && authState === "signed-in") return <Navigate to="/" replace />;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const data = new FormData(event.currentTarget);
+    const password = data.get("password");
+    if ((signup || mode === "reset") && password !== data.get("confirm"))
+      return setError("Passwords do not match.");
+    const username = String(data.get("username") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const payload = {
+      login: { username, password }, signup: { username, email, password },
+      forgot: { email }, reset: { code, password },
+    };
+    setBusy(true);
+    setError("");
+    try {
+      const response = await authRequest(mode, payload[mode]);
+      if (response.status === 429) return setError("Too many attempts. Try again in 15 minutes.");
+      if (response.status === 409) return setError("That username or email is already registered.");
+      if (response.status >= 500) throw new Error();
+      if (!response.ok) {
+        if (mode === "reset") return setInvalid(true);
+        if (login) return setError("Incorrect username or password.");
+        if (forgot) return setError("Enter a valid email address.");
+        return setError("Check your email and username. Start with a letter or number and use 3–80 characters.");
+      }
+      if (forgot) return setSent(true);
+      if (login) return await refreshAccess();
+      if (mode === "reset") await refreshAccess();
+      navigate("/", { replace: true, state: { notice: signup ? "created" : "saved" } });
+    } catch {
+      setError("Could not reach Trishakti HR. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="page-auth-auth-landing">
-      {/* Main screen content; shared navigation is composed separately. */}
-      <main className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-        {/* Group related content and controls in this screen section. */}
-        <section className="flex flex-col justify-between bg-[var(--color-action-primary)]/10 p-8 md:p-12 lg:p-16">
-          <div className="inline-flex items-center gap-3 text-[var(--color-text-primary)]">
-            <BrandMark />
-            <span className="text-sm font-bold tracking-[0.14em] text-[var(--color-action-primary)]">
-              TSHR
-            </span>
-          </div>
-          <div className="max-w-xl py-12">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-action-primary)]">
-              Trishakti HR
-            </p>
-            <h1 className="max-w-lg text-5xl font-bold tracking-[-0.05em] text-[var(--color-text-primary)] md:text-6xl">
-              People operations, made clearer.
-            </h1>
-            <p className="mt-6 max-w-md text-lg leading-8 text-[var(--color-text-secondary)]">
-              A focused workspace for hiring, candidate screening, onboarding,
-              and employee records.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            Trishakti HR · Staff access
-          </p>
-        </section>
-        {/* Group related content and controls in this screen section. */}
-        <section className="flex items-center justify-center bg-[var(--color-bg-surface)] p-6 md:p-10">
-          <div className="w-full max-w-md">
-            <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <BrandMark />
-              <span className="text-sm font-bold tracking-[0.14em] text-[var(--color-action-primary)]">
-                TSHR
-              </span>
-            </div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-action-primary)]">
-              Welcome back
-            </p>
-            <h2 className="text-3xl font-bold tracking-[-0.04em] text-[var(--color-text-primary)]">
-              Sign in to TSHR
-            </h2>
-            <p className="mt-3 text-sm text-[var(--color-text-secondary)]">
-              Use your organization account to continue.
-            </p>
-            <div className="mt-8 space-y-3">
-              {authError && (
-                <FeedbackMessage role="alert">{authError}</FeedbackMessage>
-              )}
-              {legacy ? <>
-              <Button
-                className="w-full"
-                onClick={() =>
-                  keycloak.login({ redirectUri: getAuthRedirectUri() })
-                }
-              >
-                Sign in
-              </Button>
-              <Button
-                variant="secondary"
-                className="w-full"
-                onClick={() =>
-                  keycloak.register({ redirectUri: getAuthRedirectUri() })
-                }
-              >
-                Create an account
-              </Button>
-              <Button
-                variant="link"
-                type="button"
-                className="mt-2 block w-full text-center text-sm font-semibold text-[var(--color-action-primary)]"
-                onClick={() =>
-                  keycloak.login({ redirectUri: getAuthRedirectUri() })
-                }
-              >
-                Forgot your password?
-              </Button>
-            </> : <LocalSignIn />}
-            </div>
-            {legacy && <p className="mt-8 text-center text-xs leading-6 text-[var(--color-text-secondary)]">
-              New accounts need an assigned HR role before they can access the
-              workspace. Password recovery is handled securely by Keycloak.
-              Select the forgot password link on the sign-in screen.
-            </p>}
-          </div>
-        </section>
-      </main>
-    </div>
+    <main className="grid min-h-dvh place-items-center bg-background px-4 py-8">
+      <section className="w-full max-w-[420px] rounded-2xl border border-border bg-white px-6 py-8 text-sm shadow-[0_6px_30px_rgb(19_51_76/0.05)] sm:p-10">
+        <div className="mb-7 flex items-center gap-3 text-lg font-bold tracking-tight">
+          <BrandMark />Trishakti HR
+        </div>
+        <h1 className="mb-6 text-2xl font-bold tracking-tight">
+          {invalid ? "Reset link unavailable" : sent ? "Check your email" : title}
+        </h1>
+        {invalid ? (
+          <p role="alert">This link is invalid or expired. <Link className={link} to="/forgot-password">Request a new link</Link></p>
+        ) : sent ? (
+          <p role="status" className="leading-6 text-slate-600">If the address matches an account, you’ll receive a reset link valid for 20 minutes. Check your spam folder too.</p>
+        ) : (
+          <form className="space-y-5 font-medium" onSubmit={submit}>
+            {login && location.state?.notice === "created" && <p role="status">Account created. Sign in to check your access.</p>}
+            {login && location.state?.notice === "saved" && <p role="status">Password updated. Sign in with your new password.</p>}
+            {forgot && <p className="font-normal text-slate-600">Enter your account email to receive a password reset link.</p>}
+            {signup && <p className="font-normal text-slate-600">HR approval is required to access the workspace.</p>}
+            {(login || signup) && <label className="block">Username
+              <input name="username" autoComplete="username" className={field + " mt-2"} required
+                minLength={signup ? 3 : 1} maxLength={signup ? 80 : 320}/>
+            </label>}
+            {(signup || forgot) && <label className="block">Email address
+              <input type="email" name="email" autoComplete="email" className={field + " mt-2"} required maxLength={254}/>
+            </label>}
+            {!forgot && <PasswordField name="password" login={login} />}
+            {(signup || mode === "reset") && <PasswordField name="confirm" />}
+            {(error || authError) && <p role="alert" className="text-red-700">{error || authError}</p>}
+            <Button type="submit" disabled={busy} className="h-11 w-full rounded-lg font-semibold">
+              {busy ? "Please wait…" : action}
+            </Button>
+          </form>
+        )}
+        <p className="mt-6 text-center text-slate-600">
+          {login ? <>New here? <Link to="/sign-up" className={link}>Create account</Link></> :
+            <Link to="/" className={link}>Back to sign in</Link>}
+        </p>
+      </section>
+    </main>
   );
 }

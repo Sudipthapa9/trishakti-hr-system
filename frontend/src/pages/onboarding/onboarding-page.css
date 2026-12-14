@@ -7,7 +7,7 @@
   align-items: center;
   gap: 6px;
   justify-self: start;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .onboarding-back-link svg {
@@ -22,7 +22,7 @@
   gap: 16px;
 }
 .onboarding-heading h1 {
-  color: #2a2d28;
+  color: var(--color-text-primary);
   font-size: 25px;
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -38,7 +38,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .onboarding-heading-meta svg {
@@ -73,7 +73,7 @@
 .onboarding-progress,
 .onboarding-checklist {
   min-width: 0;
-  border: 1px solid #dedfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 8px;
   background: white;
   overflow: hidden;
@@ -94,7 +94,7 @@
 }
 .onboarding-profile dt {
   font-size: 10px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-profile dd {
   margin-top: 4px;
@@ -105,16 +105,16 @@
   display: inline-block;
   margin-top: 18px;
   font-size: 11px;
-  color: #194e65;
+  color: var(--color-action-primary);
   text-decoration: underline;
 }
 .onboarding-profile-note {
   margin-top: 14px;
   padding: 12px;
-  border: 1px solid #e8e2d8;
+  border: 1px solid var(--color-border-default);
   border-radius: 5px;
-  background: #faf4ea;
-  color: #737b86;
+  background: var(--color-tint);
+  color: var(--color-text-secondary);
   font-size: 10px;
   line-height: 1.6;
 }
@@ -144,19 +144,19 @@
   height: 60px;
   border-radius: 50%;
   background: white;
-  color: #194e65;
+  color: var(--color-action-primary);
   font-size: 18px;
   font-weight: 600;
 }
 .onboarding-progress-overview p {
   font-size: 11px;
   line-height: 1.8;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-progress-note {
   margin-top: 10px;
   font-size: 10px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-checklist > header {
   display: flex;
@@ -165,8 +165,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 16px 20px;
-  background: #faf4ea;
-  border-bottom: 1px solid #e9e4da;
+  background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border-default);
 }
 .onboarding-checklist h2 {
   font-size: 13px;
@@ -174,7 +174,7 @@
 }
 .onboarding-checklist > header > span {
   font-size: 10px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-checklist fieldset {
   padding: 0 20px;
@@ -184,11 +184,11 @@
   align-items: center;
   gap: 12px;
   padding: 17px 0;
-  border-bottom: 1px solid #eeeae2;
+  border-bottom: 1px solid var(--color-border-default);
   cursor: pointer;
 }
 .onboarding-checklist-row:has(input:focus-visible) {
-  outline: 2px solid #194e65;
+  outline: 2px solid var(--color-action-primary);
   outline-offset: 3px;
 }
 .onboarding-checklist fieldset:disabled .onboarding-checklist-row {
@@ -201,12 +201,12 @@
   width: 27px;
   height: 27px;
   border-radius: 50%;
-  background: #f2e8d3;
-  color: #9a844c;
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning);
 }
 .onboarding-check-indicator[data-checked="true"] {
-  background: #c4ebd1;
-  color: #4b9564;
+  background: var(--color-status-success-bg);
+  color: var(--color-action-primary);
 }
 .onboarding-check-indicator svg {
   width: 14px;
@@ -224,12 +224,12 @@
 .onboarding-task-copy small {
   font-size: 10px;
   font-weight: 400;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-task-icon {
   width: 15px;
   height: 15px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-checklist footer {
   display: grid;
@@ -239,7 +239,7 @@
 .onboarding-checklist footer > p,
 .onboarding-completion-note {
   font-size: 11px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 @media (max-width: 1050px) {
@@ -274,16 +274,16 @@
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.035em;
-  color: #2a2d28;
+  color: var(--color-text-primary);
 }
 .onboarding-list-heading p {
   margin-top: 6px;
   font-size: 13px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-list-panel {
   overflow: hidden;
-  border: 1px solid #e1dfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
@@ -294,25 +294,25 @@
   justify-content: space-between;
   gap: 8px;
   padding: 18px 20px;
-  background: #faf4ea;
-  border-bottom: 1px solid #e1dfd6;
+  background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border-default);
 }
 .onboarding-list-panel-heading h2 {
   font-size: 15px;
   font-weight: 600;
-  color: #292c27;
+  color: var(--color-text-primary);
 }
 .onboarding-list-panel-heading p {
   font-size: 11px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-list-panel table {
   min-width: 1000px;
 }
 .onboarding-list-panel th {
   padding: 12px 18px;
-  background: #f8f5ee;
-  color: #737b86;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -320,8 +320,8 @@
 }
 .onboarding-list-panel td {
   padding: 18px;
-  border-color: #e9e7df;
-  color: #363b3a;
+  border-color: var(--color-border-default);
+  color: var(--color-text-primary);
   font-size: 12px;
 }
 .onboarding-list-panel td:nth-child(2) {
@@ -337,7 +337,7 @@
   border-radius: 4px;
 }
 .onboarding-candidate-link:focus-visible {
-  outline: 2px solid #194e65;
+  outline: 2px solid var(--color-action-primary);
   outline-offset: 4px;
 }
 .onboarding-list-progress {
@@ -346,7 +346,7 @@
   min-width: 100px;
   max-width: 130px;
   font-size: 11px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-list-progress progress {
   height: 5px;
@@ -362,18 +362,18 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 18px;
-  border-top: 1px solid #e9e7df;
+  border-top: 1px solid var(--color-border-default);
 }
 .onboarding-list-footer p {
   font-size: 11px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .onboarding-list-empty {
   display: grid;
   justify-items: start;
   gap: 12px;
   padding: 32px;
-  border: 1px solid #e1dfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
@@ -382,5 +382,5 @@
 }
 .onboarding-list-empty p {
   font-size: 13px;
-  color: #737b86;
+  color: var(--color-text-secondary);
 }

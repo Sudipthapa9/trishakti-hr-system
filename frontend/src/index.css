@@ -6,7 +6,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* The Figma library has one light mode; dark styles require an explicit class. */
+/* Shared light theme for staff, authentication and careers. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -49,25 +49,28 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --color-bg-canvas: #fffcf7;
+  --color-bg-canvas: #f5f8f7;
   --color-bg-surface: #ffffff;
   --color-text-primary: #13334c;
-  --color-text-secondary: #6b7475;
+  --color-text-secondary: #526560;
   --color-text-inverse: #ffffff;
-  --color-action-primary: #148c6d;
-  --color-action-primary-hover: #1e4d6b;
-  --color-status-success: #148c6d;
-  --color-status-warning: #d9911b;
-  --color-status-danger: #d95c5c;
-  --color-border-default: #e6e9e6;
+  --color-action-primary: #10785e;
+  --color-action-primary-hover: #0c634d;
+  --color-status-success: #10785e;
+  --color-status-warning: #92570c;
+  --color-status-danger: #b53c42;
+  --color-border-default: #dfe7e5;
 
-  /* Verified against the native Trishakti HR UI Library. */
-  --color-status-success-bg: #d9f5e8;
+  --color-control-border: #bdcbd0;
+  --color-tint: #edf6f2;
+  --color-action-soft: #dcf2e9;
+  --color-action-text: #095f4b;
+  --color-status-success-bg: var(--color-action-soft);
   --color-status-warning-bg: #fcf0c7;
   --color-status-danger-bg: #fae0e0;
-  --color-status-neutral-bg: #f0f2f0;
-  --color-control-bg: #e5e8e5;
-  --color-control-disabled-bg: #f0f2f0;
+  --color-status-neutral-bg: #eef3f1;
+  --color-control-bg: #dfe9e5;
+  --color-control-disabled-bg: #eef3f1;
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 12px;
@@ -87,22 +90,22 @@
   --popover-foreground: var(--color-text-primary);
   --primary: var(--color-action-primary);
   --primary-foreground: var(--color-text-inverse);
-  --secondary: #13334c;
+  --secondary: #174d40;
   --secondary-foreground: var(--color-text-inverse);
-  --muted: #f0f2f0;
+  --muted: #eef3f1;
   --muted-foreground: var(--color-text-secondary);
-  --accent: #d9f5e8;
-  --accent-foreground: var(--color-action-primary);
+  --accent: var(--color-action-soft);
+  --accent-foreground: var(--color-action-text);
   --destructive: var(--color-status-danger);
   --border: var(--color-border-default);
-  --input: var(--color-border-default);
+  --input: var(--color-control-border);
   --ring: var(--color-action-primary);
-  --sidebar: var(--color-bg-canvas);
+  --sidebar: var(--color-bg-surface);
   --sidebar-foreground: var(--color-text-primary);
   --sidebar-primary: var(--color-action-primary);
   --sidebar-primary-foreground: var(--color-text-inverse);
-  --sidebar-accent: #d9f5e8;
-  --sidebar-accent-foreground: var(--color-action-primary);
+  --sidebar-accent: var(--color-action-soft);
+  --sidebar-accent-foreground: var(--color-action-text);
   --sidebar-border: var(--color-border-default);
   --sidebar-ring: var(--color-action-primary);
 }
@@ -138,6 +141,20 @@ select {
 }
 
 /* define the visual boundary or interaction treatment. */
+
+::selection {
+  background: var(--color-action-soft);
+  color: var(--color-action-text);
+}
+
+:where(input, select, textarea) {
+  accent-color: var(--primary);
+}
+
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
 
 button {
   cursor: pointer;
