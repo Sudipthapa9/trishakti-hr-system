@@ -1,3 +1,5 @@
+import { legacy } from "./session";
+import { LocalProvider } from "./LocalProvider";
 /** Keeps the Keycloak session and role display synchronized without storing tokens. */
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState, type ReactNode } from "react";
@@ -35,6 +37,9 @@ function readIdentity() {
   };
 }
 export function AuthProvider({ children }: { children: ReactNode }) {
+  return legacy ? <LegacyProvider>{children}</LegacyProvider> : <LocalProvider>{children}</LocalProvider>;
+}
+function LegacyProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>("loading");
   const [authError, setAuthError] = useState<string | null>(null);
   const [identity, setIdentity] = useState({

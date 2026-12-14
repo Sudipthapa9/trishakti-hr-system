@@ -1,4 +1,4 @@
-import keycloak from "@/keycloak";
+import { workspaceFetch } from "@/auth/session";
 import type { ApplicationStage } from "./application-stages";
 
 export class StageConflictError extends Error {
@@ -15,14 +15,11 @@ export async function saveApplicationStage(
   stage: ApplicationStage,
   expectedStage: ApplicationStage,
 ): Promise<{ application: { id: string; stage: ApplicationStage; updatedAt: string } }> {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const response = await fetch(base.replace(/\/$/, "") + "/api/applications/" + encodeURIComponent(id) + "/stage", {
+  const response = await workspaceFetch(base.replace(/\/$/, "") + "/api/applications/" + encodeURIComponent(id) + "/stage", {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${keycloak.token}`,
     },
     body: JSON.stringify({ stage, expectedStage }),
   });

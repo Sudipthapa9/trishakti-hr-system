@@ -63,6 +63,36 @@ The development services use these local addresses:
 
 The ports and URLs are development defaults. Do not expose them as production configuration.
 
+## Review local sign-in before switching
+
+Keycloak remains the default. To preview the local form in PowerShell, run these commands in a new terminal.
+
+```powershell
+cd frontend
+$env:VITE_AUTH_MODE = "local"
+npm run dev
+```
+
+Open http://localhost:5173/ and inspect the form. Close this terminal to discard the override. Signing in and saving a password require migration 012. Do not activate accounts during a preview.
+
+### Permission checks
+
+With the local Compose app database running on port 5433, run the integration test from the repository root. It uses a temporary schema inside a rolled-back transaction and a test signing key.
+
+```powershell
+cd backend
+$env:TEST_LOCAL_AUTH = "1"
+node --env-file=../.env --test tests/local-auth.test.js
+```
+
+### Rollout after review
+
+1. Apply `backend/migrations/012_local_auth.sql` to the approved application database. Keep the private schema outside the public API. Set `FRONTEND_ORIGIN` to the exact browser origin. Use same-site HTTPS and `NODE_ENV=production` in production.
+2. Set `LOCAL_AUTH_ENABLED=true` and restart the backend. Set `VITE_AUTH_MODE=local` and restart or rebuild the frontend. Keep Keycloak running with `ALLOW_KEYCLOAK=true`. Each existing user verifies their account once and sets a new password. Their subject ID and effective app roles come from the signed token. Existing accounts cannot be overwritten through activation.
+3. Compare each user's access with Keycloak. HR and HR Head have workspace access. A manager alone or an account without an HR role sees pending access. The HR-only and manager-only test endpoints require their exact roles.
+4. Roles are copied once. During coexistence, apply role changes and suspensions in both systems and revoke affected local sessions. Local passwords and accounts currently require administrator support for recovery and provisioning. Verify those procedures and real user logins before retiring Keycloak.
+5. After verification, disable token access with `ALLOW_KEYCLOAK=false` and hide activation with `VITE_ALLOW_ACTIVATION=false`. Keep the original identity database for rollback. To restore the old UI, enable Keycloak on the backend and set `VITE_AUTH_MODE=keycloak` on the frontend.
+
 ## Secret Safety
 
 Never commit passwords, tokens, private keys, client secrets, database credentials, or personal HR records.

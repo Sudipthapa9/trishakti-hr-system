@@ -1,4 +1,4 @@
-import keycloak from "@/keycloak";
+import { workspaceFetch } from "@/auth/session";
 
 export type OfferFields = {
   position: string;
@@ -50,14 +50,11 @@ export class OfferRequestError extends Error {
 }
 
 async function request(path: string, options: RequestInit = {}) {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const response = await fetch(base.replace(/\/$/, "") + "/api/" + path, {
+  const response = await workspaceFetch(base.replace(/\/$/, "") + "/api/" + path, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${keycloak.token}`,
     },
   });
   if (response.status === 401) throw new Error("Please sign in again.");

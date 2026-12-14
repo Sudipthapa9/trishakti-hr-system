@@ -4,7 +4,7 @@
 // Create middleware that accepts any listed realm role after JWT authentication has populated req.auth.
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
-    // Read realm roles only from the payload already validated by JWT middleware.
+    // Only trust roles from the verified session or signed token.
     if (!req.auth) return res.status(401).json({ error: "Invalid or missing token" });
     const claim = req.auth.realm_access?.roles;
     const roles = Array.isArray(claim) ? claim.filter(role => typeof role === "string") : [];

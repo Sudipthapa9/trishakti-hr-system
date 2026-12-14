@@ -1,3 +1,5 @@
+import { legacy } from "@/auth/session";
+import { LocalSignIn } from "./local-sign-in";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 /**
  * Presents authentication entry actions; Keycloak owns credential entry, registration, and recovery.
@@ -42,7 +44,7 @@ export function AuthLanding() {
             </p>
           </div>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            Secure access powered by Keycloak
+            Trishakti HR · Staff access
           </p>
         </section>
         {/* Group related content and controls in this screen section. */}
@@ -67,6 +69,7 @@ export function AuthLanding() {
               {authError && (
                 <FeedbackMessage role="alert">{authError}</FeedbackMessage>
               )}
+              {legacy ? <>
               <Button
                 className="w-full"
                 onClick={() =>
@@ -94,12 +97,13 @@ export function AuthLanding() {
               >
                 Forgot your password?
               </Button>
+            </> : <LocalSignIn />}
             </div>
-            <p className="mt-8 text-center text-xs leading-6 text-[var(--color-text-secondary)]">
+            {legacy && <p className="mt-8 text-center text-xs leading-6 text-[var(--color-text-secondary)]">
               New accounts need an assigned HR role before they can access the
               workspace. Password recovery is handled securely by Keycloak.
               Select the forgot password link on the sign-in screen.
-            </p>
+            </p>}
           </div>
         </section>
       </main>

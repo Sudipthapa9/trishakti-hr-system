@@ -17,4 +17,10 @@ const checkJwt = jwt({
   algorithms: ["RS256"],
 });
 
-module.exports = checkJwt;
+module.exports = function authenticate(req, res, next) {
+  if (process.env.LOCAL_AUTH_ENABLED === "true" && req.get("X-TSHR") === "1")
+    return require("../services/local-auth").authenticate(req, res, next);
+  if (process.env.ALLOW_KEYCLOAK === "false") return res.sendStatus(401);
+  return checkJwt(req, res, next);
+};
+module.exports.checkJwt = checkJwt;

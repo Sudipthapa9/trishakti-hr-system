@@ -1,4 +1,4 @@
-import keycloak from "@/keycloak";
+import { workspaceFetch } from "@/auth/session";
 export type EmployeeRecord = {
   id: string; onboardingId: string; candidateId: string; applicationId: string;
   fullName: string; email: string; phone: string; position: string;
@@ -7,10 +7,8 @@ export type EmployeeRecord = {
   emergencyName: string; emergencyRelationship: string; emergencyPhone: string;
 };
 async function request(path: string, signal: AbortSignal) {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
-  const response = await fetch((import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "") + "/api/employees" + path, {
-    signal, headers: { Authorization: `Bearer ${keycloak.token}` },
+  const response = await workspaceFetch((import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "") + "/api/employees" + path, {
+    signal
   });
   if (response.status === 401) throw new Error("Please sign in again.");
   if (response.status === 403) throw new Error("An HR role is required to view employees.");

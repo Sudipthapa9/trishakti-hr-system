@@ -1,4 +1,4 @@
-import keycloak from "@/keycloak";
+import { workspaceFetch } from "@/auth/session";
 import type { Job } from "@/types/hr";
 
 type SavedJob = Omit<Job, "applicants" | "closingDate" | "description"> & {
@@ -17,14 +17,11 @@ function toJob(record: SavedJob): Job {
 }
 
 async function request(options: RequestInit, path = "") {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const response = await fetch(base.replace(/\/$/, "") + "/api/jobs" + path, {
+  const response = await workspaceFetch(base.replace(/\/$/, "") + "/api/jobs" + path, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${keycloak.token}`,
     },
   });
   if (response.status === 401)

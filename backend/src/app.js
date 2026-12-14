@@ -13,9 +13,20 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 // Allow browser requests through the current development CORS policy.
-app.use(cors());
+const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
+app.use(cors({ origin, credentials: true }));
+app.use((req, res, next) => {
+  if (req.get("X-TSHR") && req.get("Origin") && req.get("Origin") !== origin)
+    return res.sendStatus(403);
+  next();
+});
 // Parse JSON before validation and route handlers inspect req.body.
 app.use(express.json());
+if (process.env.LOCAL_AUTH_ENABLED === "true") {
+  app.use("/api/auth", require("./routes/auth.routes"));
+} else {
+  app.get("/api/auth/session", (req, res) => res.sendStatus(401));
+}
 
 // Mount the protected verification routes under one API prefix.
 app.use("/api/test", testRoutes);
