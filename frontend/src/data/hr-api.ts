@@ -1,4 +1,4 @@
-import keycloak from "@/keycloak";
+import { workspaceFetch } from "@/auth/session";
 
 // Shared authenticated requests for the remaining HR workspace modules.
 export async function hrRequest(
@@ -6,13 +6,10 @@ export async function hrRequest(
   options: RequestInit = {},
   binary = false,
 ) {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
   const headers = new Headers(options.headers);
-  headers.set("Authorization", `Bearer ${keycloak.token}`);
   if (options.body && !(options.body instanceof FormData))
     headers.set("Content-Type", "application/json");
-  const response = await fetch(
+  const response = await workspaceFetch(
     (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(
       /\/$/,
       "",

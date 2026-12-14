@@ -5,7 +5,7 @@
 .offer-editor {
   display: grid;
   gap: 20px;
-  color: #292923;
+  color: var(--color-text-primary);
 }
 .offer-steps {
   position: relative;
@@ -13,7 +13,7 @@
   justify-content: center;
   gap: 64px;
   padding: 10px 24px;
-  border: 1px solid #d9d5cd;
+  border: 1px solid var(--color-control-border);
   border-radius: 8px;
 }
 .offer-steps::before {
@@ -23,7 +23,7 @@
   left: 12%;
   right: 12%;
   height: 1px;
-  background: #d9d5cd;
+  background: var(--color-control-border);
 }
 .offer-steps button,
 .offer-steps .offer-step-label {
@@ -33,8 +33,8 @@
   justify-items: center;
   gap: 5px;
   padding: 0 12px;
-  background: #fff8ef;
-  color: #737b86;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
   font-size: 11px;
   text-decoration: none;
 }
@@ -44,18 +44,18 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 1px solid #a8b5bc;
+  border: 1px solid var(--color-control-border);
   border-radius: 50%;
-  background: #fff8ef;
+  background: var(--color-bg-canvas);
 }
 .offer-steps [aria-current="step"] {
-  color: #194e65;
+  color: var(--color-action-primary);
   font-weight: 600;
 }
 .offer-steps [aria-current="step"] > span {
-  background: #194e65;
+  background: var(--color-action-primary);
   color: white;
-  border-color: #194e65;
+  border-color: var(--color-action-primary);
 }
 .offer-layout {
   display: grid;
@@ -68,9 +68,9 @@
 }
 .offer-details {
   padding: 20px;
-  border: 1px solid #d9d5cd;
+  border: 1px solid var(--color-control-border);
   border-radius: 9px;
-  background: #fff8ef;
+  background: var(--color-bg-canvas);
   scroll-margin-top: 20px;
 }
 .offer-fields {
@@ -83,7 +83,7 @@
   font-weight: 600;
 }
 .offer-fields label {
-  color: #373b3e;
+  color: var(--color-text-primary);
   font-size: 11px;
   font-weight: 500;
 }
@@ -92,9 +92,9 @@
 .offer-fields textarea {
   width: 100%;
   min-width: 0;
-  border-color: #d9d5cd;
-  background: #fffaf3;
-  color: #30332e;
+  border-color: var(--color-control-border);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   font-size: 13px;
 }
 .offer-fields input,
@@ -119,7 +119,7 @@
 }
 .offer-save-hint {
   padding: 12px 4px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .offer-delivery-controls {
@@ -131,7 +131,7 @@
 }
 .offer-preview {
   min-width: 0;
-  border: 1px solid #d9d5cd;
+  border: 1px solid var(--color-control-border);
   border-radius: 9px;
   background: white;
   overflow: hidden;
@@ -144,7 +144,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background: #dfdbd1;
+  background: var(--color-border-default);
 }
 .offer-preview > header h2 {
   display: flex;
@@ -160,16 +160,16 @@
 .offer-preview > header button {
   height: 30px;
   padding-inline: 10px;
-  border-color: #a8a79f;
+  border-color: var(--color-control-border);
   font-size: 11px;
 }
 .offer-paper {
   margin: 40px 32px 20px;
   padding: 44px 40px;
   min-height: 800px;
-  border: 1px solid #ecebe7;
+  border: 1px solid var(--color-border-default);
   font-family: Georgia, serif;
-  color: #383b35;
+  color: var(--color-text-primary);
   font-size: 12px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -180,11 +180,11 @@
   gap: 24px;
   padding-bottom: 24px;
   margin-bottom: 44px;
-  border-bottom: 1px solid #ecebe7;
+  border-bottom: 1px solid var(--color-border-default);
 }
 .offer-letterhead h2 {
   max-width: 200px;
-  color: #194e65;
+  color: var(--color-action-primary);
   font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 650;
@@ -217,8 +217,8 @@
   gap: 16px;
   margin-top: 60px;
   padding-top: 16px;
-  border-top: 1px solid #ecebe7;
-  color: #737b86;
+  border-top: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
   font-size: 10px;
 }
 @media (max-width: 1100px) {
@@ -325,18 +325,18 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 16px 20px;
-  border-bottom: 1px solid #e5e1d8;
+  border-bottom: 1px solid var(--color-border-default);
 }
 .offer-preview-actions p {
   width: 100%;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
   text-align: right;
 }
 .offer-step-send #offer-delivery {
   max-width: 640px;
   padding: 24px;
-  border: 1px solid #d9d5cd;
+  border: 1px solid var(--color-control-border);
   border-radius: 9px;
   background: white;
 }

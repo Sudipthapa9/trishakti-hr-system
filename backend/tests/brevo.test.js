@@ -50,10 +50,15 @@ test("Brevo configuration and read-only connection checks", async () => {
       assert.equal(payload.to[0].email, "recipient@example.invalid");
       assert(payload.htmlContent.includes("&lt;script&gt;"));
       assert(!payload.htmlContent.includes("<script>"));
+      if (payload.subject === "Reset") {
+        assert.ok(payload.htmlContent.includes('href="https://hr.example.org/reset-password#abc"'));
+        assert.ok(payload.textContent.includes("https://hr.example.org/reset-password#abc"));
+      }
       return { ok: true, status: 201, json: async () => ({ messageId: "verification-id" }) };
     };
     const message = { email: "recipient@example.invalid", name: "Verification", subject: "Test", body: "<script>\nTest" };
     assert.equal(await sendTransactionalEmail(message), "verification-id");
+    await sendTransactionalEmail({...message, subject:"Reset", resetLink:"https://hr.example.org/reset-password#abc"});
     for (const status of [400, 401, 429, 500, 408]) {
       global.fetch = async () => ({ ok: false, status });
       await assert.rejects(() => sendTransactionalEmail(message), (error) =>

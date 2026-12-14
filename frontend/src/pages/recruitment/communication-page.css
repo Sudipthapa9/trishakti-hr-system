@@ -8,7 +8,7 @@
   grid-template-areas: "sidebar composer";
   align-items: stretch;
   gap: 24px;
-  color: #272722;
+  color: var(--color-text-primary);
 }
 .communication-composer {
   grid-area: composer;
@@ -22,7 +22,7 @@
   gap: 20px;
   min-width: 0;
   padding-right: 20px;
-  border-right: 1px solid #dedbd1;
+  border-right: 1px solid var(--color-border-default);
 }
 .communication-composer-header {
   display: flex;
@@ -32,9 +32,9 @@
   gap: 12px;
   margin: -20px -20px 20px;
   padding: 18px 20px;
-  border-bottom: 1px solid #dedbd1;
+  border-bottom: 1px solid var(--color-border-default);
   border-radius: 8px 8px 0 0;
-  background: #faf4ea;
+  background: var(--color-tint);
 }
 .communication-composer-header h2 {
   font-size: 16px;
@@ -58,11 +58,11 @@
   grid-template-columns: 64px minmax(0, 1fr);
   align-items: center;
   min-width: 0;
-  border-bottom: 1px solid #d7dbe0;
+  border-bottom: 1px solid var(--color-control-border);
   padding-bottom: 6px;
 }
 .communication-field-row label {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .communication-field-row input,
@@ -73,7 +73,7 @@
   border-radius: 0;
   box-shadow: none;
   background: transparent;
-  color: #272722;
+  color: var(--color-text-primary);
   font-size: 13px;
 }
 .communication-recipient-pages {
@@ -87,22 +87,22 @@
   align-items: center;
   min-height: 40px;
   padding: 4px 0 10px;
-  border-bottom: 1px solid #d7dbe0;
+  border-bottom: 1px solid var(--color-control-border);
 }
 .communication-editor-toolbar select {
   max-width: 160px;
   height: 28px;
-  background: #f1ebe2;
+  background: var(--color-tint);
   border: 0;
   font-size: 11px;
 }
 .communication-layout .communication-body {
   min-height: 480px;
   padding: 20px;
-  border: 1px solid #d9d5cc;
+  border: 1px solid var(--color-control-border);
   border-radius: 4px;
-  background: #fff8ef;
-  color: #272722;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
   font-size: 13px;
   line-height: 1.65;
   resize: vertical;
@@ -117,17 +117,17 @@
   justify-content: space-between;
   gap: 8px;
   padding: 14px 16px;
-  background: #faf4ea;
-  border-bottom: 1px solid #dedbd1;
+  background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border-default);
 }
 .communication-sidebar-heading h2,
 .communication-history > h2 {
   font-size: 12px;
   font-weight: 600;
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 .communication-sidebar-heading button {
-  color: #737b86;
+  color: var(--color-text-secondary);
 }
 .communication-template-list {
   display: grid;
@@ -145,7 +145,7 @@
   text-align: left;
 }
 .communication-template-button[aria-pressed="true"] {
-  background: #315f79;
+  background: var(--color-action-primary);
   color: white;
 }
 .communication-template-button svg {
@@ -154,7 +154,7 @@
 }
 .communication-template-hint {
   padding: 0 16px 16px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .communication-history {
@@ -164,9 +164,9 @@
 .communication-history > h2 {
   margin: -20px -20px 8px;
   padding: 18px 16px;
-  background: #faf4ea;
+  background: var(--color-tint);
   border-radius: 8px 8px 0 0;
-  border-bottom: 1px solid #dedbd1;
+  border-bottom: 1px solid var(--color-border-default);
 }
 .communication-history-entry {
   display: grid;
@@ -180,10 +180,10 @@
 }
 .communication-history-entry:hover,
 .communication-history-entry[aria-pressed="true"] {
-  background: #faf4ea;
+  background: var(--color-tint);
 }
 .communication-history-entry:focus-visible {
-  outline: 2px solid #315f79;
+  outline: 2px solid var(--color-action-primary);
   outline-offset: 3px;
 }
 .communication-history-entry:disabled {
@@ -202,7 +202,7 @@
 }
 .communication-history-top time {
   flex-shrink: 0;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 10px;
 }
 .communication-history-subject {
@@ -210,7 +210,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11px;
-  color: #51565c;
+  color: var(--color-text-secondary);
 }
 .communication-history-status {
   justify-self: start;
@@ -218,18 +218,18 @@
   overflow-wrap: anywhere;
   border-radius: 12px;
   padding: 2px 7px;
-  background: #e8e3d9;
-  color: #555b58;
+  background: var(--color-border-default);
+  color: var(--color-text-secondary);
   font-size: 10px;
 }
 .communication-history-status[data-status="Accepted"] {
-  background: #d6efdd;
-  color: #397a4e;
+  background: var(--color-status-success-bg);
+  color: var(--color-action-text);
 }
 .communication-history-status[data-status="Failed"],
 .communication-history-status[data-status="Unknown"] {
-  background: #fbe4de;
-  color: #a84332;
+  background: var(--color-status-danger-bg);
+  color: var(--color-status-danger);
 }
 .communication-history-pagination {
   display: flex;

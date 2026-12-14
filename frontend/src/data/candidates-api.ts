@@ -1,4 +1,4 @@
-import keycloak from "@/keycloak";
+import { workspaceFetch } from "@/auth/session";
 import type { ApplicationStage } from "./application-stages";
 
 type CandidateRecord = {
@@ -36,15 +36,10 @@ export async function requestCandidate(
 }
 
 async function candidateRequest(path: string, signal: AbortSignal) {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const response = await fetch(
+  const response = await workspaceFetch(
     base.replace(/\/$/, "") + "/api/candidates" + path,
-    {
-      signal,
-      headers: { Authorization: `Bearer ${keycloak.token}` },
-    },
+    { signal },
   );
   if (response.status === 401)
     throw new Error("Your session expired. Please sign in again.");
@@ -75,10 +70,8 @@ export async function saveCandidateProfile(
   fullName: string,
   phone: string,
 ): Promise<{ candidate: CandidateProfile }> {
-  if (!keycloak.authenticated) throw new Error("Please sign in again.");
-  await keycloak.updateToken(30);
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const response = await fetch(
+  const response = await workspaceFetch(
     base.replace(/\/$/, "") +
       "/api/candidates/" +
       encodeURIComponent(candidate.id),
@@ -86,7 +79,6 @@ export async function saveCandidateProfile(
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${keycloak.token}`,
       },
       body: JSON.stringify({
         fullName,

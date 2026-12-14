@@ -4,3 +4,4 @@ Trishakti HR is an AI-assisted recruitment and onboarding system for Trikshati P
 
 AI is used as decision support. HR remains responsible for the final hiring decision.
 
+Run `npm run dev` from the project root to start the frontend, backend and CV screening service without Docker. See the [setup and testing guide](SETUP.md) for prerequisites and configuration.

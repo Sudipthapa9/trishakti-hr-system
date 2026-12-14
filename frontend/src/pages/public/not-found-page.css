@@ -3,10 +3,10 @@
 /* arrange the contained elements; apply the intended surface or text colors; control dimensions. */
 .page-public-not-found-page {
   min-height: 100svh;
-  background: #faf9f5;
+  background: var(--color-bg-surface);
   display: flex;
   flex-direction: column;
-  color: #303c31;
+  color: var(--color-text-primary);
 }
 /* arrange the contained elements; set spacing between this region and its content. */
 .page-public-not-found-page > header,
@@ -23,7 +23,7 @@
     italic 21px Georgia,
     serif;
   text-decoration: none;
-  color: #3f4c40;
+  color: var(--color-text-primary);
 }
 /* arrange the contained elements; set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .page-public-not-found-page nav,
@@ -31,7 +31,7 @@
   display: flex;
   gap: 28px;
   font-size: 11px;
-  color: #8d9688;
+  color: var(--color-text-secondary);
 }
 /* define the visual boundary or interaction treatment. */
 .page-public-not-found-page nav a {
@@ -58,7 +58,7 @@
   z-index: -1;
   top: 32%;
   left: 45%;
-  background: radial-gradient(ellipse, #dfe5d9aa, transparent 70%);
+  background: radial-gradient(ellipse, var(--color-action-soft), transparent 70%);
   filter: blur(25px);
 }
 /* set spacing between this region and its content; apply the intended surface or text colors; control dimensions. */
@@ -67,13 +67,13 @@
   height: 72px;
   border-radius: 50%;
   background: linear-gradient(
-    #dcb49c 45%,
-    #efd2bc 46%,
-    #f2e2d0 53%,
-    #dcb49c 55%
+    var(--color-action-primary) 45%,
+    var(--color-action-soft) 46%,
+    var(--color-tint) 53%,
+    var(--color-action-primary) 55%
   );
   filter: blur(2px);
-  box-shadow: 0 12px 25px #cdb79e22;
+  box-shadow: 0 12px 25px rgb(16 80 63 / 8%);
   margin-bottom: 44px;
 }
 /* set text hierarchy and readability. */
@@ -96,7 +96,7 @@
 .page-public-not-found-page main p {
   font-size: 13px;
   line-height: 1.8;
-  color: #949b8f;
+  color: var(--color-text-secondary);
   margin-top: 24px;
 }
 /* arrange the contained elements; set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
@@ -106,22 +106,22 @@
   justify-content: center;
   text-decoration: none;
   padding: 14px 28px;
-  background: #46594b;
+  background: var(--color-action-primary);
   color: #fff;
   border-radius: 5px;
   font-size: 12px;
   margin-top: 36px;
-  box-shadow: 0 5px 12px #46594b16;
+  box-shadow: 0 5px 12px rgb(16 80 63 / 8%);
 }
 /* Hover feedback: apply the intended surface or text colors. */
 .not-found-home:hover {
-  background: #344638;
+  background: var(--color-action-primary);
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .page-public-not-found-page > footer {
-  border-top: 1px solid #efeee7;
+  border-top: 1px solid var(--color-tint);
   font-size: 10px;
-  color: #a4ab9b;
+  color: var(--color-text-secondary);
 }
 /* set text hierarchy and readability. */
 .page-public-not-found-page > footer small {

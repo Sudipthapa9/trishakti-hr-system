@@ -3,19 +3,19 @@
   display: contents;
 }
 .employees-list-heading h1 {
-  color: #292d28;
+  color: var(--color-text-primary);
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.035em;
 }
 .employees-list-heading p {
   margin-top: 6px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 .employees-list-panel {
   overflow: hidden;
-  border: 1px solid #e1dfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
@@ -26,15 +26,15 @@
   justify-content: space-between;
   gap: 10px;
   padding: 18px 20px;
-  border-bottom: 1px solid #e1dfd6;
-  background: #faf4ea;
+  border-bottom: 1px solid var(--color-border-default);
+  background: var(--color-tint);
 }
 .employees-list-panel > header h2 {
   font-size: 15px;
   font-weight: 600;
 }
 .employees-list-panel > header span {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .employees-list-panel table {
@@ -42,8 +42,8 @@
 }
 .employees-list-panel th {
   padding: 12px 18px;
-  background: #f8f5ee;
-  color: #737b86;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -58,7 +58,7 @@
   text-decoration: none;
 }
 .employee-person-link:focus-visible {
-  outline: 2px solid #194e65;
+  outline: 2px solid var(--color-action-primary);
   outline-offset: 4px;
 }
 .employees-list-panel > footer {
@@ -68,10 +68,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 18px;
-  border-top: 1px solid #e1dfd6;
+  border-top: 1px solid var(--color-border-default);
 }
 .employees-list-panel > footer p {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
 .employees-list-empty {
@@ -79,7 +79,7 @@
   justify-items: start;
   gap: 12px;
   padding: 24px;
-  border: 1px solid #e1dfd6;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
@@ -88,7 +88,7 @@
   font-weight: 600;
 }
 .employees-list-empty p {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 .employee-back-link {
@@ -96,7 +96,7 @@
   align-items: center;
   gap: 6px;
   justify-self: start;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .employee-back-link svg {
@@ -111,14 +111,14 @@
   gap: 16px;
 }
 .employee-heading small {
-  color: #8a9282;
+  color: var(--color-text-secondary);
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .employee-heading h1 {
   margin-top: 5px;
-  color: #292d28;
+  color: var(--color-text-primary);
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -136,15 +136,15 @@
   grid-template-columns: 290px minmax(0, 1fr);
   gap: 24px;
   align-items: stretch;
-  color: #292d28;
+  color: var(--color-text-primary);
 }
 .employee-profile,
 .employee-personal {
   min-width: 0;
   padding: 24px;
-  border: 1px solid #e5e1d7;
+  border: 1px solid var(--color-border-default);
   border-radius: 9px;
-  background: #fffdf8;
+  background: var(--color-bg-surface);
 }
 .employee-profile {
   display: flex;
@@ -159,8 +159,8 @@
   margin-bottom: 18px;
 }
 .employee-profile-avatar [data-slot="avatar-fallback"] {
-  color: #194e65;
-  background: #e7eeec;
+  color: var(--color-action-primary);
+  background: var(--color-action-soft);
   font-size: 30px;
   font-weight: 600;
 }
@@ -170,7 +170,7 @@
 }
 .employee-profile > p {
   margin-top: 6px;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .employee-profile > [data-slot="badge"] {
@@ -185,11 +185,11 @@
   width: 100%;
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid #e5e1d7;
+  border-top: 1px solid var(--color-border-default);
   text-align: left;
 }
 .employee-profile dt {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 10px;
 }
 .employee-profile dd {
@@ -210,7 +210,7 @@
   font-weight: 600;
 }
 .employee-personal h2 svg {
-  color: #194e65;
+  color: var(--color-action-primary);
   width: 16px;
   height: 16px;
 }
@@ -221,19 +221,19 @@
   margin-top: 20px;
 }
 .employee-fields dt {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 10px;
 }
 .employee-fields dd {
   font-size: 12px;
 }
 .employee-fields a {
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 .employee-emergency {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #e5e1d7;
+  border-top: 1px solid var(--color-border-default);
 }
 .emergency-fields {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -246,7 +246,7 @@
 }
 .employee-bottom .onboarding-documents > header {
   padding: 14px;
-  background: #fffdf8;
+  background: var(--color-bg-surface);
 }
 .employee-bottom .onboarding-documents h2 {
   font-size: 14px;
@@ -267,7 +267,7 @@
   padding: 22px;
   overflow: hidden;
   border-radius: 9px;
-  background: #194e65;
+  background: var(--color-action-primary);
   color: white;
 }
 .employee-journey h2 svg {
@@ -276,7 +276,7 @@
 }
 .employee-journey p {
   margin-top: 12px;
-  color: #d0dee0;
+  color: var(--color-control-border);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -288,8 +288,8 @@
   min-height: 28px;
   margin-top: 18px;
   padding: 8px;
-  background: #fff8ef;
-  color: #194e65;
+  background: var(--color-bg-canvas);
+  color: var(--color-action-primary);
   white-space: normal;
   font-size: 11px;
 }
@@ -298,7 +298,7 @@
   z-index: 1;
   display: block;
   margin-top: 14px;
-  color: #e9f1f2;
+  color: var(--color-action-soft);
   font-size: 11px;
   text-decoration: underline;
 }
@@ -314,7 +314,7 @@
   pointer-events: none;
 }
 .employee-created-note {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -335,12 +335,12 @@
 }
 .employee-editor form fieldset > p {
   grid-column: 1 / -1;
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .employee-editor article {
   padding: 14px;
-  border: 1px solid #e5e1d7;
+  border: 1px solid var(--color-border-default);
   border-radius: 6px;
   overflow-wrap: anywhere;
   font-size: 12px;
@@ -428,7 +428,7 @@
 }
 
 .employee-heading > div > p {
-  color: #737b86;
+  color: var(--color-text-secondary);
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;

@@ -14,7 +14,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy only the required build inputs into the image.
-COPY app.py .
+COPY app.py screening_model.py documents.py .
 
 # Run the screening process as an unprivileged account.
 USER nobody

@@ -20,7 +20,7 @@ export function ChartContainer({
       )}
       style={
         {
-          "--color-count": "var(--color-action-primary, #194e65)",
+          "--color-count": "var(--color-action-primary)",
           ...style,
         } as CSSProperties
       }

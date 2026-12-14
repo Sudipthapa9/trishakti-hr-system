@@ -8,20 +8,20 @@
 .careers-hero {
   text-align: center;
   padding: 72px 24px 64px;
-  border-bottom: 1px solid #e8e1d3;
-  background: #faf4e9;
+  border-bottom: 1px solid var(--color-border-default);
+  background: var(--color-tint);
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-hero h1 {
   font-size: 40px;
   letter-spacing: -0.035em;
   font-weight: 650;
-  color: #194e65;
+  color: var(--color-action-primary);
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-hero > p {
   font-size: 14px;
-  color: #7b8676;
+  color: var(--color-text-secondary);
   line-height: 1.6;
   margin-top: 18px;
 }
@@ -33,7 +33,7 @@
   max-width: 740px;
   margin: 38px auto 0;
   background: white;
-  border: 1px solid #e3e0d6;
+  border: 1px solid var(--color-border-default);
   padding: 10px;
   border-radius: 6px;
 }
@@ -42,7 +42,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #a0a899;
+  color: var(--color-text-secondary);
   min-width: 0;
   flex: 1;
 }
@@ -62,7 +62,7 @@
 /* set text hierarchy and readability; apply the intended surface or text colors; control dimensions. */
 .careers-search select {
   font-size: 11px;
-  color: #8d9784;
+  color: var(--color-text-secondary);
   min-width: 0;
   width: 100%;
   background: white;
@@ -78,7 +78,7 @@
 .careers-values,
 .careers-life {
   padding: 64px 32px;
-  border-bottom: 1px solid #e8e1d3;
+  border-bottom: 1px solid var(--color-border-default);
   max-width: 1280px;
   margin: auto;
 }
@@ -92,13 +92,13 @@
 .public-site h2 {
   font-size: 25px;
   font-weight: 650;
-  color: #194e65;
+  color: var(--color-action-primary);
   letter-spacing: -0.025em;
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .public-site section > header p {
   font-size: 12px;
-  color: #8a9381;
+  color: var(--color-text-secondary);
   margin-top: 6px;
 }
 /* arrange the contained elements; set spacing between this region and its content. */
@@ -112,7 +112,7 @@
   background: #fff;
   padding: 32px 24px;
   text-align: center;
-  border: 1px solid #ece7db;
+  border: 1px solid var(--color-border-default);
   border-radius: 4px;
 }
 /* arrange the contained elements; set spacing between this region and its content; apply the intended surface or text colors; control dimensions. */
@@ -122,19 +122,19 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #e6edf1;
-  color: #527387;
+  background: var(--color-action-soft);
+  color: var(--color-action-text);
   margin: 0 auto 18px;
 }
 /* apply the intended surface or text colors. */
 .careers-values article:nth-child(2) > span {
-  background: #e8f3e6;
-  color: #739171;
+  background: var(--color-action-soft);
+  color: var(--color-action-text);
 }
 /* apply the intended surface or text colors. */
 .careers-values article:nth-child(3) > span {
-  background: #f0e9d7;
-  color: #91865a;
+  background: var(--color-tint);
+  color: var(--color-action-text);
 }
 /* set spacing between this region and its content; set text hierarchy and readability. */
 .careers-values h3,
@@ -147,13 +147,13 @@
 .careers-values article p {
   font-size: 12px;
   line-height: 1.7;
-  color: #8c9583;
+  color: var(--color-text-secondary);
 }
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .careers-benefits {
   padding: 64px 32px;
-  background: #faf4e9;
-  border-bottom: 1px solid #e8e1d3;
+  background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border-default);
 }
 /* set spacing between this region and its content. */
 .careers-benefits > header,
@@ -170,20 +170,20 @@
 }
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .careers-benefits article {
-  border: 1px solid #e2dccd;
-  background: #fffaf2;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
   padding: 24px 20px;
   border-radius: 4px;
 }
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .careers-benefits article > svg {
-  color: #6f8790;
+  color: var(--color-action-text);
   margin-bottom: 12px;
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-benefits p {
   font-size: 11px;
-  color: #8d9684;
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 /* set spacing between this region and its content. */
@@ -223,14 +223,14 @@
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .careers-testimonial {
   text-align: center;
-  background: #faf4e9;
+  background: var(--color-tint);
   padding: 64px 24px;
-  border-bottom: 1px solid #e8e1d3;
+  border-bottom: 1px solid var(--color-border-default);
 }
 /* set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-testimonial > span:first-child {
   font-size: 42px;
-  color: #b4c9cc;
+  color: var(--color-control-border);
   line-height: 1;
 }
 /* set spacing between this region and its content; set text hierarchy and readability. */
@@ -248,8 +248,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #194e65;
-  color: #c8d7d7;
+  background: var(--color-action-primary);
+  color: var(--color-control-border);
   font-size: 13px;
   margin: 0 auto 10px;
 }
@@ -262,7 +262,7 @@
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-testimonial small {
   font-size: 10px;
-  color: #8f9883;
+  color: var(--color-text-secondary);
   margin-top: 5px;
 }
 /* set spacing between this region and its content. */
@@ -280,8 +280,8 @@
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-open > header > span {
   font-size: 11px;
-  color: #8a9381;
-  border: 1px solid #e4dfd3;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
   padding: 5px 8px;
 }
 /* arrange the contained elements; set spacing between this region and its content. */
@@ -294,7 +294,7 @@
 /* set spacing between this region and its content; apply the intended surface or text colors. */
 .careers-job-grid article {
   background: white;
-  border: 1px solid #e5e0d5;
+  border: 1px solid var(--color-border-default);
   padding: 22px 20px;
   border-radius: 5px;
 }
@@ -304,7 +304,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 10px;
-  color: #8c9786;
+  color: var(--color-text-secondary);
   gap: 10px;
 }
 /* set text hierarchy and readability. */
@@ -324,19 +324,19 @@
   gap: 4px;
   align-items: center;
   font-size: 10px;
-  color: #87927c;
+  color: var(--color-text-secondary);
   margin-top: 6px;
 }
 /* set spacing between this region and its content; set text hierarchy and readability; apply the intended surface or text colors. */
 .careers-job-grid article > p:last-of-type {
   font-size: 11px;
-  color: #9a9f91;
+  color: var(--color-text-secondary);
   line-height: 1.6;
   margin: 14px 0 24px;
 }
 /* arrange the contained elements; set spacing between this region and its content. */
 .careers-job-grid footer {
-  border-top: 1px solid #efeee8;
+  border-top: 1px solid var(--color-tint);
   padding-top: 14px;
   display: flex;
   justify-content: space-between;
@@ -349,7 +349,7 @@
   gap: 4px;
   align-items: center;
   font-size: 10px;
-  color: #52798a;
+  color: var(--color-action-text);
   text-decoration: none;
 }
 /* set text hierarchy and readability; control dimensions. */

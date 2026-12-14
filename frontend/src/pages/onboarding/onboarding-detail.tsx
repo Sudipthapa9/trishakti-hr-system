@@ -161,7 +161,7 @@ export function OnboardingDetail({
                 className="onboarding-progress-ring"
                 aria-hidden="true"
                 style={{
-                  background: `conic-gradient(#194e65 ${(completed / 4) * 100}%, #eeeae1 0)`,
+                  background: `conic-gradient(var(--color-action-primary) ${(completed / 4) * 100}%, var(--color-border-default) 0)`,
                 }}
               >
                 <span>{completed}/4</span>

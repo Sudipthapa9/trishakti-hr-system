@@ -17,7 +17,6 @@ import { Outlet } from "react-router-dom";
 import { AppShell, type NavItem } from "@/components/Layout/app-shell";
 import { useAuth } from "@/auth/auth-context";
 import { WorkspaceContext } from "@/data/workspace-context";
-import keycloak from "@/keycloak";
 import {
   requestJobs,
   saveJob,
@@ -82,7 +81,6 @@ export function WorkspaceLayout() {
 
   // Add the saved database record only after the API confirms creation.
   async function createJob(newJob: Omit<Job, "id" | "applicants">) {
-    if (!keycloak.authenticated) throw new Error("Please sign in again.");
     const saved = await saveJob(newJob);
     setJobs((current) => [saved, ...current]);
   }
