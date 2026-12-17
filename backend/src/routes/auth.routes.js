@@ -1,3 +1,5 @@
+const { logger, source } = require("../middleware/api");
+const handler = (_req, res) => res.sendStatus(429);
 const router = require("express").Router();
 const { rateLimit } = require("express-rate-limit");
 const { randomBytes } = require("node:crypto");
@@ -11,7 +13,7 @@ router.use((req, res, next) => {
   if (req.get("X-TSHR") !== "1") return res.sendStatus(403);
   next();
 });
-const limit = rateLimit({ windowMs: 900000, limit: 15, skipSuccessfulRequests: true });
+const limit = rateLimit({handler,  windowMs: 900000, limit: 15, skipSuccessfulRequests: true });
 router.get("/session", local.authenticate, (req, res) => {
   res.json({username:req.auth.preferred_username, roles:req.auth.realm_access.roles});
 });
@@ -23,28 +25,29 @@ function validPassword(value) {
 router.post("/signup", limit, async (req,res) => {
   const { username, password } = req.body || {};
   const email = emailSchema.safeParse(req.body?.email);
-  if (!email.success) return res.sendStatus(400);
+  if (!email.success) return res.status(422).json({ reason: "invalid_email" });
   if (typeof username !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_.@-]{2,79}$/.test(username)
-      || !validPassword(password)) return res.sendStatus(400);
+      || !validPassword(password)) return res.status(422).json({ reason: "invalid_registration" });
   const result = await db.query(
     "INSERT INTO tshr_auth.accounts(subject, username, password_hash, recovery_email) VALUES(gen_random_uuid(),$1,$2,$3) ON CONFLICT DO NOTHING",
     [username, await local.hashPassword(password), email.data]);
   res.sendStatus(result.rowCount ? 201 : 409);
 });
 
-router.post("/forgot", rateLimit({windowMs:900000,limit:5}), (req,res) => {
+router.post("/forgot", rateLimit({handler, windowMs:900000,limit:5}), (req,res) => {
   const email = emailSchema.safeParse(req.body?.email);
-  if (!email.success) return res.sendStatus(400);
+  if (!email.success) return res.status(422).json({ reason: "invalid_email" });
   res.sendStatus(202);
   // Keep timing and response independent of whether an account exists.
   void requestReset(email.data).catch(error => {
-    console.error("Password reset delivery failed:", error.deliveryStatus || "Check email configuration and database");
+    logger.error({ ...res.locals.trace, code: "trishakti.auth.reset_delivery_failed", source: source(error) }, "reset.failed");
   });
 });
 
 router.post("/reset", limit, async (req,res) => {
   const { code, password } = req.body || {};
-  if (typeof code !== "string" || !/^[a-f0-9]{48}$/.test(code) || !validPassword(password))
+  if (!validPassword(password)) return res.sendStatus(422);
+  if (typeof code !== "string" || !/^[a-f0-9]{48}$/.test(code))
     return res.sendStatus(400);
   const result = await db.query(
     "WITH changed AS (UPDATE tshr_auth.accounts SET password_hash=$1, reset_digest=NULL, reset_until=NULL, " +

@@ -1,3 +1,5 @@
+import { readData, ApiError } from "./api-response";
+import { hrRequest } from "./hr-api";
 import { workspaceFetch } from "@/auth/session";
 
 export type OfferFields = {
@@ -57,22 +59,15 @@ async function request(path: string, options: RequestInit = {}) {
       "Content-Type": "application/json",
     },
   });
-  if (response.status === 401) throw new Error("Please sign in again.");
-  if (response.status === 403)
-    throw new Error("An HR role is required to manage offers.");
-  const data = await response.json();
-  if (response.status === 400)
-    throw new Error(
-      data.error === "Validation failed"
-        ? "Check the required fields, amounts and dates."
-        : data.error || "Check amounts, currency and dates.",
-    );
-  if (!response.ok)
-    throw new OfferRequestError(
-      data.error || "Could not complete the offer request.",
-      data.offer,
-    );
-  return data;
+  try {
+    return await readData(response);
+  } catch (error) {
+    if (error instanceof ApiError && [409, 502].includes(error.status) && path.endsWith("/send")) {
+      const saved = await hrRequest(path.slice(0, -5)).catch(() => null);
+      throw new OfferRequestError(error.message, saved?.offer);
+    }
+    throw error;
+  }
 }
 
 export async function sendOffer(

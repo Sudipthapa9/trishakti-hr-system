@@ -1,13 +1,10 @@
+import { readData } from "./api-response";
 import { workspaceFetch } from "@/auth/session";
 export type Checklist = { documents: boolean; payroll: boolean; accounts: boolean; orientation: boolean };
 export type OnboardingRecord = { id: string; offerId: string; candidateName: string; email: string; position: string; joiningDate: string; department: string; location: string; version: number; checklist: Checklist; completedAt: string | null; completedBy: string | null; employeeId: string | null };
 async function request(path: string, options: RequestInit = {}) {
   const response = await workspaceFetch((import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "") + "/api/onboarding" + path, { ...options, headers: { "Content-Type": "application/json" } });
-  if (response.status === 401) throw new Error("Please sign in again.");
-  if (response.status === 403) throw new Error("An HR role is required to manage onboarding.");
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Could not complete the onboarding request.");
-  return data;
+  return readData(response);
 }
 export function startOnboarding(offerId: string): Promise<{ id: string }> { return request("", { method: "POST", body: JSON.stringify({ offerId }) }); }
 export function listOnboarding(page: number, signal: AbortSignal): Promise<{ records: OnboardingRecord[]; hasMore: boolean }> { return request("?page=" + page, { signal }); }

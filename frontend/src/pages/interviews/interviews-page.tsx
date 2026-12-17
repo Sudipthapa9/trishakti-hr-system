@@ -435,7 +435,7 @@ export function InterviewsPage() {
 
                           <details className="mt-2">
                             <summary className="cursor-pointer">
-                              View details / actions
+                              View details
                             </summary>
 
                             <div className="mt-3 grid gap-2">

@@ -38,6 +38,8 @@
 }
 .communication-composer-header h2 {
   font-size: 16px;
+  align-items: center;
+  display: flex;
   font-weight: 600;
 }
 .communication-composer-actions {

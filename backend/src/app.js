@@ -10,7 +10,8 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 // Allow browser requests through the current development CORS policy.
 const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
-app.use(cors({ origin, credentials: true }));
+app.use(require("./middleware/api").api);
+app.use(cors({ origin, exposedHeaders: ["X-Request-Id"], credentials: true }));
 app.use((req, res, next) => {
   if (req.get("X-TSHR") && req.get("Origin") && req.get("Origin") !== origin)
     return res.sendStatus(403);
@@ -32,6 +33,7 @@ app.use("/api/interviews", require("./modules/interviews/interviews.routes"));
 app.use("/api/dashboard", require("./modules/dashboard/dashboard.routes"));
 app.use("/api/onboarding/:id/documents", require("./modules/documents/documents.routes"));
 // Register error handling last so upstream middleware errors reach it.
+app.use((_req, res) => res.sendStatus(404));
 app.use(errorHandler);
 
 module.exports = app;

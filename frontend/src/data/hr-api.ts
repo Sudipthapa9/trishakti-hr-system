@@ -1,3 +1,4 @@
+import { readData } from "./api-response";
 import { workspaceFetch } from "@/auth/session";
 
 // Shared authenticated requests for the remaining HR workspace modules.
@@ -18,15 +19,6 @@ export async function hrRequest(
       path,
     { ...options, headers },
   );
-  if (response.status === 401) throw new Error("Please sign in again.");
-  if (response.status === 403) throw new Error("An HR role is required.");
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(
-      data.error === "Validation failed"
-        ? "Check the required fields and their formats."
-        : data.error || "Could not complete this request.",
-    );
-  }
-  return binary ? response.blob() : response.json();
+  if (binary && response.ok) return response.blob();
+  return readData(response);
 }

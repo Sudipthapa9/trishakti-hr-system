@@ -1,3 +1,4 @@
+import { readData } from "@/data/api-response";
 import { useEffect, useState } from "react";
 
 type PublicJob = {
@@ -30,7 +31,7 @@ export function usePublicJobs() {
         });
         if (!response.ok) throw new Error("Could not load jobs");
 
-        const data: { jobs: PublicJob[] } = await response.json();
+        const data: { jobs: PublicJob[] } = await readData(response);
         if (!Array.isArray(data.jobs)) throw new Error("Invalid jobs response");
         if (!controller.signal.aborted) {
           setResult({ status: "success", jobs: data.jobs });

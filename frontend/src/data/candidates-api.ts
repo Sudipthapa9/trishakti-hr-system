@@ -1,3 +1,4 @@
+import { readData, ApiError } from "./api-response";
 import { workspaceFetch } from "@/auth/session";
 import type { ApplicationStage } from "./application-stages";
 
@@ -41,15 +42,7 @@ async function candidateRequest(path: string, signal: AbortSignal) {
     base.replace(/\/$/, "") + "/api/candidates" + path,
     { signal },
   );
-  if (response.status === 401)
-    throw new Error("Your session expired. Please sign in again.");
-  if (response.status === 403)
-    throw new Error("An HR role is required to view candidates.");
-  if (response.status === 404) throw new Error("Candidate not found.");
-  if (response.status === 400) throw new Error("Invalid candidate request.");
-  if (!response.ok)
-    throw new Error("Could not load candidates. Please try again.");
-  return response.json();
+  return readData(response);
 }
 
 export type CandidateProfile = Pick<
@@ -88,15 +81,13 @@ export async function saveCandidateProfile(
       }),
     },
   );
-  if (response.status === 401) throw new Error("Please sign in again.");
-  if (response.status === 403)
-    throw new Error("An HR role is required to edit profiles.");
-  const data = await response.json();
-  if (response.status === 409)
-    throw new ProfileConflictError(data.error, data.candidate);
-  if (response.status === 400)
-    throw new Error("Enter a valid name and phone number.");
-  if (!response.ok)
-    throw new Error(data.error || "Could not save this profile.");
-  return data;
+  try {
+    return await readData(response);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      const saved = await candidateRequest("/" + encodeURIComponent(candidate.id), new AbortController().signal);
+      throw new ProfileConflictError(error.message, saved.candidate);
+    }
+    throw error;
+  }
 }

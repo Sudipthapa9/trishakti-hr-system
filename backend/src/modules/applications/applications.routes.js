@@ -61,7 +61,7 @@ router.post(
     limit: 20,
     standardHeaders: "draft-7",
     legacyHeaders: false,
-    message: { error: "Too many submissions. Please try again later." },
+    handler: (_req, res) => res.sendStatus(429),
   }),
   parseUpload,
   submitApplication,

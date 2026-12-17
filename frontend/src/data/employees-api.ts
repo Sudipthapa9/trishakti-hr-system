@@ -1,3 +1,4 @@
+import { readData } from "./api-response";
 import { workspaceFetch } from "@/auth/session";
 export type EmployeeRecord = {
   id: string; onboardingId: string; candidateId: string; applicationId: string;
@@ -10,11 +11,7 @@ async function request(path: string, signal: AbortSignal) {
   const response = await workspaceFetch((import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "") + "/api/employees" + path, {
     signal
   });
-  if (response.status === 401) throw new Error("Please sign in again.");
-  if (response.status === 403) throw new Error("An HR role is required to view employees.");
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Could not load employee records.");
-  return data;
+  return readData(response);
 }
 export function listEmployees(page: number, signal: AbortSignal): Promise<{ employees: EmployeeRecord[]; hasMore: boolean }> {
   return request("?page=" + page, signal);

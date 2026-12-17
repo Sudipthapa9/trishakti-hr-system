@@ -34,7 +34,7 @@ async function start(req, res, next) {
         AND EXISTS (SELECT 1 FROM public.offer_responses r WHERE r.offer_id=o.id AND r.outcome='Accepted')
       ON CONFLICT (offer_id) DO NOTHING RETURNING id`, [req.body.offerId, req.auth.sub]);
     const saved = await pool.query("SELECT id FROM public.onboarding WHERE offer_id=$1", [req.body.offerId]);
-    if (!saved.rows.length) return res.status(409).json({ error: "A recorded accepted offer is required to start onboarding." });
+    if (!saved.rows.length) return res.status(409).json({ reason: "offer_required" });
     res.status(result.rows.length ? 201 : 200).json({ id: saved.rows[0].id });
   } catch (error) { next(error); }
 }
@@ -62,9 +62,9 @@ async function complete(req, res, next) {
       JOIN public.applications a ON a.id=o.application_id
       JOIN public.jobs j ON j.id=a.job_id WHERE n.id=$1 FOR UPDATE OF n,a,o`, [req.params.id]);
     const record = result.rows[0];
-    async function reject(status, error) {
+    async function reject(status, error, reason) {
       await client.query("ROLLBACK");
-      return res.status(status).json({ error });
+      return res.status(status).json({ error, reason });
     }
     if (!record) return await reject(404, "Onboarding record not found.");
     // A lost HTTP response can be retried safely after the transaction commits.
@@ -75,7 +75,7 @@ async function complete(req, res, next) {
     }
     if (record.version !== req.body.expectedVersion) return await reject(409, "Record changed. Reload before completing onboarding.");
     if (!["documents", "payroll", "accounts", "orientation"].every(key => record.checklist[key] === true)) {
-      return await reject(409, "Complete all four checklist actions first.");
+      return await reject(409, "Complete all four checklist actions first.", "checklist_incomplete");
     }
     const acceptance = await client.query("SELECT id FROM public.offer_responses WHERE offer_id=$1 AND outcome='Accepted'", [record.offer_id]);
     if (record.offer_status !== "Accepted" || record.send_status !== "Accepted" || !acceptance.rows.length || ["Rejected", "Withdrawn", "Hired"].includes(record.stage)) {

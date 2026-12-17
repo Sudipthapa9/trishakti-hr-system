@@ -86,7 +86,7 @@ async function updateCandidate(req, res, next) {
     `, [req.params.id]);
     if (!current.rows.length) return res.status(404).json({ error: "Candidate not found." });
     return res.status(409).json({
-      error: "This profile changed elsewhere. Review the current details and save again.",
+      reason: "profile_changed",
       candidate: current.rows[0],
     });
   } catch (error) {

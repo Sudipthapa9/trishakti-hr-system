@@ -1,3 +1,4 @@
+import { readData } from "./api-response";
 import { workspaceFetch } from "@/auth/session";
 import type { Job } from "@/types/hr";
 
@@ -24,17 +25,7 @@ async function request(options: RequestInit, path = "") {
       "Content-Type": "application/json",
     },
   });
-  if (response.status === 401)
-    throw new Error("Your session expired. Please sign in again.");
-  if (response.status === 403)
-    throw new Error("An HR role is required to manage jobs.");
-  if (response.status === 400)
-    throw new Error("Check all required fields and their lengths.");
-  if (response.status === 404)
-    throw new Error("This job is no longer available. Refresh the list.");
-  if (!response.ok)
-    throw new Error("The jobs service could not complete the request.");
-  return response.json();
+  return readData(response);
 }
 
 export type JobChanges = Partial<

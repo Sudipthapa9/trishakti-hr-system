@@ -1,3 +1,5 @@
+import { readData, ApiError } from "./api-response";
+import { hrRequest } from "./hr-api";
 import { workspaceFetch } from "@/auth/session";
 
 export type MessageRecord = {
@@ -25,9 +27,13 @@ export async function communicationRequest(path: string, options: RequestInit = 
     ...options,
     headers: { "Content-Type": "application/json" },
   });
-  if (response.status === 401) throw new Error("Please sign in again.");
-  if (response.status === 403) throw new Error("An HR role is required for communication.");
-  const data = await response.json();
-  if (!response.ok) throw new CommunicationError(data.error || "Could not complete this request.", data.message);
-  return data;
+  try {
+    return await readData(response);
+  } catch (error) {
+    if (error instanceof ApiError && [409, 502].includes(error.status) && path.endsWith("/send")) {
+      const saved = await hrRequest(path.slice(0, -5)).catch(() => null);
+      throw new CommunicationError(error.message, saved?.message);
+    }
+    throw error;
+  }
 }

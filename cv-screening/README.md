@@ -24,6 +24,8 @@ Send extracted text to `POST /screen`:
 }
 ```
 
+Read the ranked results from `data.results` and extracted text from `data.text`. The API forwards the request ID to both operations. See [response conventions](../ERROR_CODES.md).
+
 Each result contains a similarity score from `0` to `1` and is ordered from
 highest to lowest. A score is **not** a probability or a hiring recommendation.
 The service processes submitted CV text in memory and does not store or log it.

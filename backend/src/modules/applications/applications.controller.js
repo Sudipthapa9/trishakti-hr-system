@@ -11,15 +11,13 @@ const { validateResume } = require("./resume-validation");
 async function submitApplication(req, res, next) {
   const parsed = applicationSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res
-      .status(400)
-      .json({ error: "Check your name, email, phone and cover letter." });
+    return require("../../middleware/validate").invalid(res, parsed.error);
   }
   let mediaType;
   try {
     mediaType = await validateResume(req.file);
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return res.status(422).json({ reason: "invalid_upload" });
   }
   const { requestId, jobId, fullName, email, phone, coverLetter } = parsed.data;
   const fileHash = createHash("sha256").update(req.file.buffer).digest("hex");
@@ -68,7 +66,7 @@ async function submitApplication(req, res, next) {
     if (!job.rows.length) {
       await client.query("ROLLBACK");
       return res.status(409).json({
-        error: "This job is closed or no longer accepting applications.",
+        reason: "job_closed",
       });
     }
     // Matching an email never overwrites an existing person's contact profile.
@@ -236,8 +234,7 @@ async function updateApplicationStage(req, res, next) {
     if (!existing.rows.length)
       return res.status(404).json({ error: "Application not found." });
     return res.status(409).json({
-      error:
-        "The stage changed elsewhere. Review the current stage and save again.",
+      reason: "stage_changed",
       currentStage: existing.rows[0].stage,
     });
   } catch (error) {

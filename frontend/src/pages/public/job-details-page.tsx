@@ -1,3 +1,4 @@
+import { readData } from "@/data/api-response";
 import { FormField } from "@/components/shared/forms/form-field";
 import { FileUploadField } from "@/components/shared/forms/file-upload-field";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
@@ -60,9 +61,7 @@ export function JobDetailsPage() {
           body: data,
         },
       );
-      const body = await response.json();
-      if (!response.ok)
-        throw new Error(body.error || "Could not submit your application.");
+      const body = await readData(response);
       navigate("/careers/" + jobId + "/application/confirmation", {
         state: body.application,
       });

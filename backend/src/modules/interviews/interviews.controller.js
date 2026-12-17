@@ -55,7 +55,7 @@ async function create(req, res, next) {
   const b = req.body;
   try {
     if (new Date(b.startsAt) <= new Date())
-      return res.status(400).json({ error: "Schedule a future interview." });
+      return res.status(400).json({ reason: "future_time_required" });
     const result = await pool.query(
       `INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,meeting_url,location,notes,created_by,updated_by)
       SELECT $1,a.id,$3,$4,$5,$6,$7,$8,$9,$9 FROM public.applications a WHERE a.id=$2 AND a.stage NOT IN ('Rejected','Withdrawn','Hired')
@@ -104,7 +104,7 @@ async function update(req, res, next) {
   let client;
   try {
     if (new Date(b.startsAt) <= new Date())
-      return res.status(400).json({ error: "Reschedule to a future time." });
+      return res.status(400).json({ reason: "future_time_required" });
     client = await pool.connect();
     await client.query("BEGIN");
     await client.query(

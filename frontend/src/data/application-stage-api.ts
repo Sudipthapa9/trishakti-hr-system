@@ -1,3 +1,4 @@
+import { readData, ApiError } from "./api-response";
 import { workspaceFetch } from "@/auth/session";
 import type { ApplicationStage } from "./application-stages";
 
@@ -23,10 +24,11 @@ export async function saveApplicationStage(
     },
     body: JSON.stringify({ stage, expectedStage }),
   });
-  if (response.status === 401) throw new Error("Your session expired. Please sign in again.");
-  if (response.status === 403) throw new Error("An HR role is required to update stages.");
-  const data = await response.json();
-  if (response.status === 409) throw new StageConflictError(data.error, data.currentStage);
-  if (!response.ok) throw new Error(data.error || "Could not save this stage. Please try again.");
-  return data;
+  try {
+    return await readData(response);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409 && error.details.currentStage)
+      throw new StageConflictError(error.message, error.details.currentStage);
+    throw error;
+  }
 }

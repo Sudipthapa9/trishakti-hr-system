@@ -19,7 +19,7 @@ test("register pending accounts and enforce them with local sessions", async t =
   const sent = [];
   t.mock.method(require("../src/services/brevo"),"sendTransactionalEmail",async mail=>sent.push(mail));
   const { digest } = require("../src/services/local-auth");
-  const app = require("../src/app");
+  const app = require("express")();
   // Exercise individual roles without exposing diagnostic routes in the live API.
   const authenticate = require("../src/middleware/auth");
   const requireRole = require("../src/middleware/rbac");
@@ -27,6 +27,7 @@ test("register pending accounts and enforce them with local sessions", async t =
     app.get("/api/test/" + role + "-only", authenticate, requireRole(role),
       (_req, res) => res.sendStatus(200));
   }
+  app.use(require("../src/app"));
   const server = app.listen(0,"127.0.0.1");
   await once(server,"listening");
   t.after(()=>server.close());
@@ -36,7 +37,12 @@ test("register pending accounts and enforce them with local sessions", async t =
     method:data?"POST":"GET", headers:{"X-TSHR":"1","Content-Type":"application/json",cookie,...headers},
     body: data ? JSON.stringify(data) : undefined
   });
-  assert.equal((await request("auth/session")).status,401);
+  const anonymous = await request("auth/session");
+  assert.equal(anonymous.status,401);
+  assert.equal((await anonymous.json()).code, "trishakti.auth.session_invalid");
+  const denied = await request("auth/login", {username:"unknown",password:"invalid"});
+  assert.equal(denied.status,401);
+  assert.equal((await denied.json()).code, "trishakti.auth.invalid_credentials");
   assert.equal((await request("auth/login",{}, {Origin:"https://invalid.example"})).status,403);
   for (const roles of [[],["hr"],["manager"],["hr-head"],["hr","hr-head"],["manager","hr"]]) {
     const sub = randomUUID();
@@ -82,14 +88,14 @@ test("register pending accounts and enforce them with local sessions", async t =
       assert.equal(again.status,204);
       cookie = again.headers.get("set-cookie").split(";")[0];
     }
-    const profile = await (await request("auth/session")).json();
+    const profile = (await (await request("auth/session")).json()).data;
     assert.equal(profile.username,username);
     assert.deepEqual(profile.roles.sort(),roles.sort());
     const hr = roles.includes("hr") || roles.includes("hr-head");
     for (const [path,body,expected] of [
       ["test/hr-only",null,roles.includes("hr")?200:403],
       ["test/manager-only",null,roles.includes("manager")?200:403],
-      ["jobs",{},hr?400:403]
+      ["jobs",{},hr?422:403]
     ]) {
       assert.equal((await request(path,body)).status,expected,path);
     }
@@ -133,7 +139,7 @@ async function testScreening(client, request, id) {
   }
   const response = await request("screening/"+id,{});
   assert.equal(response.status,200);
-  const {ranked,manual} = await response.json();
+  const {ranked,manual} = (await response.json()).data;
   assert.deepEqual(ranked.map(r=>r.fullName),["Matching","Other"]);
   assert.ok(ranked[0].score > 0.99 && ranked[1].score === 0);
   assert.deepEqual(manual.map(r=>r.fullName).sort(),["Blank","Missing"]);

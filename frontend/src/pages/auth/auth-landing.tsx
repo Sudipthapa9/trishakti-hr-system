@@ -1,3 +1,4 @@
+import { readData, ApiError } from "@/data/api-response";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -78,20 +79,16 @@ export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
     setError("");
     try {
       const response = await authRequest(mode, payload[mode]);
-      if (response.status === 429) return setError("Too many attempts. Try again in 15 minutes.");
-      if (response.status === 409) return setError("That username or email is already registered.");
-      if (response.status >= 500) throw new Error();
-      if (!response.ok) {
-        if (mode === "reset") return setInvalid(true);
-        if (login) return setError("Incorrect username or password.");
-        if (forgot) return setError("Enter a valid email address.");
-        return setError("Check your email and username. Start with a letter or number and use 3–80 characters.");
-      }
+      await readData(response);
       if (forgot) return setSent(true);
       if (login) return await refreshAccess();
       if (mode === "reset") await refreshAccess();
       navigate("/", { replace: true, state: { notice: signup ? "created" : "saved" } });
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.details.code === "trishakti.auth.invalid_reset_link") return setInvalid(true);
+        return setError(error.message);
+      }
       setError("Could not reach Trishakti HR. Please try again.");
     } finally {
       setBusy(false);

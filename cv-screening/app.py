@@ -1,3 +1,13 @@
+import json
+import logging
+import re
+import sys
+import time
+import uuid
+
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 # Baseline CV/JD text similarity service.
 from fastapi import FastAPI, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
@@ -8,6 +18,62 @@ from screening_model import score_cvs
 
 # Create the standalone API application; this module does not call the Node backend.
 app = FastAPI(title="Trishakti CV Screening", version="0.1.0")
+
+# Access logs include raw URLs. Log only the route template and safe metadata.
+logging.getLogger("uvicorn.access").disabled = True
+
+
+def failure(request, status):
+    category, message = {
+        400: ("bad_request", "Invalid request."),
+        404: ("not_found", "Route not found."),
+        405: ("method_not_allowed", "Method not allowed."),
+        413: ("payload_too_large", "File too large."),
+        422: ("validation_failed", "Check the screening input or review the CV manually."),
+        500: ("internal_error", "Screening failed."),
+    }[status]
+    request.state.code = "trishakti.screening." + category
+    return JSONResponse({"error": category, "code": request.state.code,
+                         "message": message, "request_id": request.state.request_id},
+                        status_code=status)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    malformed = any(issue["type"] == "json_invalid" for issue in exc.errors())
+    return failure(request, 400 if malformed else 422)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request, exc):
+    response = failure(request, exc.status_code)
+    if exc.status_code == 405 and exc.headers:
+        response.headers["Allow"] = exc.headers["Allow"]
+    return response
+
+
+@app.middleware("http")
+async def trace(request, call_next):
+    start = time.monotonic()
+    incoming = request.headers.get("x-request-id", "")
+    request_id = incoming if re.fullmatch(r"srv-[a-f0-9]{32}", incoming) else "srv-" + uuid.uuid4().hex
+    request.state.request_id = request_id
+    try:
+        response = await call_next(request)
+    except Exception:
+        response = failure(request, 500)
+    response.headers["X-Request-Id"] = request_id
+    response.headers["Cache-Control"] = "no-store"
+    print(json.dumps(dict(request_id=request_id, module="screening", method=request.method,
+                          route=getattr(request.scope.get("route"), "path", "unmatched"),
+                          status=response.status_code, code=getattr(request.state, "code", None),
+                          duration_ms=round((time.monotonic() - start) * 1000))), file=sys.stderr)
+    return response
+
+
+def success(request, data):
+    return dict(success=True, message="Success.", data=data, request_id=request.state.request_id)
+
 
 
 # Validate each identifier and its already-extracted CV text at the API boundary.
@@ -45,12 +111,16 @@ class ScreeningResponse(BaseModel):
 
 # Expose a lightweight health endpoint without processing any CV text.
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health(request: Request):
+    return success(request, {"status": "ok"})
 
 
 # Validate input and serialize output with the declared response model.
-@app.post("/screen", response_model=ScreeningResponse)
+@app.post("/screen")
+def screen(request: Request, payload: ScreeningRequest):
+    return success(request, screen_candidates(payload))
+
+
 def screen_candidates(request: ScreeningRequest) -> ScreeningResponse:
     scores = score_cvs(request.job_description, [c.cv_text for c in request.candidates])
 
@@ -76,7 +146,7 @@ def screen_candidates(request: ScreeningRequest) -> ScreeningResponse:
 
 
 @app.post("/extract")
-async def extract_resume(request: Request) -> dict[str, str]:
+async def extract_resume(request: Request):
     content = bytearray()
     async for chunk in request.stream():
         if len(content) + len(chunk) > 10 * 1024 * 1024:
@@ -87,4 +157,4 @@ async def extract_resume(request: Request) -> dict[str, str]:
     except Exception as exc:
         # Malformed, encrypted and image-only resumes need human review.
         raise HTTPException(status_code=422, detail="Manual review required") from exc
-    return {"text": text}
+    return success(request, {"text": text})

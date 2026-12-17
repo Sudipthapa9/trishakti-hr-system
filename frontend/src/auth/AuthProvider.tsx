@@ -1,3 +1,4 @@
+import { readData } from "@/data/api-response";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AuthContext } from "./auth-context";
 import { hasWorkspaceAccess } from "./workspace-access";
@@ -13,7 +14,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const request = ++sequence.current;
     const response = await authRequest("session");
     if (!response.ok && response.status !== 401) throw new Error("Session unavailable");
-    const identity = response.ok ? await response.json() : null;
+    const identity = response.ok ? await readData(response) : null;
     if (request === sequence.current) {
       setUser(identity);
       setError(null);

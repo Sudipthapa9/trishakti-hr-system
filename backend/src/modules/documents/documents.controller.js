@@ -35,7 +35,7 @@ async function upload(req, res, next) {
   try {
     mediaType = await validateResume(req.file);
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return res.status(422).json({ reason: "invalid_upload" });
   }
   try {
     const name = path

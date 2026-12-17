@@ -39,7 +39,7 @@ async function deliverMessage(id, expectedVersion, allowOffer = false) {
     if (saved.offerId && !allowOffer) return { status: 409, body: { error: "Manage this message from its saved offer." } };
     if (saved.status === "Accepted") return { status: 200, body: { message: saved } };
     if (saved.subject.includes("{{") || saved.body.includes("{{")) {
-      return { status: 400, body: { error: "Replace all template placeholders before sending." } };
+      return { status: 400, body: { reason: "placeholders_remaining" } };
     }
     return { status: 409, body: { error: "Message changed or its send outcome needs review. Reload history before continuing." } };
   }

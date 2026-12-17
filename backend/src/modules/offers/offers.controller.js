@@ -131,7 +131,7 @@ async function sendOffer(req, res, next) {
     }
     if (offer.expired) {
       await client.query("ROLLBACK");
-      return res.status(409).json({ error: "The offer has expired. Update and save its dates before sending." });
+      return res.status(409).json({ reason: "offer_expired" });
     }
     const body = [
       "Dear " + offer.candidateName + ",",
@@ -224,7 +224,7 @@ async function recordOfferResponse(req, res, next) {
     if (responseDate > offer.today || responseDate < offer.sentOn ||
         (outcome === "Accepted" && responseDate > offer.expiryDate)) {
       await client.query("ROLLBACK");
-      return res.status(400).json({ error: "Response date must be between sending and today. Acceptance must be within the offer expiry date." });
+      return res.status(400).json({ reason: "invalid_response_date" });
     }
     await client.query(`
       INSERT INTO public.offer_responses (
