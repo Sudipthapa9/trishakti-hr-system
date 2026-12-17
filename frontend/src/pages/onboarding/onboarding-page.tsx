@@ -1,3 +1,4 @@
+import { DataState } from "@/components/shared/feedback/data-state";
 import { PageHeader } from "@/components/Layout/page-header";
 import { RotateCcw } from "lucide-react";
 import { OnboardingDetail } from "./onboarding-detail";
@@ -129,9 +130,7 @@ function OnboardingContent({ id }: { id?: string }) {
             }
           />
         )}
-        {loading && (
-          <FeedbackMessage role="status">Loading onboarding…</FeedbackMessage>
-        )}
+        {loading && <DataState kind="loading">Loading onboarding…</DataState>}
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         {!loading && !id && !error && (
           <>

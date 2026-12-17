@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router-dom";
 import { readData } from "@/data/api-response";
 import { useEffect, useState } from "react";
 
@@ -18,6 +19,10 @@ type JobsResult =
   | { status: "success"; jobs: PublicJob[] };
 
 export function usePublicJobs() {
+  return useOutletContext<JobsResult>();
+}
+
+export function usePublishedListings() {
   const [result, setResult] = useState<JobsResult>({ status: "loading" });
 
   useEffect(() => {
@@ -41,7 +46,9 @@ export function usePublicJobs() {
       }
     }
 
-    void loadJobs();
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void loadJobs();
+    });
     return () => controller.abort();
   }, []);
 

@@ -1,42 +1,26 @@
+import { OfferDetailsForm } from "./offer-details-form";
+import { DataState } from "@/components/shared/feedback/data-state";
+import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
+import type { Recipient } from "@/data/recipients-api";
+import { OfferPreview } from "./offer-preview";
 import { PageHeader } from "@/components/Layout/page-header";
 import { Card } from "@/components/ui/card";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
-import { NativeSelect } from "@/components/ui/native-select";
 import "./offer-generation-page.css";
 import { OfferResponseForm } from "./offer-response-form";
 import { StartOnboardingButton } from "@/pages/onboarding/start-onboarding-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { FormField } from "@/components/shared/forms/form-field";
-import { Eye, Printer, Send } from "lucide-react";
-import { Textarea } from "@/components/ui/textarea";
+
 import {
   getOffer,
-  offerRecipients,
   saveOffer,
   sendOffer,
   OfferRequestError,
   type OfferRecord,
   type OfferFields,
-  type OfferRecipient,
 } from "@/data/offers-api";
-
-async function loadRecipients(signal: AbortSignal): Promise<OfferRecipient[]> {
-  const records = new Map<string, OfferRecipient>();
-  for (let page = 1; ; page += 1) {
-    signal.throwIfAborted();
-    const result = await offerRecipients(page, signal);
-    const previousSize = records.size;
-    result.applications.forEach((application) =>
-      records.set(application.id, application),
-    );
-    if (!result.hasMore) return [...records.values()];
-    if (records.size === previousSize)
-      throw new Error("Could not load all applicants. Please try again.");
-  }
-}
 
 export function OfferGenerationPage() {
   const { offerId } = useParams();
@@ -44,44 +28,31 @@ export function OfferGenerationPage() {
 }
 
 function OfferWorkspace({ offerId }: { offerId?: string }) {
-  const [recipients, setRecipients] = useState<OfferRecipient[]>([]);
   const [selected, setSelected] = useState<OfferRecord | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [loading, setLoading] = useState(!!offerId);
+
   const [savedNotice, setSavedNotice] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const hydrated = useRef(false);
 
   useEffect(() => {
+    if (!offerId) return;
     const controller = new AbortController();
-    async function load() {
-      try {
-        const [applications, detail] = await Promise.all([
-          loadRecipients(controller.signal),
-          offerId && !hydrated.current
-            ? getOffer(offerId, controller.signal)
-            : Promise.resolve(null),
-        ]);
-        if (!controller.signal.aborted) {
-          setRecipients(applications);
-          if (!hydrated.current) {
-            setSelected(detail?.offer ?? null);
-            hydrated.current = true;
-          }
-          setError(null);
-          setHasLoaded(true);
-        }
-      } catch (error) {
+    void getOffer(offerId, controller.signal)
+      .then(({ offer }) => {
+        if (!controller.signal.aborted) setSelected(offer);
+      })
+      .catch((error) => {
         if (!controller.signal.aborted)
           setError(
-            error instanceof Error ? error.message : "Could not load offers.",
+            error instanceof Error
+              ? error.message
+              : "Could not load this offer.",
           );
-      } finally {
+      })
+      .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-    void load();
+      });
     return () => controller.abort();
   }, [offerId, attempt]);
 
@@ -103,45 +74,37 @@ function OfferWorkspace({ offerId }: { offerId?: string }) {
         {savedNotice && (
           <FeedbackMessage role="status">{savedNotice}</FeedbackMessage>
         )}
-        {error && (
-          <div role="alert">
-            <p>{error}</p>
-            <Button
-              onClick={() => {
-                setLoading(true);
-                setAttempt((value) => value + 1);
-              }}
-            >
-              Try again
-            </Button>
-          </div>
-        )}
-        {loading && !hasLoaded ? (
-          <FeedbackMessage role="status">Loading offers…</FeedbackMessage>
+        {loading ? (
+          <DataState kind="loading">Loading offer…</DataState>
+        ) : error ? (
+          <DataState
+            kind="error"
+            onRetry={() => {
+              setError(null);
+              setLoading(true);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {error}
+          </DataState>
         ) : (
-          hasLoaded && (
-            <OfferEditor
-              saved={selected}
-              recipients={recipients}
-              onSaved={(record, notice) => {
-                setSelected(record);
-                setSavedNotice(notice ?? "Offer draft saved.");
-              }}
-            />
-          )
-        )}
+          <OfferEditor
+            saved={selected}
+            onSaved={(record, notice) => {
+              setSelected(record);
+              setSavedNotice(notice ?? "Offer draft saved.");
+            }}
+          />
+        )}{" "}
       </div>
     </div>
   );
 }
-
 function OfferEditor({
   saved,
-  recipients,
   onSaved,
 }: {
   saved: OfferRecord | null;
-  recipients: OfferRecipient[];
   onSaved: (offer: OfferRecord, notice?: string) => void;
 }) {
   const [step, setStep] = useState<"details" | "preview" | "send">(
@@ -151,9 +114,8 @@ function OfferEditor({
       ? "send"
       : "details",
   );
-  const [applicationId, setApplicationId] = useState(
-    saved?.applicationId ?? "",
-  );
+  const [applicant, setApplicant] = useState<Recipient | null>(null);
+  const applicationId = saved?.applicationId ?? applicant?.id ?? "";
   const [fields, setFields] = useState<OfferFields>({
     position: saved?.position ?? "",
     currency: saved?.currency ?? "NPR",
@@ -174,7 +136,6 @@ function OfferEditor({
     (!saved ||
       (saved.status === "Draft" &&
         ["NotSent", "Failed"].includes(saved.sendStatus)));
-  const applicant = recipients.find((entry) => entry.id === applicationId);
   const dirty =
     !saved ||
     Object.entries(fields).some(
@@ -301,18 +262,6 @@ function OfferEditor({
   const name =
     saved?.candidateName ?? applicant?.fullName ?? "Select an applicant";
   const email = saved?.candidateEmail ?? applicant?.email ?? "";
-  function money(value: string) {
-    if (!value) return "—";
-    const [whole, fraction = ""] = value.split(".");
-    return (
-      fields.currency +
-      " " +
-      whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") +
-      "." +
-      fraction.padEnd(2, "0").slice(0, 2)
-    );
-  }
-
   return (
     <div className="offer-editor">
       <nav className="offer-steps" aria-label="Offer preparation">
@@ -343,135 +292,11 @@ function OfferEditor({
         <div>
           {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
           {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
-          <form
+          <OfferDetailsForm
+            {...{ saved, applicant, setApplicant, fields, change, submit }}
             hidden={step !== "details"}
-            id="offer-details"
-            className="offer-details"
-            onSubmit={submit}
-          >
-            <fieldset disabled={isSaving || !editable} className="offer-fields">
-              <h2>Offer Details</h2>
-              <FormField
-                htmlFor="offer-application"
-                label="Candidate / Application"
-              >
-                <NativeSelect
-                  id="offer-application"
-                  className="form-select"
-                  value={applicationId}
-                  disabled={!!saved}
-                  required
-                  onChange={(event) => {
-                    setApplicationId(event.target.value);
-                    id.current = crypto.randomUUID();
-                    const application = recipients.find(
-                      (entry) => entry.id === event.target.value,
-                    );
-                    change("position", application?.jobTitle ?? "");
-                  }}
-                >
-                  <option value="">Select an application</option>
-                  {saved && (
-                    <option value={saved.applicationId}>
-                      {saved.candidateName} · {saved.jobTitle}
-                    </option>
-                  )}
-                  {!saved &&
-                    recipients.map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.fullName} · {entry.jobTitle}
-                      </option>
-                    ))}
-                </NativeSelect>
-              </FormField>
-              <FormField htmlFor="offer-position" label="Position">
-                <Input
-                  id="offer-position"
-                  value={fields.position}
-                  maxLength={200}
-                  required
-                  onChange={(event) => change("position", event.target.value)}
-                />
-              </FormField>
-              <FormField htmlFor="offer-currency" label="Currency">
-                <NativeSelect
-                  id="offer-currency"
-                  className="form-select"
-                  value={fields.currency}
-                  onChange={(event) => change("currency", event.target.value)}
-                >
-                  {["NPR", "USD", "INR", "EUR", "GBP"].map((currency) => (
-                    <option key={currency}>{currency}</option>
-                  ))}
-                </NativeSelect>
-              </FormField>
-              <FormField htmlFor="offer-salary" label="Annual base salary">
-                <Input
-                  id="offer-salary"
-                  type="number"
-                  min="0.01"
-                  max="999999999999.99"
-                  step="0.01"
-                  required
-                  value={fields.annualSalary}
-                  onChange={(event) =>
-                    change("annualSalary", event.target.value)
-                  }
-                />
-              </FormField>
-              <FormField htmlFor="offer-bonus" label="Sign-on bonus">
-                <Input
-                  id="offer-bonus"
-                  type="number"
-                  min="0"
-                  max="999999999999.99"
-                  step="0.01"
-                  required
-                  value={fields.signOnBonus}
-                  onChange={(event) =>
-                    change("signOnBonus", event.target.value)
-                  }
-                />
-              </FormField>
-              <div className="offer-dates">
-                <FormField htmlFor="offer-start" label="Joining date">
-                  <Input
-                    id="offer-start"
-                    type="date"
-                    required
-                    value={fields.joiningDate}
-                    onChange={(event) =>
-                      change("joiningDate", event.target.value)
-                    }
-                  />
-                </FormField>
-                <FormField htmlFor="offer-expiry" label="Offer expiry">
-                  <Input
-                    id="offer-expiry"
-                    type="date"
-                    required
-                    max={fields.joiningDate || undefined}
-                    value={fields.expiryDate}
-                    onChange={(event) =>
-                      change("expiryDate", event.target.value)
-                    }
-                  />
-                </FormField>
-              </div>
-              <FormField htmlFor="offer-benefits" label="Key Benefits">
-                <Textarea
-                  id="offer-benefits"
-                  maxLength={10000}
-                  value={fields.benefits}
-                  onChange={(event) => change("benefits", event.target.value)}
-                />
-              </FormField>
-              <Button type="submit">
-                <Send aria-hidden="true" />
-                Send Offer to Candidate
-              </Button>
-            </fieldset>
-          </form>
+            disabled={isSaving || !editable}
+          />
           <div id="offer-delivery" hidden={step !== "send"}>
             <h2 className="offer-send-heading">Send Offer</h2>
             <p className="offer-save-hint">
@@ -505,17 +330,27 @@ function OfferEditor({
                     another offer.
                   </p>
                 )}
-                <Button
-                  type="button"
-                  disabled={isSaving || dirty || !editable}
-                  onClick={() => void sendSavedOffer()}
+                <ConfirmAction
+                  title="Send this offer?"
+                  description={
+                    "Send the saved offer to " +
+                    (saved.candidateEmail ?? name) +
+                    "?"
+                  }
+                  action="Send offer"
+                  onConfirm={() => void sendSavedOffer()}
                 >
-                  {isSaving
-                    ? "Working…"
-                    : saved.sendStatus === "Failed"
-                      ? "Retry sending saved offer"
-                      : "Send Offer to Candidate"}
-                </Button>
+                  <Button
+                    type="button"
+                    disabled={isSaving || dirty || !editable}
+                  >
+                    {isSaving
+                      ? "Working…"
+                      : saved.sendStatus === "Failed"
+                        ? "Retry sending saved offer"
+                        : "Send Offer to Candidate"}
+                  </Button>
+                </ConfirmAction>{" "}
                 <Button
                   type="button"
                   variant="outline"
@@ -563,86 +398,18 @@ function OfferEditor({
             </Card>
           )}
         </div>
-        <section
-          hidden={step === "send"}
-          id="offer-preview"
-          className="offer-preview"
-          aria-label="Offer letter preview"
-        >
-          <header>
-            <h2>
-              <Eye aria-hidden="true" />
-              {dirty ? "Document Preview / Unsaved" : "Document Preview"}
-            </h2>
-            <Button
-              variant="outline"
-              disabled={isSaving || step === "details"}
-              onClick={() => window.print()}
-            >
-              <Printer aria-hidden="true" /> Generate PDF
-            </Button>
-          </header>
-          {step === "preview" && editable && (
-            <div className="offer-preview-actions">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSaving}
-                onClick={() => setStep("details")}
-              >
-                Back to Details
-              </Button>
-              <Button
-                type="button"
-                disabled={isSaving}
-                onClick={() => void acceptPreview()}
-              >
-                {isSaving ? "Continuing..." : "Accept and Continue"}
-              </Button>
-              <p>
-                Confirms this preview for sending; it does not record the
-                candidate's acceptance.
-              </p>
-            </div>
-          )}
-          <article className="offer-paper">
-            <div className="offer-letterhead">
-              <div>
-                <h2>Trikshati Poly Packs</h2>
-                <p>Employment offer · {saved?.status ?? "Draft"}</p>
-              </div>
-              <div>
-                <p>
-                  {saved
-                    ? "Ref: TSH-OFFER-" + saved.id
-                    : "Save to generate a reference"}
-                </p>
-                {saved && (
-                  <p>Date: {new Date(saved.updatedAt).toLocaleDateString()}</p>
-                )}
-              </div>
-            </div>
-            <p>Dear {name},</p>
-            <p>{email}</p>
-            <p>
-              We offer you the position of{" "}
-              <strong>{fields.position || "—"}</strong> at Trikshati Poly Packs.
-            </p>
-            <h3>Compensation</h3>
-            <p>Annual base salary: {money(fields.annualSalary)}</p>
-            <p>Sign-on bonus: {money(fields.signOnBonus)}</p>
-            <h3>Benefits</h3>
-            <p className="whitespace-pre-line">
-              {fields.benefits || "No benefits specified."}
-            </p>
-            <h3>Terms &amp; Acceptance</h3>
-            <p>Joining date: {fields.joiningDate || "—"}</p>
-            <p>Offer expiry: {fields.expiryDate || "—"}</p>
-            <div className="offer-signature">
-              Authorized signature<span>Candidate acceptance</span>
-            </div>
-          </article>
-        </section>
+        <OfferPreview
+          fields={fields}
+          saved={saved}
+          name={name}
+          email={email}
+          dirty={dirty}
+          step={step}
+          editable={editable}
+          isSaving={isSaving}
+          onEdit={() => setStep("details")}
+          acceptPreview={acceptPreview}
+        />{" "}
       </div>
     </div>
   );

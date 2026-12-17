@@ -15,7 +15,7 @@ router.use((req, res, next) => {
 });
 const limit = rateLimit({handler,  windowMs: 900000, limit: 15, skipSuccessfulRequests: true });
 router.get("/session", local.authenticate, (req, res) => {
-  res.json({username:req.auth.preferred_username, roles:req.auth.realm_access.roles});
+  res.json({expiresAt:req.auth.expiresAt, username:req.auth.preferred_username, roles:req.auth.realm_access.roles});
 });
 
 function validPassword(value) {

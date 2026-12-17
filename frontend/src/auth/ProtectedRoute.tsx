@@ -1,10 +1,16 @@
+import { lazy } from "react";
 /**
  * Requires sign-in and an HR workspace role before mounting protected pages.
  */
 import { Outlet } from "react-router-dom";
-import { AuthLanding } from "@/pages/auth/auth-landing";
 import { useAuth } from "./auth-context";
-import { AccessPendingPage } from "./AccessPendingPage";
+
+const AuthLanding = lazy(() =>
+  import("@/pages/auth/auth-landing").then((m) => ({ default: m.AuthLanding })),
+);
+const AccessPendingPage = lazy(() =>
+  import("./AccessPendingPage").then((m) => ({ default: m.AccessPendingPage })),
+);
 
 // This gate improves the UI; each API endpoint still enforces authorization.
 // Read the required workspace values and pass them to the corresponding page component.

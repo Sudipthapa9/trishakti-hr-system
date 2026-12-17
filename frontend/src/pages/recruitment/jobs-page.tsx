@@ -1,3 +1,4 @@
+import { DataState } from "@/components/shared/feedback/data-state";
 import { FilterToolbar } from "@/components/shared/forms/filter-toolbar";
 import { StatusBadge } from "@/components/shared/data-display/status-badge";
 import { PageHeader } from "@/components/Layout/page-header";
@@ -262,9 +263,9 @@ export function JobsPage({
             </TableBody>
           </Table>
           {!filtered.length ? (
-            <p className="empty-message">
+            <DataState kind="empty">
               No jobs match your search. Try changing the filters.
-            </p>
+            </DataState>
           ) : null}
         </div>
         <footer className="table-pagination">

@@ -36,12 +36,6 @@ export type OfferRecord = OfferFields & {
     recordedAt: string;
   } | null;
 };
-export type OfferRecipient = {
-  id: string;
-  fullName: string;
-  email: string;
-  jobTitle: string;
-};
 
 export class OfferRequestError extends Error {
   offer?: OfferRecord;
@@ -53,16 +47,23 @@ export class OfferRequestError extends Error {
 
 async function request(path: string, options: RequestInit = {}) {
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const response = await workspaceFetch(base.replace(/\/$/, "") + "/api/" + path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
+  const response = await workspaceFetch(
+    base.replace(/\/$/, "") + "/api/" + path,
+    {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+      },
     },
-  });
+  );
   try {
     return await readData(response);
   } catch (error) {
-    if (error instanceof ApiError && [409, 502].includes(error.status) && path.endsWith("/send")) {
+    if (
+      error instanceof ApiError &&
+      [409, 502].includes(error.status) &&
+      path.endsWith("/send")
+    ) {
       const saved = await hrRequest(path.slice(0, -5)).catch(() => null);
       throw new OfferRequestError(error.message, saved?.offer);
     }
@@ -100,12 +101,6 @@ export async function getOffer(
   signal: AbortSignal,
 ): Promise<{ offer: OfferRecord }> {
   return request("offers/" + encodeURIComponent(id), { signal });
-}
-export async function offerRecipients(
-  page: number,
-  signal: AbortSignal,
-): Promise<{ applications: OfferRecipient[]; hasMore: boolean }> {
-  return request("applications?page=" + page, { signal });
 }
 export async function saveOffer(
   fields: OfferFields,

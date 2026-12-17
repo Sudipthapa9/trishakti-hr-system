@@ -2,25 +2,7 @@
 .candidate-detail-page {
   color: var(--color-text-primary);
 }
-.candidate-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-.candidate-back-link svg {
-  width: 14px;
-  height: 14px;
-}
-.candidate-profile-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+
 .candidate-profile-heading > div > p {
   margin-bottom: 6px;
   color: var(--color-text-secondary);

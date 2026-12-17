@@ -2,25 +2,7 @@
 .page-onboarding-onboarding-page {
   display: contents;
 }
-.onboarding-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-.onboarding-back-link svg {
-  width: 14px;
-  height: 14px;
-}
-.onboarding-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+
 .onboarding-heading h1 {
   color: var(--color-text-primary);
   font-size: 25px;

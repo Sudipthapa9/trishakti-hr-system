@@ -1,7 +1,7 @@
 /**
  * Combines shared navigation with database jobs; Outlet renders the selected workspace page.
  */
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   BriefcaseBusiness,
   CalendarDays,
@@ -13,7 +13,7 @@ import {
   Users,
   UserRoundCheck,
 } from "lucide-react";
-import { Outlet } from "react-router-dom";
+import { matchPath, Outlet, useLocation } from "react-router-dom";
 import { AppShell, type NavItem } from "@/components/Layout/app-shell";
 import { useAuth } from "@/auth/auth-context";
 import { WorkspaceContext } from "@/data/workspace-context";
@@ -51,7 +51,17 @@ export function WorkspaceLayout() {
   const [jobsLoading, setJobsLoading] = useState(true);
   const [jobsError, setJobsError] = useState<string | null>(null);
 
+  const { pathname } = useLocation();
+  const needsJobs = [
+    "/jobs",
+    "/jobs/:jobId/edit",
+    "/applications",
+    "/candidates",
+    "/screening",
+  ].some((pattern) => matchPath(pattern, pathname));
+
   useEffect(() => {
+    if (!needsJobs || !jobsLoading) return;
     const controller = new AbortController();
     requestJobs(controller.signal)
       .then((records) => {
@@ -68,7 +78,7 @@ export function WorkspaceLayout() {
         if (!controller.signal.aborted) setJobsLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [needsJobs, jobsLoading]);
 
   async function editJob(id: string, changes: JobChanges) {
     const saved = await updateJob(id, changes);
@@ -103,7 +113,15 @@ export function WorkspaceLayout() {
         onLogout={logout}
       >
         {/* Render the child route selected by React Router. */}
-        <Outlet />
+        <Suspense
+          fallback={
+            <p role="status" className="p-4">
+              Loading...
+            </p>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </AppShell>
     </WorkspaceContext.Provider>
   );

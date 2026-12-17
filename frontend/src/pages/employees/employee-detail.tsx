@@ -1,7 +1,7 @@
+import { DetailHeader } from "@/components/Layout/detail-header";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   ArrowRight,
   Download,
   Pencil,
@@ -45,10 +45,11 @@ export function EmployeeDetail({
     .toUpperCase();
   return (
     <>
-      <Link className="employee-back-link" to="/employees">
-        <ArrowLeft aria-hidden="true" /> All employee records
-      </Link>
-      <header className="employee-heading">
+      <DetailHeader
+        to="/employees"
+        label="All employee records"
+        className="employee-heading"
+      >
         <div>
           <p>Employee Record</p>
           <h1>{employee.fullName}</h1>
@@ -81,7 +82,7 @@ export function EmployeeDetail({
             {editing ? "Cancel Edit" : "Edit Record"}
           </Button>
         </div>
-      </header>
+      </DetailHeader>
       <div className="employee-layout">
         <aside className="employee-profile" aria-label="Employee summary">
           <Avatar className="employee-profile-avatar">

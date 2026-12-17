@@ -91,25 +91,7 @@
   color: var(--color-text-secondary);
   font-size: 13px;
 }
-.employee-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-.employee-back-link svg {
-  width: 14px;
-  height: 14px;
-}
-.employee-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+
 .employee-heading small {
   color: var(--color-text-secondary);
   font-size: 10px;

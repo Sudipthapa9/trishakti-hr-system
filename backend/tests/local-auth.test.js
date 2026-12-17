@@ -37,6 +37,7 @@ test("register pending accounts and enforce them with local sessions", async t =
     method:data?"POST":"GET", headers:{"X-TSHR":"1","Content-Type":"application/json",cookie,...headers},
     body: data ? JSON.stringify(data) : undefined
   });
+  cookie = "login_user_token=unrelated";
   const anonymous = await request("auth/session");
   assert.equal(anonymous.status,401);
   assert.equal((await anonymous.json()).code, "trishakti.auth.session_invalid");
@@ -64,7 +65,7 @@ test("register pending accounts and enforce them with local sessions", async t =
     assert.equal((await request("auth/login",{username,password:"invalid"})).status,401);
     const login = await request("auth/login",{username,password});
     assert.equal(login.status,204);
-    assert.match(login.headers.get("set-cookie"),/HttpOnly.*SameSite=Strict/);
+    assert.match(login.headers.get("set-cookie"),/Path=\/api;.*HttpOnly.*SameSite=Strict/);
     cookie = login.headers.get("set-cookie").split(";")[0];
     if (!roles.length) {
       assert.equal((await request("auth/forgot",{email:"unknown@example.org"})).status,202);
@@ -89,6 +90,7 @@ test("register pending accounts and enforce them with local sessions", async t =
       cookie = again.headers.get("set-cookie").split(";")[0];
     }
     const profile = (await (await request("auth/session")).json()).data;
+    assert.ok(Date.parse(profile.expiresAt) > Date.now());
     assert.equal(profile.username,username);
     assert.deepEqual(profile.roles.sort(),roles.sort());
     const hr = roles.includes("hr") || roles.includes("hr-head");

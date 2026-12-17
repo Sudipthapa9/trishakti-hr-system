@@ -11,7 +11,7 @@ const app = express();
 // Allow browser requests through the current development CORS policy.
 const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
 app.use(require("./middleware/api").api);
-app.use(cors({ origin, exposedHeaders: ["X-Request-Id"], credentials: true }));
+app.use(cors({ origin, maxAge: 600, exposedHeaders: ["X-Request-Id"], credentials: true }));
 app.use((req, res, next) => {
   if (req.get("X-TSHR") && req.get("Origin") && req.get("Origin") !== origin)
     return res.sendStatus(403);

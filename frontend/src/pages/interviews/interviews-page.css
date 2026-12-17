@@ -170,11 +170,7 @@
   flex-wrap: wrap;
   padding: 12px;
 }
-.interview-empty {
-  padding: 24px;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-}
+
 .interview-schedule {
   padding: 24px;
   border: 1px solid var(--border);

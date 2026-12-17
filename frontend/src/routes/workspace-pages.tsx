@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 /**
  * Connects shared workspace data to page props, keeping route declarations separate from data wiring.
@@ -5,13 +6,41 @@ import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { useParams } from "react-router-dom";
 import type { JobChanges } from "@/data/jobs-api";
 import { useWorkspace } from "@/data/workspace-context";
-import { DashboardPage } from "@/pages/dashboard/dashboard-page";
-import { JobsPage } from "@/pages/recruitment/jobs-page";
-import { NewJobPage } from "@/pages/recruitment/new-job-page";
-import { CandidatesPage } from "@/pages/candidates/candidates-page";
-import { ScreeningRankingPage } from "@/pages/screening/screening-ranking-page";
-import { CommunicationPage } from "@/pages/recruitment/communication-page";
-import { OfferGenerationPage } from "@/pages/recruitment/offer-generation-page";
+const DashboardPage = lazy(() =>
+  import("@/pages/dashboard/dashboard-page").then((m) => ({
+    default: m.DashboardPage,
+  })),
+);
+const JobsPage = lazy(() =>
+  import("@/pages/recruitment/jobs-page").then((m) => ({
+    default: m.JobsPage,
+  })),
+);
+const NewJobPage = lazy(() =>
+  import("@/pages/recruitment/new-job-page").then((m) => ({
+    default: m.NewJobPage,
+  })),
+);
+const CandidatesPage = lazy(() =>
+  import("@/pages/candidates/candidates-page").then((m) => ({
+    default: m.CandidatesPage,
+  })),
+);
+const ScreeningRankingPage = lazy(() =>
+  import("@/pages/screening/screening-ranking-page").then((m) => ({
+    default: m.ScreeningRankingPage,
+  })),
+);
+const CommunicationPage = lazy(() =>
+  import("@/pages/recruitment/communication-page").then((m) => ({
+    default: m.CommunicationPage,
+  })),
+);
+const OfferGenerationPage = lazy(() =>
+  import("@/pages/recruitment/offer-generation-page").then((m) => ({
+    default: m.OfferGenerationPage,
+  })),
+);
 
 // Read the required workspace values and pass them to the corresponding page component.
 export function DashboardRoute() {

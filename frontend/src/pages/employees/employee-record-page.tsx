@@ -1,3 +1,4 @@
+import { DataState } from "@/components/shared/feedback/data-state";
 import { PageHeader } from "@/components/Layout/page-header";
 import { RotateCcw } from "lucide-react";
 import { EmployeesTable } from "./employees-table";
@@ -77,9 +78,7 @@ function EmployeeContent({ id }: { id?: string }) {
           />
         )}
         {loading && (
-          <FeedbackMessage role="status">
-            Loading employee records…
-          </FeedbackMessage>
+          <DataState kind="loading">Loading employee records…</DataState>
         )}
         {error && (
           <div className="employee-load-error">

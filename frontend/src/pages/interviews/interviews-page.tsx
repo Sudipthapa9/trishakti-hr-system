@@ -1,8 +1,11 @@
+import { DataState } from "@/components/shared/feedback/data-state";
+import { RecipientPicker } from "@/components/shared/forms/recipient-picker";
+import type { Recipient } from "@/data/recipients-api";
+import { InterviewActions, type Interview } from "./interview-actions";
 import { PageHeader } from "@/components/Layout/page-header";
 import { StatusBadge } from "@/components/shared/data-display/status-badge";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { PaginationControls } from "@/components/shared/navigation/pagination-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -23,27 +26,6 @@ import {
 } from "@/components/ui/table";
 
 import { Person } from "@/components/shared/data-display/person";
-type Interview = {
-  id: string;
-  applicationId: string;
-  candidateName: string;
-  email: string;
-  jobTitle: string;
-  startsAt: string;
-  endsAt: string;
-  interviewer: string;
-  meetingUrl: string;
-  location: string;
-  notes: string;
-  status: string;
-  version: number;
-};
-type Application = {
-  id: string;
-  fullName: string;
-  jobTitle: string;
-  stage: string;
-};
 const localTime = (value: string) =>
   new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Kathmandu",
@@ -66,9 +48,7 @@ const displayTime = (value: string) =>
 export function InterviewsPage() {
   const navigate = useNavigate();
   const [interviews, setInterviews] = useState<Interview[]>([]);
-  const [applications, setApplications] = useState<Application[]>([]);
-  const [applicationPage, setApplicationPage] = useState(1);
-  const [moreApplications, setMoreApplications] = useState(false);
+  const [applicant, setApplicant] = useState<Recipient | null>(null);
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(false);
   const [date, setDate] = useState("");
@@ -89,24 +69,16 @@ export function InterviewsPage() {
   const createId = useRef(crypto.randomUUID());
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    void Promise.all([
-      hrRequest(
-        `interviews?page=${page}${date ? "&date=" + date : ""}&status=${statuses.join(",")}`,
-        {
-          signal: controller.signal,
-        },
-      ),
-      hrRequest("applications?page=" + applicationPage, {
+    void hrRequest(
+      `interviews?page=${page}${date ? "&date=" + date : ""}&status=${statuses.join(",")}`,
+      {
         signal: controller.signal,
-      }),
-    ])
-      .then(([schedule, applicants]) => {
+      },
+    )
+      .then((schedule) => {
         if (!controller.signal.aborted) {
           setInterviews(schedule.interviews);
           setMore(schedule.hasMore);
-          setApplications(applicants.applications);
-          setMoreApplications(applicants.hasMore);
           setLoadError("");
         }
       })
@@ -117,10 +89,14 @@ export function InterviewsPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [page, date, revision, applicationPage, statuses]);
+  }, [page, date, revision, statuses]);
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
+    if (!editing && !applicant) {
+      setError("Choose an application first.");
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const fields = {
       startsAt: new Date(data.get("startsAt") + ":00+05:45").toISOString(),
@@ -140,15 +116,16 @@ export function InterviewsPage() {
           editing
             ? { ...fields, expectedVersion: editing.version }
             : {
-              ...fields,
-              id: createId.current,
-              applicationId: data.get("applicationId"),
-            },
+                ...fields,
+                id: createId.current,
+                applicationId: applicant?.id,
+              },
         ),
       });
       createId.current = crypto.randomUUID();
       setShowForm(false);
       setEditing(null);
+      setLoading(true);
       setRevision((v) => v + 1);
       setNotice(
         "Interview saved. Prepare a notification to inform the candidate.",
@@ -181,6 +158,7 @@ export function InterviewsPage() {
       if (action === "notification")
         navigate("/communication?message=" + result.messageId);
       else {
+        setLoading(true);
         setRevision((v) => v + 1);
         setNotice(
           "Status saved. Cancellation notifications must be prepared and sent separately.",
@@ -210,6 +188,7 @@ export function InterviewsPage() {
                 disabled={saving}
                 onClick={() => {
                   setEditing(null);
+                  setApplicant(null);
                   setShowForm(true);
                   createId.current = crypto.randomUUID();
                 }}
@@ -234,36 +213,12 @@ export function InterviewsPage() {
               {!editing && (
                 <>
                   <Label htmlFor="interview-application">Application</Label>
-                  <NativeSelect
-                    className="form-select"
+                  <RecipientPicker
                     id="interview-application"
-                    name="applicationId"
-                    required
-                    defaultValue=""
-                  >
-                    <option value="">Select application</option>
-                    {applications
-                      .filter(
-                        (a) =>
-                          !["Hired", "Rejected", "Withdrawn"].includes(a.stage),
-                      )
-                      .map((a) => (
-                        <option value={a.id} key={a.id}>
-                          {a.fullName} · {a.jobTitle}
-                        </option>
-                      ))}
-                  </NativeSelect>
-                  <div className="flex gap-3">
-                    <PaginationControls
-                      label="Interview application selection pages"
-                      previousLabel="Previous applicants"
-                      nextLabel="More applicants"
-                      previousDisabled={applicationPage === 1 || loading}
-                      nextDisabled={!moreApplications || loading}
-                      onPrevious={() => setApplicationPage((p) => p - 1)}
-                      onNext={() => setApplicationPage((p) => p + 1)}
-                    />
-                  </div>
+                    eligibleForInterview
+                    value={applicant}
+                    onSelect={setApplicant}
+                  />
                 </>
               )}
               {(
@@ -342,7 +297,9 @@ export function InterviewsPage() {
               value={date}
               disabled={saving}
               onChange={(value) => {
+                if (value === date && page === 1) return;
                 setDate(value);
+                setLoading(true);
                 setPage(1);
               }}
             />
@@ -361,6 +318,7 @@ export function InterviewsPage() {
                           ? [...current, status]
                           : current.filter((item) => item !== status),
                       );
+                      setLoading(true);
                       setPage(1);
                     }}
                   />
@@ -376,25 +334,26 @@ export function InterviewsPage() {
                 variant="outline"
                 size="sm"
                 disabled={loading || saving}
-                onClick={() => setRevision((value) => value + 1)}
+                onClick={() => {
+                  setLoading(true);
+                  setRevision((value) => value + 1);
+                }}
               >
                 <RotateCcw aria-hidden="true" /> Reload
               </Button>
             </div>
             {loading ? (
-              <FeedbackMessage role="status">
-                Loading interviews…
-              </FeedbackMessage>
+              <DataState kind="loading">Loading interviews…</DataState>
             ) : loadError ? (
               <FeedbackMessage role="alert">
                 Could not load interviews. Try Reload.
               </FeedbackMessage>
             ) : !interviews.length ? (
-              <p className="interview-empty">
+              <DataState kind="empty">
                 {statuses.length
                   ? "No interviews match the selected filters."
                   : "Select a status to show interviews."}
-              </p>
+              </DataState>
             ) : (
               <section className="interview-table">
                 <Table>
@@ -433,82 +392,15 @@ export function InterviewsPage() {
                             status={record.status}
                           />
 
-                          <details className="mt-2">
-                            <summary className="cursor-pointer">
-                              View details
-                            </summary>
-
-                            <div className="mt-3 grid gap-2">
-                              {record.meetingUrl && (
-                                <a
-                                  className="underline"
-                                  href={record.meetingUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  Open meeting link
-                                </a>
-                              )}
-
-                              {record.location && <p>{record.location}</p>}
-
-                              {record.notes && (
-                                <p className="whitespace-pre-line">
-                                  {record.notes}
-                                </p>
-                              )}
-
-                              {record.status === "Scheduled" && (
-                                <>
-                                  <Button
-                                    disabled={saving}
-                                    variant="outline"
-                                    onClick={() => {
-                                      setEditing(record);
-                                      setShowForm(true);
-                                    }}
-                                  >
-                                    Edit / reschedule
-                                  </Button>
-
-                                  <Button
-                                    disabled={saving}
-                                    variant="outline"
-                                    onClick={() =>
-                                      void action(record, "Completed")
-                                    }
-                                  >
-                                    Mark completed
-                                  </Button>
-
-                                  <Button
-                                    disabled={saving}
-                                    variant="outline"
-                                    onClick={() =>
-                                      void action(record, "Cancelled")
-                                    }
-                                  >
-                                    Cancel interview
-                                  </Button>
-                                </>
-                              )}
-
-                              {record.status !== "Completed" && (
-                                <Button
-                                  disabled={saving}
-                                  onClick={() =>
-                                    void action(record, "notification")
-                                  }
-                                >
-                                  Prepare{" "}
-                                  {record.status === "Cancelled"
-                                    ? "cancellation"
-                                    : "schedule"}{" "}
-                                  email
-                                </Button>
-                              )}
-                            </div>
-                          </details>
+                          <InterviewActions
+                            record={record}
+                            saving={saving}
+                            action={action}
+                            onEdit={() => {
+                              setEditing(record);
+                              setShowForm(true);
+                            }}
+                          />
                         </TableCell>
                       </TableRow>
                     ))}
@@ -520,8 +412,14 @@ export function InterviewsPage() {
               <PaginationControls
                 previousDisabled={loading || saving || page === 1}
                 nextDisabled={loading || saving || Boolean(loadError) || !more}
-                onPrevious={() => setPage((p) => p - 1)}
-                onNext={() => setPage((p) => p + 1)}
+                onPrevious={() => {
+                  setLoading(true);
+                  setPage((p) => p - 1);
+                }}
+                onNext={() => {
+                  setLoading(true);
+                  setPage((p) => p + 1);
+                }}
               >
                 <span>Page {page}</span>
               </PaginationControls>

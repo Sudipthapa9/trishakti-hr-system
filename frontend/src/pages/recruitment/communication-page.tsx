@@ -1,4 +1,8 @@
-import { PaginationControls } from "@/components/shared/navigation/pagination-controls";
+import { RecipientPicker } from "@/components/shared/forms/recipient-picker";
+import type { Recipient } from "@/data/recipients-api";
+import { MessageHistory } from "./message-history";
+import { MessageTemplates } from "./message-templates";
+import { templates } from "./templates";
 import { Card } from "@/components/ui/card";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { Label } from "@/components/ui/label";
@@ -8,15 +12,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Mail,
-  CalendarDays,
-  CircleX,
-  Send,
-  CircleCheck,
-  Plus,
-  RotateCcw,
-} from "lucide-react";
+import { Send } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
   communicationRequest,
@@ -24,42 +20,10 @@ import {
   type MessageRecord,
 } from "@/data/communications-api";
 
-type Recipient = {
-  id: string;
-  fullName: string;
-  email: string;
-  jobTitle: string;
-};
-const templates = {
-  "Application acknowledgement":
-    "Hi {{candidate_name}},\n\nThank you for applying for {{job_title}}. Our HR team will review your application.\n\nBest regards,\nTrishakti HR",
-  "Interview invitation":
-    "Hi {{candidate_name}},\n\nWe would like to discuss your application for {{job_title}}. Please reply with your availability.\n\nBest regards,\nTrishakti HR",
-  "Selection notification":
-    "Dear {{candidate_name}},\n\nYour application for {{job_title}} has been shortlisted. Our team will contact you about the next steps.\n\nBest regards,\nThe Trishakti Recruitment Team",
-  "Rejection notice":
-    "Hi {{candidate_name}},\n\nThank you for your interest in {{job_title}}. We will not be progressing this application at this time.\n\nBest regards,\nTrishakti HR",
-  "Offer communication":
-    "Hi {{candidate_name}},\n\nWe would like to discuss an offer for {{job_title}}. Please contact our HR team for details.\n\nBest regards,\nTrishakti HR",
-};
-
-function relativeTime(value: string) {
-  const minutes = Math.max(
-    0,
-    Math.floor((Date.now() - new Date(value).getTime()) / 60000),
-  );
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
-  return `${Math.floor(minutes / 1440)}d ago`;
-}
-
 export function CommunicationPage() {
   const [searchParams] = useSearchParams();
-  const [recipients, setRecipients] = useState<Recipient[]>([]);
-  const [recipientPage, setRecipientPage] = useState(1);
-  const [moreRecipients, setMoreRecipients] = useState(false);
-  const [applicationId, setApplicationId] = useState("");
+  const [recipient, setRecipient] = useState<Recipient | null>(null);
+
   const [messages, setMessages] = useState<MessageRecord[]>([]);
   const [historyPage, setHistoryPage] = useState(1);
   const [moreHistory, setMoreHistory] = useState(false);
@@ -69,6 +33,7 @@ export function CommunicationPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [current, setCurrent] = useState<MessageRecord | null>(null);
+  const applicationId = current?.applicationId ?? recipient?.id ?? "";
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [selectedTemplate, setSelectedTemplate] = useState<
@@ -96,17 +61,13 @@ export function CommunicationPage() {
     const controller = new AbortController();
     async function load() {
       try {
-        const [applications, history] = await Promise.all([
-          communicationRequest("applications?page=" + recipientPage, {
+        const history = await communicationRequest(
+          "communications?page=" + historyPage,
+          {
             signal: controller.signal,
-          }),
-          communicationRequest("communications?page=" + historyPage, {
-            signal: controller.signal,
-          }),
-        ]);
+          },
+        );
         if (!controller.signal.aborted) {
-          setRecipients(applications.applications);
-          setMoreRecipients(applications.hasMore);
           setMessages(history.messages);
           setMoreHistory(history.hasMore);
           setLoadError(null);
@@ -123,7 +84,7 @@ export function CommunicationPage() {
             ) {
               setSubject(saved.message.subject);
               setBody(saved.message.body);
-              setApplicationId(saved.message.applicationId);
+
               initialMessageLoaded.current = true;
             }
             setCurrent((previous) => {
@@ -155,7 +116,7 @@ export function CommunicationPage() {
     }
     void load();
     return () => controller.abort();
-  }, [recipientPage, historyPage, revision, searchParams]);
+  }, [historyPage, revision, searchParams]);
 
   function refresh() {
     setLoading(true);
@@ -169,7 +130,8 @@ export function CommunicationPage() {
     draftId.current = null;
     setSubject("");
     setBody("");
-    setApplicationId("");
+    setRecipient(null);
+
     setError(null);
     setNotice("");
   }
@@ -179,22 +141,22 @@ export function CommunicationPage() {
     setCurrent(record);
     openedId.current = record.id;
     draftId.current = record.id;
-    setApplicationId(record.applicationId);
+    setRecipient(null);
+
     setSubject(record.subject);
     setBody(record.body);
     setError(null);
     setNotice("");
   }
-  function chooseTemplate(name: keyof typeof templates) {
-    const recipient = recipients.find((entry) => entry.id === applicationId);
-    if (!recipient || busy.current || current) return;
+  function chooseTemplate(name: keyof typeof templates, target = recipient) {
+    if (!target || busy.current || current) return;
     setSelectedTemplate(name);
     draftId.current = null;
-    setSubject(name + " — " + recipient.jobTitle);
+    setSubject(name + " — " + target.jobTitle);
     setBody(
       templates[name]
-        .replaceAll("{{candidate_name}}", recipient.fullName)
-        .replaceAll("{{job_title}}", recipient.jobTitle),
+        .replaceAll("{{candidate_name}}", target.fullName)
+        .replaceAll("{{job_title}}", target.jobTitle),
     );
   }
   async function save(send: boolean) {
@@ -332,7 +294,7 @@ export function CommunicationPage() {
                     size="sm"
                     disabled={isSaving || !editable}
                   >
-                    <Send aria-hidden="true" />{" "}
+                    <Send aria-hidden="true" />
                     {isSaving ? "Working..." : "Send Email"}
                   </Button>
                 </div>
@@ -350,60 +312,27 @@ export function CommunicationPage() {
                 >
                   <div className="communication-field-row">
                     <Label htmlFor="message-application">To:</Label>
-                    <NativeSelect
-                      className="form-select"
+                    <RecipientPicker
                       id="message-application"
-                      value={applicationId}
-                      required
-                      disabled={!!current || loading}
-                      onChange={(event) => {
-                        setSelectedTemplate(null);
-                        setApplicationId(event.target.value);
+                      disabled={!!current}
+                      value={
+                        current
+                          ? {
+                              id: current.applicationId,
+                              fullName: current.recipientName,
+                              email: current.recipientEmail,
+                              jobTitle: "",
+                            }
+                          : recipient
+                      }
+                      onSelect={(item) => {
+                        setRecipient(item);
+                        if (selectedTemplate)
+                          chooseTemplate(selectedTemplate, item);
                         draftId.current = null;
                       }}
-                    >
-                      <option value="">Select an application</option>
-                      {current &&
-                        !recipients.some(
-                          (entry) => entry.id === current.applicationId,
-                        ) && (
-                          <option value={current.applicationId}>
-                            {current.recipientName} · {current.recipientEmail}
-                          </option>
-                        )}
-                      {recipients.map((recipient) => (
-                        <option key={recipient.id} value={recipient.id}>
-                          {recipient.fullName} · {recipient.jobTitle} ·{" "}
-                          {recipient.email}
-                        </option>
-                      ))}
-                    </NativeSelect>
+                    />
                   </div>
-                  {!current && (
-                    <div className="communication-recipient-pages">
-                      <PaginationControls
-                        label="Application selection pages"
-                        previousLabel="Previous applicants"
-                        nextLabel="More applicants"
-                        previousDisabled={loading || recipientPage === 1}
-                        nextDisabled={loading || !moreRecipients}
-                        onPrevious={() => {
-                          setLoading(true);
-                          setSelectedTemplate(null);
-                          draftId.current = null;
-                          setApplicationId("");
-                          setRecipientPage((value) => value - 1);
-                        }}
-                        onNext={() => {
-                          setLoading(true);
-                          setSelectedTemplate(null);
-                          draftId.current = null;
-                          setApplicationId("");
-                          setRecipientPage((value) => value + 1);
-                        }}
-                      ></PaginationControls>
-                    </div>
-                  )}
                   <div className="communication-field-row">
                     <Label htmlFor="message-subject">Subject:</Label>
                     <Input
@@ -429,12 +358,9 @@ export function CommunicationPage() {
                         !applicationId ||
                         !editable ||
                         isSaving ||
-                        !recipients.some((entry) => entry.id === applicationId)
+                        recipient?.id !== applicationId
                       }
                       onChange={(event) => {
-                        const recipient = recipients.find(
-                          (entry) => entry.id === applicationId,
-                        );
                         const value =
                           event.target.value === "candidate"
                             ? recipient?.fullName
@@ -549,139 +475,32 @@ export function CommunicationPage() {
             className="communication-sidebar"
             aria-label="Templates and message history"
           >
-            <Card asChild className="gap-0 py-0 ring-0">
-              <section className="communication-templates rounded-lg border bg-white">
-                <header className="communication-sidebar-heading">
-                  <h2>Email Templates</h2>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Compose a new message"
-                    title="New message"
-                    disabled={isSaving}
-                    onClick={newMessage}
-                  >
-                    <Plus aria-hidden="true" />
-                  </Button>
-                </header>
-                <div className="communication-template-list">
-                  {(Object.keys(templates) as (keyof typeof templates)[]).map(
-                    (name) => {
-                      const Icon =
-                        name === "Interview invitation"
-                          ? CalendarDays
-                          : name === "Selection notification"
-                            ? CircleCheck
-                            : name === "Rejection notice"
-                              ? CircleX
-                              : name === "Offer communication"
-                                ? Send
-                                : Mail;
-                      return (
-                        <Button
-                          key={name}
-                          type="button"
-                          variant="ghost"
-                          className="communication-template-button"
-                          aria-pressed={selectedTemplate === name}
-                          disabled={
-                            !applicationId || !!current || isSaving || loading
-                          }
-                          onClick={() => chooseTemplate(name)}
-                        >
-                          <Icon aria-hidden="true" />
-                          {name.replace(/\b\w/g, (letter) =>
-                            letter.toUpperCase(),
-                          )}
-                        </Button>
-                      );
-                    },
-                  )}
-                </div>
-                {!applicationId && (
-                  <p className="communication-template-hint">
-                    Select an application to use a template.
-                  </p>
-                )}
-              </section>
-            </Card>
-            <Card asChild className="gap-4 py-0 ring-0">
-              <section className="communication-history rounded-lg border bg-white p-5">
-                <h2>Recent History</h2>
-                {loading ? (
-                  <FeedbackMessage role="status">
-                    Loading messages…
-                  </FeedbackMessage>
-                ) : loadError ? null : !messages.length ? (
-                  <p>No messages saved yet.</p>
-                ) : (
-                  messages.map((record) => (
-                    <article key={record.id}>
-                      <button
-                        type="button"
-                        className="communication-history-entry"
-                        disabled={isSaving}
-                        aria-pressed={current?.id === record.id}
-                        onClick={() => open(record)}
-                        title={record.subject + " / " + record.recipientEmail}
-                      >
-                        <span className="communication-history-top">
-                          <strong>{record.recipientName}</strong>
-                          <time
-                            dateTime={record.updatedAt}
-                            title={new Date(record.updatedAt).toLocaleString()}
-                          >
-                            {relativeTime(record.updatedAt)}
-                          </time>
-                        </span>
-                        <span className="communication-history-subject">
-                          {record.subject}
-                        </span>
-                        <span
-                          className="communication-history-status"
-                          data-status={record.status}
-                        >
-                          {record.deliveryEvent ||
-                            (record.status === "Accepted"
-                              ? "Submitted"
-                              : record.status)}
-                        </span>
-                      </button>
-                    </article>
-                  ))
-                )}
-                <div className="communication-history-pagination">
-                  <PaginationControls
-                    label="Message history pages"
-                    previousLabel="Previous"
-                    nextLabel="Next"
-                    previousDisabled={loading || isSaving || historyPage === 1}
-                    nextDisabled={
-                      loading || isSaving || !!loadError || !moreHistory
-                    }
-                    onPrevious={() => {
-                      setLoading(true);
-                      setHistoryPage((value) => value - 1);
-                    }}
-                    onNext={() => {
-                      setLoading(true);
-                      setHistoryPage((value) => value + 1);
-                    }}
-                  >
-                    <span>Page {historyPage}</span>
-                  </PaginationControls>
-
-                  <Button
-                    variant="outline"
-                    disabled={isSaving || loading}
-                    onClick={refresh}
-                  >
-                    <RotateCcw aria-hidden="true" /> Refresh
-                  </Button>
-                </div>
-              </section>
-            </Card>
+            <MessageTemplates
+              newMessage={newMessage}
+              isSaving={isSaving}
+              loading={loading}
+              applicationId={applicationId}
+              current={!!current}
+              selectedTemplate={selectedTemplate}
+              chooseTemplate={chooseTemplate}
+            />
+            <MessageHistory
+              {...{
+                loading,
+                loadError,
+                messages,
+                current,
+                isSaving,
+                open,
+                historyPage,
+                moreHistory,
+                refresh,
+              }}
+              onPage={(page) => {
+                setLoading(true);
+                setHistoryPage(page);
+              }}
+            />
           </aside>
         </div>
       </div>

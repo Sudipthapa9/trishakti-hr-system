@@ -1,6 +1,6 @@
+import { DetailHeader } from "@/components/Layout/detail-header";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   CalendarDays,
   Check,
   FileCheck,
@@ -69,10 +69,11 @@ export function OnboardingDetail({
   const finished = Boolean(record.completedAt);
   return (
     <>
-      <Link className="onboarding-back-link" to="/onboarding">
-        <ArrowLeft aria-hidden="true" /> All onboarding records
-      </Link>
-      <header className="onboarding-heading">
+      <DetailHeader
+        to="/onboarding"
+        label="All onboarding records"
+        className="onboarding-heading"
+      >
         <div>
           <h1>Onboarding: {record.candidateName}</h1>
           <div className="onboarding-heading-meta">
@@ -117,7 +118,7 @@ export function OnboardingDetail({
             </Button>
           )}
         </div>
-      </header>
+      </DetailHeader>
       <div className="onboarding-detail-layout">
         <aside className="onboarding-detail-sidebar">
           <section

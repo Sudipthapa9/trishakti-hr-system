@@ -1,7 +1,7 @@
+import { DetailHeader } from "@/components/Layout/detail-header";
 import { usePrivateDownload } from "@/hooks/use-private-download";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
@@ -60,11 +60,11 @@ export function CandidateProfileView({
   }
   return (
     <>
-      <Link className="candidate-back-link" to="/candidates">
-        <ArrowLeft aria-hidden="true" />
-        Back to Candidates
-      </Link>
-      <header className="candidate-profile-heading">
+      <DetailHeader
+        to="/candidates"
+        label="Back to Candidates"
+        className="candidate-profile-heading"
+      >
         <div>
           <p>Candidate Profile</p>
           <h1>{candidate.fullName}</h1>
@@ -75,7 +75,7 @@ export function CandidateProfileView({
             All Applications <ArrowUpRight aria-hidden="true" />
           </Link>
         </Button>
-      </header>
+      </DetailHeader>
       <div className="candidate-profile-layout">
         <aside className="candidate-profile-sidebar">
           <section className="candidate-identity-panel">
