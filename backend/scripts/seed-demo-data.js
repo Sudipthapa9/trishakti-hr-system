@@ -1,6 +1,6 @@
 /**
  * Explicit development seed. Uses synthetic identities only, preserves existing
- * records on retries, and never sends mail or changes Keycloak permissions.
+ * records on retries, and never sends mail or changes staff permissions.
  * Run --prepare, generate the PDFs, then --apply. See private docs for details.
  */
 const path = require("node:path");

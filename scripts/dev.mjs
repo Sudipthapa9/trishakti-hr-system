@@ -59,12 +59,13 @@ async function checkPort(port, host) {
   });
 }
 
-async function ready(url, expected) {
+async function ready(url, expected, headers) {
   for (let i = 0; i < 120 && !stopping; i++) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(1500) });
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(1500) });
       await response.body?.cancel();
-      if (response.status === expected) return;
+      if (response.status === expected && (!headers?.Origin ||
+          response.headers.get("access-control-allow-origin") === headers.Origin)) return;
     } catch { /* The service may still be importing dependencies. */ }
     await delay(500);
   }
@@ -99,7 +100,9 @@ try {
     start("frontend",process.execPath,["node_modules/vite/bin/vite.js","--strictPort","--port","5173"]);
     await Promise.all([
       ready("http://127.0.0.1:8000/health",200),
-      ready("http://localhost:4000/api/auth/session",403),
+      ready("http://localhost:4000/api/auth/session",401, {
+        Origin: "http://localhost:5173", "X-TSHR": "1",
+      }),
       ready("http://localhost:5173/",200),
     ]);
     if (!stopping) console.log("Trishakti HR ready at http://localhost:5173/  |  API 4000  |  CV screening 8000");

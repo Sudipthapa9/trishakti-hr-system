@@ -1,13 +1,13 @@
 const express = require("express");
 const { z } = require("zod");
-const checkJwt = require("../../middleware/auth");
+const requireSession = require("../../middleware/auth");
 const requireRole = require("../../middleware/rbac");
 const validate = require("../../middleware/validate");
 const handlers = require("./offers.controller");
 const { createOfferSchema, updateOfferSchema, offerResponseSchema } = require("./offers.schema");
 const { sendSchema } = require("../communications/communications.controller");
 const router = express.Router();
-router.use(checkJwt, requireRole("hr", "hr-head"), (req, res, next) => {
+router.use(requireSession, requireRole("hr", "hr-head"), (req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });

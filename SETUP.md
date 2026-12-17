@@ -10,11 +10,8 @@ The source design is maintained in [Figma](https://www.figma.com/design/5SB0Ob4n
 backend/                 Node.js and Express API
 frontend/                React, TypeScript, and Vite application
 cv-screening/            Standalone Python text-similarity API
-infrastructure/          Legacy Keycloak stack configuration (see below)
-keycloak-export/         Private local identity backup; ignored by Git
 package.json             Root development and test commands
 scripts/dev.mjs          Local process launcher
-docker-compose.yml       Optional legacy development services
 ```
 
 ## Run locally
@@ -29,13 +26,11 @@ npm run dev
 
 The first run installs missing npm packages and creates cv-screening/.venv. Allow time for the Python wheels to install. Subsequent starts reuse the environment. Set PYTHON to a Python executable path if it is not on PATH. Keep the default development ports free. Open http://localhost:5173/ once the ready message appears. The Express API uses port 4000 and the local Python service uses http://127.0.0.1:8000/health. Press Ctrl+C in the running terminal to stop the group.
 
-No Docker daemon is required. Supabase and Brevo still need internet access. The optional Compose files and retired identity volumes are retained for recovery. Do not run Compose alongside the local launcher on the same ports.
+Supabase and Brevo require internet access. The local services run without Docker.
 
 ## Staff accounts
 
-Run migrations 012 and 013 in order on a fresh application database after the business migrations. For the one-time transition from the legacy realm, run `node scripts/import-accounts.js` from backend with the original project identity database running. This applies both migrations and verifies each subject, username, status and business role in one transaction. It does not copy passwords. Leave the legacy profile stopped after migration.
-
-Apply `backend/migrations/014_recovery_email.sql` after migration 013 or the legacy import. New registrations supply a recovery address. Confirm the address belongs to the staff member before assigning privileges. For imported users, verify identity and set the address from a private terminal in backend with `node scripts/account.js email USERNAME address@example.com`.
+New registrations supply a recovery address. Confirm the address belongs to the staff member before assigning privileges. To update an address, verify identity and run `node scripts/account.js email USERNAME address@example.com` from a private terminal in backend.
 
 Run `npm run email:check` to check Brevo without sending mail. Set FRONTEND_ORIGIN to the exact browser origin users can reach from their email client. The default localhost link only works on the development machine. **Forgot password?** sends a single-use link valid for 20 minutes, with a two-minute cooldown. Saving a password revokes current sessions and outstanding setup codes.
 

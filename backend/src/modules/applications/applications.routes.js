@@ -1,7 +1,7 @@
 const express = require("express");
 const multer = require("multer");
 const { rateLimit } = require("express-rate-limit");
-const checkJwt = require("../../middleware/auth");
+const requireSession = require("../../middleware/auth");
 const requireRole = require("../../middleware/rbac");
 const {
   submitApplication,
@@ -47,7 +47,7 @@ function parseUpload(req, res, next) {
 // Staff use the same transaction and retry rules without bypassing job eligibility.
 router.post(
   "/internal",
-  checkJwt,
+  requireSession,
   requireRole("hr", "hr-head"),
   parseUpload,
   submitApplication,
@@ -67,16 +67,16 @@ router.post(
   submitApplication,
 );
 
-router.get("/", checkJwt, requireRole("hr", "hr-head"), listApplications);
+router.get("/", requireSession, requireRole("hr", "hr-head"), listApplications);
 router.get(
   "/:id/resume",
-  checkJwt,
+  requireSession,
   requireRole("hr", "hr-head"),
   downloadResume,
 );
 router.patch(
   "/:id/stage",
-  checkJwt,
+  requireSession,
   requireRole("hr", "hr-head"),
   validate(updateStageSchema),
   updateApplicationStage,

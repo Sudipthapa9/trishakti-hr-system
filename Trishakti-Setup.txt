@@ -1,0 +1,169 @@
+TRISHAKTI HR | WINDOWS SETUP FROM A SHARED FOLDER
+VS Code + PowerShell
+
+First time: follow steps 1 to 7. After that, use step 8.
+Use a separate development database and fictional applicant data.
+
+1. OPEN A CLEAN COPY
+Extract the ZIP to a folder such as C:\Projects\trishakti-hr-system.
+In VS Code choose File > Open Folder. Select the folder containing
+package.json, scripts, backend, frontend and cv-screening.
+Choose Terminal > New Terminal and select PowerShell.
+
+If you received a full working folder, leave the sender's .env files,
+private folders, backups and uploads out of your copy. Keep .env.example.
+Leave out backend\node_modules, frontend\node_modules and cv-screening\.venv.
+These folders must be rebuilt locally. If you already extracted them, move
+them outside your working copy before continuing. Never share real keys.
+
+2. INSTALL THE TOOLS
+Install Node.js 22.13 or newer with npm from https://nodejs.org/
+Install Python 3.12 (64-bit) from https://www.python.org/downloads/
+Select Add Python to PATH during installation. Restart VS Code.
+Check the following commands in PowerShell.
+
+node --version
+npm.cmd --version
+python --version
+python -m pip --version
+
+If Python only works through the Windows py launcher, run this in the
+same terminal before starting the project each time.
+
+$env:PYTHON = (py -3.12 -c "import sys; print(sys.executable)")
+
+You do not need Docker, Keycloak or a separate AI API key.
+
+3. CREATE A DEVELOPMENT DATABASE
+Create your own project at https://supabase.com/ and save its database
+password privately. Open Connect and copy the PostgreSQL connection URI.
+Use the session pooler if your network cannot reach the direct connection.
+Replace the password placeholder with your database password. URL-encode
+special characters in the password. Do not use the public API key here.
+
+For a NEW, EMPTY project only, open the Supabase SQL Editor. In VS Code,
+open backend\migrations. Copy each SQL file's entire contents into a new
+query and run it, one file at a time, in the order below. Stop on errors.
+The project launcher does not run these migrations.
+
+001_create_jobs.sql
+002_job_details.sql
+003_candidates_and_applications.sql
+004_application_resumes.sql
+005_communications.sql
+006_offers.sql
+007_offer_delivery.sql
+008_offer_responses.sql
+009_onboarding.sql
+010_employees.sql
+011_workspace_features.sql
+012_local_auth.sql
+013_password_setup.sql
+014_recovery_email.sql
+
+If you have an authorized, previously configured development database,
+ask its owner which migrations are already applied. Do not rerun them.
+
+4. CONFIGURE THE APPLICATION
+From the project root, create the two local files in your clean copy.
+
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
+
+Open backend\.env in VS Code. Set DATABASE_URL to the URI from step 3.
+Keep the remaining settings as shown. Fill the email fields for step 7.
+
+PORT=4000
+FRONTEND_ORIGIN=http://localhost:5173
+DATABASE_URL=PASTE_YOUR_POSTGRESQL_URI_HERE
+BREVO_API_KEY=
+BREVO_SENDER_EMAIL=
+BREVO_SENDER_NAME=Trishakti HR
+
+Open frontend\.env. This is the only setting it needs.
+
+VITE_API_URL=http://localhost:4000
+
+Save both files. Keep passwords and keys out of frontend\.env.
+Do not commit or forward either .env file.
+
+5. START ALL THREE SERVICES
+In the project root terminal, run this one command.
+
+npm.cmd run dev
+
+On the first run, the launcher installs missing npm packages, creates
+the Python virtual environment and installs the screening dependencies.
+Keep the terminal open. Wait for "Trishakti HR ready".
+
+Sign in             http://localhost:5173/
+Public careers      http://localhost:5173/careers
+Express API         http://localhost:4000
+FastAPI health      http://127.0.0.1:8000/health
+FastAPI docs        http://127.0.0.1:8000/docs
+
+The health page should show {"status":"ok"}. A 404 at port 8000 without
+/health or /docs is normal. Do not start a second frontend or FastAPI.
+
+6. CREATE YOUR FIRST HR ACCOUNT
+Open http://localhost:5173/ and choose Create account. Use your own
+email, username and password. New accounts have no HR privileges.
+
+Only on your own development database, open a SECOND PowerShell terminal
+at the project root. Replace YOUR_USERNAME with the username you registered.
+
+cd backend
+node scripts/account.js list
+node scripts/account.js roles YOUR_USERNAME hr
+node scripts/account.js list
+cd ..
+
+Confirm the account has the hr role. Sign out and back in, then open
+http://localhost:5173/dashboard. For a shared database, ask its administrator
+to verify your identity and grant access. The roles command replaces roles.
+
+7. CHECK THE FEATURES
+Create a test vacancy with a description, set a future closing date and
+publish it. Visit /careers, apply with a fictional PDF or DOCX CV, then
+open CV Screening as HR. Select the vacancy and click Run screening.
+Missing or unreadable files require manual review.
+
+For email and password resets, create a Brevo account at https://www.brevo.com/
+and verify a sender address. Put your own API key and verified address in
+backend\.env. Use the API key, not the SMTP password. Restart the project
+after editing settings. Check configuration without sending a message.
+
+npm.cmd --prefix backend run email:check
+
+To run automated tests from the project root, use a development database.
+
+npm.cmd test
+
+Some database tests may be skipped. A skipped test is still unverified.
+
+8. EVERYDAY START AND STOP
+Open the project root in VS Code, open a PowerShell terminal and run:
+
+npm.cmd run dev
+
+Visit http://localhost:5173/ and sign in. Press Ctrl+C in that terminal
+to stop the group. Your database records remain available for next time.
+
+QUICK FIXES
+- Could not connect to the HR service: use http://localhost:5173/ exactly.
+  Close tabs using 5174. Check the backend terminal for errors and confirm
+  FRONTEND_ORIGIN and VITE_API_URL match step 4. Restart after changes.
+- Port already in use: stop your previous project terminal with Ctrl+C.
+  Keep ports 5173, 4000 and 8000 free before restarting.
+- Missing package.json: open the folder containing the root package.json.
+- npm.ps1 blocked: use npm.cmd as shown above.
+- Database connection failed: check the URI, password, network and project
+  status. Missing table errors usually mean a migration was missed.
+- Access pending: check the username and HR role in step 6, then sign in again.
+- Python executable missing: move the copied cv-screening\.venv outside
+  the project, check Python in step 2 and rerun npm.cmd run dev.
+- To run FastAPI alone, stop the group first. After the first successful
+  installation, run these commands from the project root:
+
+cd cv-screening
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000

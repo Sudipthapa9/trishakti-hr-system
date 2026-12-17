@@ -3,12 +3,8 @@ const applicationsRoutes = require("./modules/applications/applications.routes")
 const candidatesRoutes = require("./modules/candidates/candidates.routes");
 const communicationsRoutes = require("./modules/communications/communications.routes");
 const offersRoutes = require("./modules/offers/offers.routes");
-/**
- * Creates the Express pipeline: request middleware, protected test routes, then the final error handler.
- */
 const express = require("express");
 const cors = require("cors");
-const testRoutes = require("./routes/test.routes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -24,10 +20,6 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use("/api/auth", require("./routes/auth.routes"));
 
-// Mount the protected verification routes under one API prefix.
-app.use("/api/test", testRoutes);
-
-// Mount the jobs routes under one API prefix.
 app.use("/api/jobs", jobsRoutes);
 app.use("/api/screening", require("./routes/screening.routes"));
 app.use("/api/applications", applicationsRoutes);

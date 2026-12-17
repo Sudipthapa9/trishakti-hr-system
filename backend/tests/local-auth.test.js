@@ -20,6 +20,13 @@ test("register pending accounts and enforce them with local sessions", async t =
   t.mock.method(require("../src/services/brevo"),"sendTransactionalEmail",async mail=>sent.push(mail));
   const { digest } = require("../src/services/local-auth");
   const app = require("../src/app");
+  // Exercise individual roles without exposing diagnostic routes in the live API.
+  const authenticate = require("../src/middleware/auth");
+  const requireRole = require("../src/middleware/rbac");
+  for (const role of ["hr", "manager"]) {
+    app.get("/api/test/" + role + "-only", authenticate, requireRole(role),
+      (_req, res) => res.sendStatus(200));
+  }
   const server = app.listen(0,"127.0.0.1");
   await once(server,"listening");
   t.after(()=>server.close());

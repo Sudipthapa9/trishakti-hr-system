@@ -8,6 +8,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  // The API accepts credentialed requests from this exact development origin.
+  // Never silently switch to 5174 when another dev server is running.
+  server: { port: 5173, strictPort: true },
   resolve: {
     alias: {
       "@": path.resolve(path.dirname(fileURLToPath(import.meta.url)), "src"),

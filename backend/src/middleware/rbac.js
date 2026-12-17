@@ -1,10 +1,6 @@
-/**
- * Enforces application realm-role checks after successful JWT verification.
- */
-// Create middleware that accepts any listed realm role after JWT authentication has populated req.auth.
+// Authorize the roles loaded from the current staff session.
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
-    // Only trust roles from the verified session or signed token.
     if (!req.auth) return res.status(401).json({ error: "Invalid or missing token" });
     const claim = req.auth.realm_access?.roles;
     const roles = Array.isArray(claim) ? claim.filter(role => typeof role === "string") : [];

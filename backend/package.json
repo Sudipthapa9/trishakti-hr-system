@@ -1,18 +1,12 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "test": "tests"
-  },
+  "private": true,
   "scripts": {
-    "dev": "nodemon src/server.js",
+    "dev": "node --watch src/server.js",
     "test": "node --test",
     "email:check": "node scripts/check-brevo.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -26,7 +20,6 @@
     "zod": "^4.5.2"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
-    "nodemon": "^3.1.14"
+    "@electric-sql/pglite": "^0.6.3"
   }
 }
