@@ -1,11 +1,11 @@
-.onboarding-documents {
+.employee-documents {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-border-default);
   border-radius: 9px;
   background: white;
 }
-.onboarding-documents > header {
+.employee-documents > header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -15,81 +15,81 @@
   background: var(--color-tint);
   border-bottom: 1px solid var(--color-border-default);
 }
-.onboarding-documents h2 {
+.employee-documents h2 {
   font-size: 13px;
   font-weight: 500;
 }
-.onboarding-documents header button {
+.employee-documents header button {
   color: var(--color-action-primary);
   font-size: 11px;
 }
-.onboarding-documents-content {
+.employee-documents-content {
   padding: 16px 20px;
 }
-.onboarding-documents-content > p {
+.employee-documents-content > p {
   font-size: 10px;
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
-.onboarding-document-upload {
+.employee-document-upload {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin: 16px 0;
 }
-.onboarding-document-upload[hidden] {
+.employee-document-upload[hidden] {
   display: none;
 }
-.onboarding-document-upload input {
+.employee-document-upload input {
   min-width: 0;
   flex: 1 1 180px;
 }
-.onboarding-document-upload button {
+.employee-document-upload button {
   font-size: 11px;
 }
-.onboarding-document-empty {
+.employee-document-empty {
   display: grid;
   justify-items: start;
   gap: 8px;
   margin-top: 16px;
 }
-.onboarding-document-empty > p {
+.employee-document-empty > p {
   font-size: 10px;
   color: var(--color-text-secondary);
 }
-.onboarding-document-empty button {
+.employee-document-empty button {
   min-height: 64px;
   min-width: 180px;
   border-style: dashed;
   font-size: 12px;
 }
-.onboarding-document-grid {
+.employee-document-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
   margin-top: 16px;
 }
-.onboarding-document-grid > div {
+.employee-document-grid > div {
   padding: 12px;
   border: 1px solid var(--color-border-default);
   border-radius: 5px;
   background: var(--color-bg-surface);
 }
-.onboarding-document-grid p {
+.employee-document-grid p {
   font-size: 11px;
 }
-.onboarding-document-grid button {
+.employee-document-grid button {
   font-size: 10px;
   height: 26px;
 }
-.onboarding-document-pagination {
+.employee-document-pagination {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-top: 16px;
 }
-.onboarding-document-pagination button {
+.employee-document-pagination button {
   font-size: 10px;
   height: 26px;
 }

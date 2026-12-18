@@ -109,19 +109,19 @@ test("candidate list search, pagination, counts and access checks", {
     `, [selected.id, secondJob.id, selected.fullName, selected.email, selected.phone]);
     assert.equal(updateStageSchema.safeParse({ stage: "Invalid", expectedStage: "Review" }).success, false);
     assert.equal(updateStageSchema.safeParse({ stage: "Interview" }).success, false);
-    const changed = await changeStage(applicationId, "Interview", "Review");
+    const changed = await changeStage(applicationId, "Shortlisted", "Review");
     assert.equal(changed.status, 200);
-    assert.equal(changed.body.application.stage, "Interview");
+    assert.equal(changed.body.application.stage, "Shortlisted");
     assert(changed.body.application.updatedAt);
     const refreshed = (await detail(selected.id)).body.candidate;
-    assert.equal(refreshed.applications.find((entry) => entry.id === applicationId).stage, "Interview");
+    assert.equal(refreshed.applications.find((entry) => entry.id === applicationId).stage, "Shortlisted");
     assert.equal(refreshed.applications.find((entry) => entry.jobId === secondJob.id).stage, "Review");
-    assert.equal((await changeStage(applicationId, "Interview", "Review")).status, 200);
-    const stale = await changeStage(applicationId, "Offer", "Review");
+    assert.equal((await changeStage(applicationId, "Shortlisted", "Review")).status, 200);
+    const stale = await changeStage(applicationId, "Rejected", "Review");
     assert.equal(stale.status, 409);
-    assert.equal(stale.body.currentStage, "Interview");
+    assert.equal(stale.body.currentStage, "Shortlisted");
     assert.equal((await changeStage("invalid", "Offer", "Interview")).status, 400);
-    assert.equal((await changeStage("00000000-0000-4000-8000-000000000000", "Offer", "Interview")).status, 404);
+    assert.equal((await changeStage("00000000-0000-4000-8000-000000000000", "Rejected", "Interview")).status, 404);
     const profileChanges = {
       fullName: "Edited verification name",
       phone: "+977 1111111111",

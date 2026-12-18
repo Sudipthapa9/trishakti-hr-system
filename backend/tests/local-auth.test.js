@@ -102,8 +102,9 @@ test("register pending accounts and enforce them with local sessions", async t =
       assert.equal((await request(path,body)).status,expected,path);
     }
     if (!hr) for (const path of ["jobs","applications","candidates","communications","offers",
-      "onboarding","employees","interviews","dashboard","onboarding/"+sub+"/documents"])
+      "employees","interviews","dashboard","employees/"+sub+"/documents"])
       assert.equal((await request(path)).status,403,path);
+    if (!hr) assert.equal((await request("offers/"+sub+"/hire",{expectedVersion:1})).status,403);
     const screening = "screening/" + sub;
     if (!hr) assert.equal((await request(screening,{})).status,403);
     if (process.env.TEST_SCREENING === "1" && roles.join() === "hr") {
@@ -130,7 +131,7 @@ async function testScreening(client, request, id) {
   ], {cwd, encoding:"utf8"}));
   await client.exec(`
     CREATE TABLE jobs(id uuid,title text,description text,responsibilities text,required_skills jsonb,preferred_skills jsonb);
-    CREATE TABLE applications(id uuid,job_id uuid,full_name text,candidate_id uuid,resume_original_name text,created_at timestamp);
+    CREATE TABLE applications(id uuid,job_id uuid,full_name text,candidate_id uuid,resume_original_name text,created_at timestamp,stage text default 'Review',updated_at timestamp);
     CREATE TABLE application_resumes(application_id uuid,content bytea);
   `);
   await client.query("INSERT INTO jobs VALUES($1,'Python','SQL','','[]','[]')",[id]);

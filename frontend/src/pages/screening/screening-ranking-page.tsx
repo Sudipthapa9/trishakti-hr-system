@@ -1,3 +1,5 @@
+import { ApplicationStageControl } from "../candidates/application-stage-control";
+import { useSearchParams } from "react-router-dom";
 import { FormField } from "@/components/shared/forms/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FilterToolbar } from "@/components/shared/forms/filter-toolbar";
@@ -16,7 +18,7 @@ import { usePrivateDownload } from "@/hooks/use-private-download";
 
 type Entry = Pick<
   ApplicationRecord,
-  "id" | "fullName" | "candidateId" | "resumeName" | "hasResume"
+  "stage" | "id" | "fullName" | "candidateId" | "resumeName" | "hasResume"
 >;
 type Results = {
   ranked: (Entry & { score: number })[];
@@ -25,7 +27,8 @@ type Results = {
 
 export function ScreeningRankingPage() {
   const { jobs, jobsLoading, jobsError } = useWorkspace();
-  const [jobId, setJobId] = useState("");
+  const [params, setParams] = useSearchParams();
+  const jobId = params.get("job") ?? "";
   const [results, setResults] = useState<Results | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,7 +64,7 @@ export function ScreeningRankingPage() {
     <div className="page-stack">
       <PageHeader
         title="CV Screening"
-        description="Compare CV text with one vacancy. Screening never changes an application’s stage."
+        description="Compare CV text with one vacancy. Successful screening moves new applications to Screening. HR decides whom to shortlist."
       />
       <section className="rounded-xl border bg-card p-5">
         <FilterToolbar className="items-end gap-4">
@@ -76,7 +79,10 @@ export function ScreeningRankingPage() {
               disabled={busy || jobsLoading}
               className="h-11 w-full"
               onChange={(event) => {
-                setJobId(event.target.value);
+                setParams(
+                  event.target.value ? { job: event.target.value } : {},
+                  { replace: true },
+                );
                 setResults(null);
                 setError("");
                 files.clearError();
@@ -115,7 +121,7 @@ export function ScreeningRankingPage() {
         <section className="rounded-xl border bg-card p-5">
           <h2 role="status" className="mb-3 text-lg font-semibold">
             {results.ranked.length + results.manual.length === 0
-              ? "No applications for this job"
+              ? "No applications awaiting review or screening"
               : results.ranked.length +
                 " scored · " +
                 results.manual.length +
@@ -149,6 +155,24 @@ export function ScreeningRankingPage() {
                   {row.reason}
                 </span>
               )}
+              <ApplicationStageControl
+                id={row.id}
+                stage={row.stage}
+                onSaved={(stage) =>
+                  setResults(
+                    (data) =>
+                      data && {
+                        ...data,
+                        ranked: data.ranked.map((item) =>
+                          item.id === row.id ? { ...item, stage } : item,
+                        ),
+                        manual: data.manual.map((item) =>
+                          item.id === row.id ? { ...item, stage } : item,
+                        ),
+                      },
+                  )
+                }
+              />
               {row.hasResume && (
                 <Button
                   variant="outline"
@@ -167,7 +191,7 @@ export function ScreeningRankingPage() {
           ))}
           <Link
             className="mt-3 inline-block text-primary underline"
-            to="/applications"
+            to={"/recruitment?" + params}
           >
             Review applications
           </Link>

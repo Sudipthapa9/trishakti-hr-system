@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import "./offer-generation-page.css";
 import { OfferResponseForm } from "./offer-response-form";
-import { StartOnboardingButton } from "@/pages/onboarding/start-onboarding-button";
+import { HireButton } from "./hire-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,11 @@ function OfferWorkspace({ offerId }: { offerId?: string }) {
               <Button asChild variant="outline">
                 <Link to="/offers/new">New offer</Link>
               </Button>
-            ) : undefined
+            ) : (
+              <Button asChild variant="outline">
+                <Link to="/offers">All offers</Link>
+              </Button>
+            )
           }
         />
         {savedNotice && (
@@ -377,9 +381,7 @@ function OfferEditor({
               }
             />
           )}
-          {saved?.status === "Accepted" && (
-            <StartOnboardingButton offerId={saved.id} />
-          )}
+          {saved?.status === "Accepted" && <HireButton offer={saved} />}
           {saved?.responseDate && (
             <Card asChild className="gap-4 py-0 ring-0">
               <section className="mt-4 rounded-lg border bg-white p-4">

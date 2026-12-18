@@ -87,7 +87,7 @@ export function CandidatePipelineBoard({
                       <time dateTime={application.createdAt}>
                         {appliedDate.format(new Date(application.createdAt))}
                       </time>
-                      <span>Not screened</span>
+                      <span>{application.stage}</span>
                     </div>
                   </CardContent>
                 </Card>

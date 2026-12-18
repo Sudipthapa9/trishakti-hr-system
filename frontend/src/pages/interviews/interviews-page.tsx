@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { DataState } from "@/components/shared/feedback/data-state";
 import { RecipientPicker } from "@/components/shared/forms/recipient-picker";
 import type { Recipient } from "@/data/recipients-api";
@@ -47,8 +48,31 @@ const displayTime = (value: string) =>
 
 export function InterviewsPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const requested = params.get("application");
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [applicant, setApplicant] = useState<Recipient | null>(null);
+  useEffect(() => {
+    if (!requested) return;
+    const controller = new AbortController();
+    void hrRequest(
+      "applications?purpose=interview&applicationId=" +
+        encodeURIComponent(requested),
+      { signal: controller.signal },
+    )
+      .then((result) => {
+        if (
+          !controller.signal.aborted &&
+          result.applications[0]?.id === requested
+        )
+          setApplicant(result.applications[0]);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError("Select a shortlisted application.");
+      });
+    return () => controller.abort();
+  }, [requested]);
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(false);
   const [date, setDate] = useState("");
@@ -59,7 +83,7 @@ export function InterviewsPage() {
   ]);
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Interview | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(!!requested);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -215,7 +239,7 @@ export function InterviewsPage() {
                   <Label htmlFor="interview-application">Application</Label>
                   <RecipientPicker
                     id="interview-application"
-                    eligibleForInterview
+                    purpose="interview"
                     value={applicant}
                     onSelect={setApplicant}
                   />

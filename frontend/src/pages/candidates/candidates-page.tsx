@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -16,7 +17,8 @@ import "./candidates-page.css";
 
 export function CandidatesPage() {
   const { jobs, jobsLoading, jobsError } = useWorkspace();
-  const [selectedJobId, setSelectedJobId] = useState("");
+  const [params, setParams] = useSearchParams();
+  const selectedJobId = params.get("job") ?? "";
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -48,7 +50,10 @@ export function CandidatesPage() {
               value={selectedJobId}
               disabled={creating || jobsLoading || Boolean(jobsError)}
               onChange={(event) => {
-                setSelectedJobId(event.target.value);
+                setParams(
+                  event.target.value ? { job: event.target.value } : {},
+                  { replace: true },
+                );
                 setShowAddForm(false);
                 setNotice("");
               }}

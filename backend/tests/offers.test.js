@@ -26,6 +26,8 @@ test("offer drafts persist and reject stale edits", {
     const candidate = (await client.query("INSERT INTO public.candidates(full_name,email,phone) VALUES('Verification',$1,'12345') RETURNING id", [email])).rows[0];
     const job = (await client.query("INSERT INTO public.jobs(title,department,location,employment_type) VALUES('Verification job','HR','Hetauda','Full-time') RETURNING id")).rows[0];
     const application = (await client.query("INSERT INTO public.applications(candidate_id,job_id,full_name,email,phone) VALUES($1,$2,'Submitted name',$3,'12345') RETURNING id", [candidate.id, job.id, email])).rows[0];
+    await client.query("UPDATE public.applications SET stage='Interview' WHERE id=$1",[application.id]);
+    await client.query("INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,location,status,created_by,updated_by) VALUES(gen_random_uuid(),$1,now()-interval '2 hours',now()-interval '1 hour','HR','Office','Completed','test','test')",[application.id]);
     const payload = {
       id: randomUUID(), applicationId: application.id, position: "HR Assistant",
       currency: "NPR", annualSalary: "600000.50", signOnBonus: "10000.25",
@@ -60,7 +62,7 @@ test("offer drafts persist and reject stale edits", {
     assert.equal((await call(handlers.updateOffer, { ...edit, expectedVersion: 2 }, id)).status, 409);
     assert.equal((await call(handlers.getOffer, {}, randomUUID())).status, 404);
     assert.equal((await call(handlers.updateOffer, edit, randomUUID())).status, 404);
-    assert.equal((await client.query("SELECT stage FROM public.applications WHERE id=$1", [applicationId])).rows[0].stage, "Review");
+    assert.equal((await client.query("SELECT stage FROM public.applications WHERE id=$1", [applicationId])).rows[0].stage, "Interview");
     server = app.listen(0, "127.0.0.1");
     await new Promise((resolve) => server.once("listening", resolve));
     const url = "http://127.0.0.1:" + server.address().port + "/api/offers";

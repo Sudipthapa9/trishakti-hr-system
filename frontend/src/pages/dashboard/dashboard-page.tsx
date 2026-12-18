@@ -40,8 +40,8 @@ const ApplicationVolumeChart = lazy(() =>
 // Reuse static actions and Nepal-time formatters across renders.
 const quickActions = [
   { label: "Create Job", to: "/jobs/new", icon: BriefcaseBusiness },
-  { label: "Review Candidates", to: "/candidates", icon: Users },
-  { label: "Screening", to: "/screening", icon: ScanSearch },
+  { label: "Review Candidates", to: "/recruitment", icon: Users },
+  { label: "Screening", to: "/recruitment/screening", icon: ScanSearch },
   { label: "Schedule Interviews", to: "/interviews", icon: CalendarDays },
 ];
 const dashboardDate = new Intl.DateTimeFormat("en-GB", {
@@ -65,7 +65,7 @@ type Dashboard = {
   totalApplications: number;
   openJobs: number;
   upcomingInterviews: number;
-  pendingOnboarding: number;
+
   employees: number;
   recent: {
     id: string;
@@ -163,15 +163,11 @@ export function DashboardPage() {
                       : ("neutral" as const),
                 },
                 {
-                  label: "Pending Onboarding",
-                  value: data.pendingOnboarding,
+                  label: "Total Employees",
+                  value: data.employees,
                   icon: UserRoundCheck,
-                  badgeLabel:
-                    data.pendingOnboarding > 0 ? "Pending" : "Up to date",
-                  badgeTone:
-                    data.pendingOnboarding > 0
-                      ? ("warning" as const)
-                      : ("neutral" as const),
+                  badgeLabel: "All time",
+                  badgeTone: "neutral" as const,
                 },
               ].map((card) => (
                 <SummaryCard
@@ -229,7 +225,7 @@ export function DashboardPage() {
                   <section className="dashboard-panel recent-applications">
                     <CardHeader className="recent-applications-header">
                       <h2>Recent Candidates</h2>
-                      <Link to="/applications">View All</Link>
+                      <Link to="/recruitment">View All</Link>
                     </CardHeader>
                     <CardContent>
                       {!data.recent.length ? (
@@ -320,9 +316,9 @@ export function DashboardPage() {
                       </div>
 
                       <Button asChild className="w-full">
-                        <Link to="/onboarding">
+                        <Link to="/offers/new">
                           <UserRoundCheck aria-hidden="true" />
-                          Continue Onboarding ({data.pendingOnboarding})
+                          Generate Offer
                         </Link>
                       </Button>
 

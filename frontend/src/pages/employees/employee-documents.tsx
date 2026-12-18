@@ -1,4 +1,4 @@
-import "./onboarding-documents.css";
+import "./employee-documents.css";
 import { Upload, Plus } from "lucide-react";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { FileUploadField } from "@/components/shared/forms/file-upload-field";
@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { usePrivateDownload } from "@/hooks/use-private-download";
 import { hrRequest } from "@/data/hr-api";
 type Document = { id: string; name: string; size: number; createdAt: string };
-export function OnboardingDocuments({
-  onboardingId,
+export function EmployeeDocuments({
+  employeeId,
   title = "Additional Documentation",
 }: {
-  onboardingId: string;
+  employeeId: string;
   title?: string;
 }) {
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -33,7 +33,7 @@ export function OnboardingDocuments({
   const isBusy = saving || downloadId !== null;
   const busy = useRef(false);
   const uploadId = useRef(crypto.randomUUID());
-  const base = `onboarding/${onboardingId}/documents`;
+  const base = `employees/${employeeId}/documents`;
   useEffect(() => {
     const controller = new AbortController();
     void hrRequest(base + "?page=" + page, { signal: controller.signal })
@@ -95,7 +95,7 @@ export function OnboardingDocuments({
     }));
   }
   return (
-    <section className="onboarding-documents">
+    <section className="employee-documents">
       <header>
         <h2>{title}</h2>
         <Button
@@ -104,13 +104,13 @@ export function OnboardingDocuments({
           size="sm"
           disabled={isBusy}
           aria-expanded={showUpload}
-          aria-controls="onboarding-document-upload"
+          aria-controls="employee-document-upload"
           onClick={() => setShowUpload((current) => !current)}
         >
           <Upload aria-hidden="true" /> Upload File
         </Button>
       </header>
-      <div className="onboarding-documents-content">
+      <div className="employee-documents-content">
         <p>
           PDF or DOCX, up to 10MB per file. Uploading does not automatically
           mark documents verified.
@@ -121,13 +121,13 @@ export function OnboardingDocuments({
           </FeedbackMessage>
         )}
         <form
-          id="onboarding-document-upload"
+          id="employee-document-upload"
           hidden={!showUpload}
           onSubmit={upload}
-          className="onboarding-document-upload"
+          className="employee-document-upload"
         >
           <FileUploadField
-            aria-label="Onboarding document"
+            aria-label="Employee document"
             name="document"
             accept=".pdf,.docx"
             required
@@ -143,7 +143,7 @@ export function OnboardingDocuments({
         {loading ? (
           <FeedbackMessage role="status">Loading documents…</FeedbackMessage>
         ) : !documents.length ? (
-          <div className="onboarding-document-empty">
+          <div className="employee-document-empty">
             <Button
               type="button"
               variant="outline"
@@ -155,7 +155,7 @@ export function OnboardingDocuments({
             <p>No documents uploaded yet.</p>
           </div>
         ) : (
-          <div className="onboarding-document-grid">
+          <div className="employee-document-grid">
             {documents.map((document) => (
               <DocumentRow
                 key={document.id}
@@ -174,7 +174,7 @@ export function OnboardingDocuments({
             ))}
           </div>
         )}
-        <div className="onboarding-document-pagination">
+        <div className="employee-document-pagination">
           <PaginationControls
             previousDisabled={loading || isBusy || page === 1}
             onPrevious={() => {

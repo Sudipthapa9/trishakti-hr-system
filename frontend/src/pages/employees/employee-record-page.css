@@ -226,21 +226,21 @@
   gap: 20px;
   align-items: start;
 }
-.employee-bottom .onboarding-documents > header {
+.employee-bottom .employee-documents > header {
   padding: 14px;
   background: var(--color-bg-surface);
 }
-.employee-bottom .onboarding-documents h2 {
+.employee-bottom .employee-documents h2 {
   font-size: 14px;
   font-weight: 600;
 }
-.employee-bottom .onboarding-documents-content {
+.employee-bottom .employee-documents-content {
   padding: 14px;
 }
-.employee-bottom .onboarding-document-grid {
+.employee-bottom .employee-document-grid {
   grid-template-columns: 1fr;
 }
-.employee-bottom .onboarding-document-upload input {
+.employee-bottom .employee-document-upload input {
   min-width: 0;
   max-width: 100%;
 }
@@ -275,7 +275,7 @@
   white-space: normal;
   font-size: 11px;
 }
-.employee-onboarding-link {
+.employee-offer-link {
   position: relative;
   z-index: 1;
   display: block;
@@ -380,7 +380,7 @@
     form,
   body:has(.page-employees-employee-record-page .employee-layout)
     .employee-layout
-    .onboarding-document-pagination {
+    .employee-document-pagination {
     display: none;
   }
   body:has(.page-employees-employee-record-page .employee-layout)

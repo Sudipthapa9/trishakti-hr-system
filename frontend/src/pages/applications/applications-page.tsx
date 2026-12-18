@@ -1,3 +1,5 @@
+import { ApplicationStageControl } from "../candidates/application-stage-control";
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -37,9 +39,10 @@ import "./applications-page.css";
 
 export function ApplicationsPage() {
   const { jobs, jobsLoading, jobsError } = useWorkspace();
+  const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState({
     page: 1,
-    jobId: "",
+    jobId: params.get("job") ?? "",
     stage: "",
     q: "",
     revision: 0,
@@ -86,6 +89,8 @@ export function ApplicationsPage() {
     setError(null);
     setSelected(null);
     clearDownloadError();
+    if (changes.jobId !== undefined)
+      setParams(changes.jobId ? { job: changes.jobId } : {}, { replace: true });
     setQuery((current) => ({ ...current, ...changes }));
   }
   function clearFilters() {
@@ -135,7 +140,7 @@ export function ApplicationsPage() {
                 Reload
               </Button>
               <Button asChild size="sm">
-                <Link to="/candidates">
+                <Link to={"/recruitment/pipeline?" + params}>
                   Candidate Pipeline <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>
@@ -300,8 +305,8 @@ export function ApplicationsPage() {
           </footer>
         </section>
         <p className="applications-privacy-note">
-          CVs are private. Application stages are managed from the candidate
-          profile.
+          CVs are private. Open an application to review it and choose the next
+          step.
         </p>
       </div>
       <SheetContent
@@ -325,12 +330,27 @@ export function ApplicationsPage() {
           </SheetDescription>
         </SheetHeader>
         {selected && (
-          <ApplicationDetails
-            application={selected}
-            downloadId={downloadId}
-            downloadError={downloadError}
-            onDownload={(application) => void download(application)}
-          />
+          <>
+            <ApplicationStageControl
+              key={selected.id}
+              id={selected.id}
+              stage={selected.stage}
+              onSaved={(stage) => {
+                setSelected({ ...selected, stage });
+                setApplications((rows) =>
+                  rows.map((row) =>
+                    row.id === selected.id ? { ...row, stage } : row,
+                  ),
+                );
+              }}
+            />
+            <ApplicationDetails
+              application={selected}
+              downloadId={downloadId}
+              downloadError={downloadError}
+              onDownload={(application) => void download(application)}
+            />
+          </>
         )}
       </SheetContent>
     </Sheet>

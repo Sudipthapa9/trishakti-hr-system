@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 export type Interview = {
@@ -75,6 +76,11 @@ export function InterviewActions({
           </>
         )}
 
+        {record.status === "Completed" && (
+          <Button asChild>
+            <Link to="/offers/new">Generate offer</Link>
+          </Button>
+        )}
         {record.status !== "Completed" && (
           <Button
             disabled={saving}

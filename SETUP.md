@@ -70,7 +70,7 @@ The last command is a review aid, not proof that a value is safe. Inspect every 
 
 ## Current Scope
 
-The MVP focuses on authentication and RBAC, job management, candidate management, CV upload and metadata, TF-IDF plus cosine-similarity screening, job-specific skills, interviews, communication, offer generation, onboarding, employee record creation, security, testing, and documentation.
+The MVP focuses on authentication and RBAC, job management, candidate management, CV upload and metadata, TF-IDF plus cosine-similarity screening, job-specific skills, interviews, communication, offer generation, hire confirmation, employee record creation, security, testing, and documentation.
 
 Payroll, attendance, performance management, contract renewal, full offboarding, external job-platform integrations, and advanced analytics remain future enhancements.
 
@@ -98,3 +98,9 @@ git diff --cached --check
 git commit -m "Update project setup instructions"
 git push origin HEAD
 ```
+
+## Recruitment and direct hiring
+
+Apply migrations through 015 in order, each in a transaction. Keep the historical onboarding migrations. Migration 015 renames the document table, connects existing documents to employees, and leaves old checklist records intact. Deploy the matching API with this migration.
+
+Use Recruitment to review applications or run optional screening. Shortlist a candidate, schedule and complete their interview, then prepare and send an offer. Record the candidate's response in Offers. Email provider acceptance alone never creates an employee. HR or HR Head can confirm a recorded acceptance. The hire and application stage update commit together. Employees own new documents directly.

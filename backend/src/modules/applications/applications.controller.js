@@ -146,6 +146,12 @@ async function listApplications(req, res, next) {
   if (!jobId.success) {
     return res.status(400).json({ error: "Invalid job identifier." });
   }
+  const applicationId=z.string().uuid().optional().safeParse(req.query.applicationId);
+  if(!applicationId.success)return res.sendStatus(400);
+  const purpose = req.query.purpose;
+  if (purpose && !["interview","offer"].includes(purpose)) return res.sendStatus(400);
+  const eligible = purpose === "interview" ? "AND a.stage='Shortlisted'" :
+    purpose === "offer" ? "AND " + require("../offers/eligibility") + " AND NOT EXISTS (SELECT 1 FROM public.offers o WHERE o.application_id=a.id)" : "";
   const stage = applicationStageSchema.optional().safeParse(req.query.stage);
   const search = z.string().trim().max(200).optional().safeParse(req.query.q);
   if (!stage.success || !search.success) {
@@ -166,6 +172,8 @@ WHERE ($2::uuid IS NULL OR a.job_id = $2::uuid)
   AND ($4::text IS NULL OR strpos(lower(a.full_name), lower($4::text)) > 0
     OR strpos(lower(a.email), lower($4::text)) > 0
     OR strpos(lower(j.title), lower($4::text)) > 0)
+${eligible}
+${applicationId.data?"AND a.id=$5":""}
 ORDER BY a.created_at DESC, a.id DESC
 LIMIT 21 OFFSET $1
    `,
@@ -174,6 +182,7 @@ LIMIT 21 OFFSET $1
         jobId.data ?? null,
         stage.data ?? null,
         search.data || null,
+        ...(applicationId.data?[applicationId.data]:[]),
       ],
     );
     res.json({
@@ -217,11 +226,16 @@ async function updateApplicationStage(req, res, next) {
     return res.status(400).json({ error: "Invalid application identifier." });
   }
   const { stage, expectedStage } = req.body;
+  const allowed = stage === "Shortlisted" ? ["Review","Screening"] :
+    ["Rejected","Withdrawn"].includes(stage) ? ["Review","Screening","Shortlisted","Interview"] : [];
+  if (!allowed.includes(expectedStage)) return res.status(409).json({reason:"invalid_transition"});
   try {
     const result = await pool.query(
       `
       UPDATE public.applications SET stage = $1, updated_at = now()
       WHERE id = $2 AND (stage = $3 OR stage = $1)
+        AND NOT EXISTS (SELECT 1 FROM public.interviews WHERE application_id=$2 AND status='Scheduled')
+        AND NOT EXISTS (SELECT 1 FROM public.offers WHERE application_id=$2 AND send_status IN ('Sending','Unknown','Accepted'))
       RETURNING id, stage, updated_at AS "updatedAt"
     `,
       [stage, req.params.id, expectedStage],

@@ -8,7 +8,7 @@ router.use(
   (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (!z.string().uuid().safeParse(req.params.id).success)
-      return res.status(400).json({ error: "Invalid onboarding identifier." });
+      return res.status(400).json({ error: "Invalid employee identifier." });
     next();
   },
 );

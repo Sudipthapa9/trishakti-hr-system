@@ -12,6 +12,8 @@ export type OfferFields = {
   benefits: string;
 };
 export type OfferRecord = OfferFields & {
+  employeeId?: string | null;
+  applicationStage?: string;
   id: string;
   applicationId: string;
   status: string;

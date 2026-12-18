@@ -1,12 +1,9 @@
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Link } from "react-router-dom";
+import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  applicationStages,
-  type ApplicationStage,
-} from "@/data/application-stages";
+import { type ApplicationStage } from "@/data/application-stages";
 import {
   saveApplicationStage,
   StageConflictError,
@@ -21,13 +18,12 @@ export function ApplicationStageControl({
   stage: ApplicationStage;
   onSaved: (stage: ApplicationStage) => void;
 }) {
-  const [selected, setSelected] = useState(stage);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const busy = useRef(false);
 
-  async function save() {
+  async function save(selected: ApplicationStage) {
     if (busy.current || selected === stage) return;
     busy.current = true;
     setIsSaving(true);
@@ -50,31 +46,58 @@ export function ApplicationStageControl({
 
   return (
     <div className="my-4">
-      <Label htmlFor={"stage-" + id}>Application stage</Label>
-      <div className="flex flex-wrap items-center gap-3">
-        <NativeSelect
-          id={"stage-" + id}
-          className="form-select"
-          value={selected}
-          disabled={isSaving}
-          onChange={(event) => {
-            setSelected(event.target.value as ApplicationStage);
-            setError(null);
-            setSaved(false);
-          }}
-        >
-          {applicationStages.map((value) => (
-            <option key={value} value={value}>
-              {value === "Review" ? "Applied" : value}
-            </option>
-          ))}
-        </NativeSelect>
-        <Button
-          disabled={isSaving || selected === stage}
-          onClick={() => void save()}
-        >
-          {isSaving ? "Saving…" : "Save stage"}
-        </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        {["Review", "Screening"].includes(stage) && (
+          <Button disabled={isSaving} onClick={() => void save("Shortlisted")}>
+            Shortlist
+          </Button>
+        )}
+        {stage === "Shortlisted" && (
+          <Button asChild>
+            <Link to={"/interviews?application=" + id}>Schedule interview</Link>
+          </Button>
+        )}
+        {stage === "Interview" && (
+          <Button asChild variant="outline">
+            <Link to="/interviews">View interviews</Link>
+          </Button>
+        )}
+        {stage === "Offer" && (
+          <Button asChild>
+            <Link to="/offers">View offers</Link>
+          </Button>
+        )}
+        {stage === "Hired" && (
+          <Button asChild>
+            <Link to="/employees">View employees</Link>
+          </Button>
+        )}
+        {["Review", "Screening", "Shortlisted", "Interview"].includes(
+          stage,
+        ) && (
+          <>
+            <ConfirmAction
+              title="Reject this application?"
+              description="This closes the application for this job."
+              action="Reject"
+              onConfirm={() => void save("Rejected")}
+            >
+              <Button variant="outline" disabled={isSaving}>
+                Reject
+              </Button>
+            </ConfirmAction>
+            <ConfirmAction
+              title="Record withdrawal?"
+              description="This closes the application for this job."
+              action="Confirm"
+              onConfirm={() => void save("Withdrawn")}
+            >
+              <Button variant="outline" disabled={isSaving}>
+                Record withdrawal
+              </Button>
+            </ConfirmAction>
+          </>
+        )}
       </div>
       {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
       {saved && <FeedbackMessage role="status">Stage saved.</FeedbackMessage>}

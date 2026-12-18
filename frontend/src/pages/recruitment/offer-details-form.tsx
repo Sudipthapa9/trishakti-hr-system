@@ -38,6 +38,7 @@ export function OfferDetailsForm({
         <h2>Offer Details</h2>
         <FormField htmlFor="offer-application" label="Candidate / Application">
           <RecipientPicker
+            purpose="offer"
             id="offer-application"
             disabled={!!saved}
             value={

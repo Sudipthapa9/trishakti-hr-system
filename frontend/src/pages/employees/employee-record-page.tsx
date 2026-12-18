@@ -64,7 +64,7 @@ function EmployeeContent({ id }: { id?: string }) {
           <PageHeader
             className="employees-list-heading"
             title="Employees"
-            description="Employee records created from completed onboarding."
+            description="Employee records created from confirmed hires."
             action={
               <Button
                 variant="outline"
@@ -104,7 +104,8 @@ function EmployeeContent({ id }: { id?: string }) {
                     : "No employee records yet"}
                 </h2>
                 <p>
-                  Complete an onboarding checklist to create an employee record.
+                  Confirm a hire from an accepted offer to create an employee
+                  record.
                 </p>
                 {page > 1 ? (
                   <Button variant="outline" onClick={() => setPage(page - 1)}>
@@ -112,7 +113,7 @@ function EmployeeContent({ id }: { id?: string }) {
                   </Button>
                 ) : (
                   <Button asChild variant="outline">
-                    <Link to="/onboarding">Go to Onboarding</Link>
+                    <Link to="/offers">Go to Offers</Link>
                   </Button>
                 )}
               </div>

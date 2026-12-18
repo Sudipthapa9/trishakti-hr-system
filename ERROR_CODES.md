@@ -35,7 +35,7 @@ Codes follow `trishakti.<module>.<reason>`. Schema validation may include a `fie
 | 403 | forbidden | Check access and origin |
 | 404 | not_found | Check the resource or route |
 | 405 | method_not_allowed | Check the screening method |
-| 409 | conflict, account_conflict, profile_changed, stage_changed, job_closed, offer_expired, checklist_incomplete, offer_required | Review current state before resubmitting |
+| 409 | conflict, account_conflict, profile_changed, stage_changed, job_closed, offer_expired, invalid_transition, interview_required, offer_required, already_hired | Review current state before resubmitting |
 | 413 | payload_too_large | Reduce the request size |
 | 415 | unsupported_format | Check request encoding |
 | 422 | invalid_input, invalid_email, invalid_registration, invalid_upload, description_required, batch_limit | Correct the submitted fields |

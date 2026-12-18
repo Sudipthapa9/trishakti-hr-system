@@ -24,10 +24,10 @@ router.post("/:jobId", authenticate, requireRole("hr","hr-head"), async (req,res
   const details = [job.description,job.responsibilities,...skills].filter(Boolean).join(" ").trim();
   if (!details) return res.status(422).json({reason: "description_required"});
   const {rows} = await db.query(
-    `SELECT a.id, a.full_name AS "fullName", a.candidate_id AS "candidateId",
+    `SELECT a.id, a.stage, a.full_name AS "fullName", a.candidate_id AS "candidateId",
        a.resume_original_name AS "resumeName", r.application_id IS NOT NULL AS "hasResume"
      FROM public.applications a LEFT JOIN public.application_resumes r ON r.application_id=a.id
-     WHERE a.job_id=$1 ORDER BY a.created_at,a.id LIMIT 101`, [id]);
+     WHERE a.job_id=$1 AND a.stage IN ('Review','Screening') ORDER BY a.created_at,a.id LIMIT 101`, [id]);
   if (rows.length > 100) return res.status(422).json({reason: "batch_limit"});
   const candidates = [];
   const manual = [];
@@ -48,7 +48,13 @@ router.post("/:jobId", authenticate, requireRole("hr","hr-head"), async (req,res
     if (extracted?.text) candidates.push({candidate_id:row.id,cv_text:extracted.text});
     else manual.push({...row,reason:"CV requires manual review"});
   }
-  if (!candidates.length) return res.json({ranked:[],manual});
+  async function finish(ranked) {
+    const {rows: active} = await db.query("UPDATE public.applications SET stage='Screening',updated_at=now() WHERE id=ANY($1::uuid[]) AND stage IN ('Review','Screening') RETURNING id",[rows.map(r=>r.id)]);
+    const ids = new Set(active.map(r=>r.id));
+    const current = list => list.filter(r=>ids.has(r.id)).map(r=>({...r,stage:"Screening"}));
+    return res.json({ranked:current(ranked),manual:current(manual)});
+  }
+  if (!candidates.length) return finish([]);
   try {
     const result = await post("screen",JSON.stringify({
       job_description: job.title + " " + details, candidates,
@@ -56,7 +62,7 @@ router.post("/:jobId", authenticate, requireRole("hr","hr-head"), async (req,res
     const ranked = result.results.map(item => ({
       ...byId.get(item.candidate_id), score:item.similarity_score,
     }));
-    return res.json({ranked,manual});
+    return finish(ranked);
   } catch {
     return res.status(503).json({error:"Scoring unavailable. Check the screening service and retry."});
   }

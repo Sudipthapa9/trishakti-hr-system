@@ -1,6 +1,6 @@
 # Trishakti HR System
 
-Trishakti HR is an AI-assisted recruitment and onboarding system for Trikshati Poly Packs. It centralizes jobs, applications, candidates, CV screening, interviews, communication, offers, onboarding, and employee records.
+Trishakti HR is an AI-assisted recruitment and employee management system for Trikshati Poly Packs. It centralizes jobs, applications, candidates, CV screening, interviews, communication, offers, confirmed hires, and employee records.
 
 AI is used as decision support. HR remains responsible for the final hiring decision.
 

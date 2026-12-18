@@ -1,7 +1,7 @@
 const { randomUUID } = require("node:crypto");
 const logger = require("pino")({ base: null });
 
-const modules = new Set("auth jobs screening applications candidates communications offers onboarding employees interviews dashboard".split(" "));
+const modules = new Set("auth jobs screening applications candidates communications offers employees interviews dashboard".split(" "));
 const errors = {
   400: ["bad_request", "invalid_request", "Check the request and try again."],
   401: ["authentication_failed", "session_invalid", "Please sign in again."],
@@ -18,13 +18,15 @@ const errors = {
 };
 
 const messages = {
+  already_hired: "An employee record already exists for this candidate.",
+  interview_required: "Complete an interview before preparing an offer.",
+  invalid_transition: "This action is no longer available. Refresh the application.",
   job_closed: "This job is no longer accepting applications.",
   stage_changed: "The stage changed elsewhere. Review the current stage and save again.",
   profile_changed: "This profile changed elsewhere. Review the latest details before saving.",
   description_required: "Add a description, responsibilities or skills before screening.",
   batch_limit: "Screening supports up to 100 applications per job. Review this job manually.",
-  checklist_incomplete: "Complete all four checklist actions first.",
-  offer_required: "A recorded accepted offer is required to start onboarding.",
+  offer_required: "Reload the offer and verify candidate acceptance before hiring.",
   offer_expired: "Update and save the offer dates before sending.",
   invalid_response_date: "Use a response date between sending and today. Acceptance must be within the offer expiry date.",
   placeholders_remaining: "Replace all template placeholders before sending.",
@@ -44,7 +46,7 @@ function api(req, res, next) {
   const request_id = "srv-" + randomUUID().replaceAll("-", "");
   const [, prefix, area, , child] = req.path.split("/");
   let moduleName = prefix === "api" && modules.has(area) ? area : "system";
-  if (area === "onboarding" && child === "documents") moduleName = "documents";
+  if (area === "employees" && child === "documents") moduleName = "documents";
   const meta = { request_id, module: moduleName, method: req.method };
   res.locals.trace = meta;
   res.set({ "X-Request-Id": request_id, "Cache-Control": "no-store" });

@@ -17,17 +17,20 @@ const columns = `o.id, o.application_id AS "applicationId", o.position, o.curren
   (SELECT jsonb_build_object('id', m.id, 'status', m.status,
     'lastError', m.last_error, 'providerMessageId', m.provider_message_id)
    FROM public.communications m WHERE m.offer_id=o.id) AS delivery, o.created_at AS "createdAt", o.updated_at AS "updatedAt"`;
-const details = `${columns}, a.full_name AS "candidateName", a.email AS "candidateEmail", j.title AS "jobTitle"`;
+const details = `${columns}, (SELECT id FROM public.employees WHERE application_id=a.id) AS "employeeId", a.stage AS "applicationStage", a.full_name AS "candidateName", a.email AS "candidateEmail", j.title AS "jobTitle"`;
 
 async function listOffers(req, res, next) {
   const page = z.coerce.number().int().min(1).max(100000).safeParse(req.query.page ?? 1);
   if (!page.success) return res.status(400).json({ error: "Invalid page." });
+  const status = z.enum(["Draft","Sent","Accepted","Declined","Withdrawn"]).optional().safeParse(req.query.status);
+  if (!status.success) return res.sendStatus(400);
   try {
     const result = await pool.query(`
       SELECT ${details} FROM public.offers o
       JOIN public.applications a ON a.id=o.application_id JOIN public.jobs j ON j.id=a.job_id
+      WHERE ($2::text IS NULL OR o.status=$2)
       ORDER BY o.created_at DESC, o.id DESC LIMIT 21 OFFSET $1
-    `, [(page.data - 1) * 20]);
+    `, [(page.data - 1) * 20,status.data ?? null]);
     res.json({ offers: result.rows.slice(0, 20), hasMore: result.rows.length > 20 });
   } catch (error) { next(error); }
 }
@@ -49,7 +52,7 @@ async function createOffer(req, res, next) {
         joining_date, expiry_date, benefits, created_by
       )
       SELECT $1, a.id, $3, $4, $5, $6, $7, $8, $9, $10
-      FROM public.applications a WHERE a.id=$2
+      FROM public.applications a WHERE a.id=$2 AND ${require("./eligibility")} FOR UPDATE OF a
       ON CONFLICT DO NOTHING RETURNING ${columns}
     `, [id, applicationId, position, currency, annualSalary, signOnBonus, joiningDate, expiryDate, benefits, req.auth.sub]);
     if (result.rows.length) return res.status(201).json({ offer: result.rows[0] });
@@ -62,8 +65,9 @@ async function createOffer(req, res, next) {
         AND o.joining_date=$7 AND o.expiry_date=$8 AND o.benefits=$9
     `, [id, applicationId, position, currency, annualSalary, signOnBonus, joiningDate, expiryDate, benefits]);
     if (existing.rows.length) return res.json({ offer: existing.rows[0] });
-    const application = await pool.query("SELECT id FROM public.applications WHERE id=$1", [applicationId]);
+    const application = await pool.query("SELECT id,stage FROM public.applications WHERE id=$1", [applicationId]);
     if (!application.rows.length) return res.status(404).json({ error: "Application not found." });
+    if(application.rows[0].stage!=="Interview")return res.status(409).json({reason:"interview_required"});
     return res.status(409).json({ error: "An offer already exists for this application or this reference has changed. Open the saved offer." });
   } catch (error) { next(error); }
 }
@@ -103,7 +107,7 @@ async function sendOffer(req, res, next) {
     const result = await client.query(`
       SELECT ${details}, (o.expiry_date < CURRENT_DATE) AS expired
       FROM public.offers o JOIN public.applications a ON a.id=o.application_id
-      JOIN public.jobs j ON j.id=a.job_id WHERE o.id=$1 FOR UPDATE OF o
+      JOIN public.jobs j ON j.id=a.job_id WHERE o.id=$1 FOR UPDATE OF o,a
     `, [req.params.id]);
     const offer = result.rows[0];
     if (!offer) {
@@ -116,6 +120,7 @@ async function sendOffer(req, res, next) {
         UPDATE public.offers SET status=CASE WHEN status='Draft' THEN 'Sent' ELSE status END, send_status='Accepted', version=version+1, updated_at=now()
         WHERE id=$1 AND (send_status<>'Accepted' OR status='Draft')
       `, [offer.id]);
+      await client.query("UPDATE public.applications SET stage='Offer',updated_at=now() WHERE id=$1 AND stage='Interview'",[offer.applicationId]);
       await client.query("COMMIT");
       return res.json({ offer: await readOffer(offer.id, client) });
     }
@@ -128,6 +133,9 @@ async function sendOffer(req, res, next) {
         offer.version !== req.body.expectedVersion) {
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "Offer changed or its send outcome needs review. Reload before continuing." });
+    }
+    if (offer.applicationStage !== "Interview") {
+      await client.query("ROLLBACK"); return res.status(409).json({reason:"invalid_transition"});
     }
     if (offer.expired) {
       await client.query("ROLLBACK");
@@ -184,9 +192,10 @@ async function sendOffer(req, res, next) {
     const outcome = await deliverMessage(messageId, messageVersion, true);
     const state = outcome.body.message?.status ?? "Unknown";
     await pool.query(`
-      UPDATE public.offers SET send_status=$1,
+      WITH sent AS (UPDATE public.offers SET send_status=$1,
         status=CASE WHEN $1='Accepted' AND status='Draft' THEN 'Sent' ELSE status END, updated_at=now()
-      WHERE id=$2 AND send_status='Sending'
+      WHERE id=$2 AND send_status='Sending' RETURNING application_id)
+      UPDATE public.applications SET stage='Offer',updated_at=now() WHERE id IN (SELECT application_id FROM sent) AND $1='Accepted' AND stage='Interview'
     `, [state, req.params.id]);
     res.status(outcome.status).json({ ...outcome.body, offer: await readOffer(req.params.id) });
   } catch (error) {
@@ -235,6 +244,7 @@ async function recordOfferResponse(req, res, next) {
       UPDATE public.offers SET status=$1,response_date=$2,response_notes=$3,
         version=version+1,updated_at=now() WHERE id=$4
     `, [outcome,responseDate,notes,offer.id]);
+    if (outcome !== "Accepted") await client.query("UPDATE public.applications SET stage=$1,updated_at=now() WHERE id=$2 AND stage='Offer'",[outcome==="Declined"?"Withdrawn":"Rejected",offer.applicationId]);
     await client.query("COMMIT");
     return res.json({ offer: await readOffer(offer.id, client) });
   } catch (error) {

@@ -8,10 +8,8 @@ import {
   FileText,
   LayoutDashboard,
   Mail,
-  ScanSearch,
   UserRound,
   Users,
-  UserRoundCheck,
 } from "lucide-react";
 import { matchPath, Outlet, useLocation } from "react-router-dom";
 import { AppShell, type NavItem } from "@/components/Layout/app-shell";
@@ -29,17 +27,10 @@ import type { Job, JobStatus } from "@/types/hr";
 const navigationItems: NavItem[] = [
   { label: "Overview", icon: LayoutDashboard, to: "/dashboard" },
   { label: "Jobs", icon: BriefcaseBusiness, to: "/jobs" },
-  { label: "Applications", icon: FileText, to: "/applications" },
-  { label: "Candidates", icon: Users, to: "/candidates" },
-  { label: "AI screening", icon: ScanSearch, to: "/screening" },
+  { label: "Recruitment", icon: Users, to: "/recruitment" },
   { label: "Interviews", icon: CalendarDays, to: "/interviews" },
   { label: "Communication", icon: Mail, to: "/communication" },
-  { label: "Offers", icon: FileText, to: "/offers/new" },
-  {
-    label: "Onboarding",
-    icon: UserRoundCheck,
-    to: "/onboarding",
-  },
+  { label: "Offers", icon: FileText, to: "/offers" },
   { label: "Employees", icon: UserRound, to: "/employees" },
 ];
 
@@ -52,13 +43,9 @@ export function WorkspaceLayout() {
   const [jobsError, setJobsError] = useState<string | null>(null);
 
   const { pathname } = useLocation();
-  const needsJobs = [
-    "/jobs",
-    "/jobs/:jobId/edit",
-    "/applications",
-    "/candidates",
-    "/screening",
-  ].some((pattern) => matchPath(pattern, pathname));
+  const needsJobs = ["/jobs", "/jobs/:jobId/edit", "/recruitment/*"].some(
+    (pattern) => matchPath(pattern, pathname),
+  );
 
   useEffect(() => {
     if (!needsJobs || !jobsLoading) return;

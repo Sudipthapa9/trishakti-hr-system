@@ -1,6 +1,6 @@
 const { z } = require("zod");
 const pool = require("../../config/db");
-const columns = `id, onboarding_id AS "onboardingId", candidate_id AS "candidateId",
+const columns = `id, (SELECT id FROM public.offers WHERE application_id=employees.application_id) AS "offerId", candidate_id AS "candidateId",
   application_id AS "applicationId", full_name AS "fullName", email, phone,
   position, department, location, to_char(joining_date,'YYYY-MM-DD') AS "joiningDate",
   created_at AS "createdAt", created_by AS "createdBy", version,

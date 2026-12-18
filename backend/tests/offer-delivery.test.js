@@ -40,6 +40,8 @@ test("offer delivery snapshots, retries and uncertain outcomes", {
     const job = (await pool.query("INSERT INTO public.jobs(title,department,location,employment_type) VALUES('Verification','HR','Hetauda','Full-time') RETURNING id")).rows[0];
     jobs.push(job.id);
     const application = (await pool.query("INSERT INTO public.applications(candidate_id,job_id,full_name,email,phone) VALUES($1,$2,'Submitted person',$3,'12345') RETURNING id", [candidateId,job.id,email])).rows[0];
+    await pool.query("UPDATE public.applications SET stage='Interview' WHERE id=$1",[application.id]);
+    await pool.query("INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,location,status,created_by,updated_by) VALUES(gen_random_uuid(),$1,now()-interval '2 hours',now()-interval '1 hour','HR','Office','Completed','test','test')",[application.id]);
     const id = randomUUID();
     const created = await call(offers.createOffer, { ...fields, ...changes, id, applicationId: application.id });
     assert.equal(created.status, 201);
@@ -122,7 +124,7 @@ test("offer delivery snapshots, retries and uncertain outcomes", {
       SELECT a.stage FROM public.applications a
       JOIN public.offers o ON o.application_id=a.id WHERE o.id=$1
     `, [offer.id]);
-    assert.equal(stages.rows[0].stage, "Review");
+    assert.equal(stages.rows[0].stage, "Offer");
 
     const expired=await create({expiryDate:"2000-01-01",joiningDate:"2000-02-01"});
     assert.equal((await call(offers.sendOffer,{expectedVersion:1},expired.id)).status,409);
@@ -173,6 +175,7 @@ test("offer delivery snapshots, retries and uncertain outcomes", {
     await pool.query("DELETE FROM public.offer_responses WHERE offer_id=ANY($1::uuid[])",[offerIds]);
     await pool.query("DELETE FROM public.communications WHERE offer_id=ANY($1::uuid[])",[offerIds]);
     await pool.query("DELETE FROM public.offers WHERE id=ANY($1::uuid[])",[offerIds]);
+    await pool.query("DELETE FROM public.interviews WHERE application_id IN (SELECT id FROM public.applications WHERE candidate_id=$1)",[candidateId]);
     await pool.query("DELETE FROM public.applications WHERE job_id=ANY($1::uuid[])",[jobs]);
     await pool.query("DELETE FROM public.jobs WHERE id=ANY($1::uuid[])",[jobs]);
     if(candidateId)await pool.query("DELETE FROM public.candidates WHERE id=$1",[candidateId]);

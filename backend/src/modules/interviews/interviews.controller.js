@@ -57,9 +57,10 @@ async function create(req, res, next) {
     if (new Date(b.startsAt) <= new Date())
       return res.status(400).json({ reason: "future_time_required" });
     const result = await pool.query(
-      `INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,meeting_url,location,notes,created_by,updated_by)
-      SELECT $1,a.id,$3,$4,$5,$6,$7,$8,$9,$9 FROM public.applications a WHERE a.id=$2 AND a.stage NOT IN ('Rejected','Withdrawn','Hired')
-      ON CONFLICT (id) DO NOTHING RETURNING id`,
+      `WITH scheduled AS (INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,meeting_url,location,notes,created_by,updated_by)
+      SELECT $1,a.id,$3,$4,$5,$6,$7,$8,$9,$9 FROM public.applications a WHERE a.id=$2 AND a.stage='Shortlisted' FOR UPDATE OF a
+      ON CONFLICT (id) DO NOTHING RETURNING application_id)
+      UPDATE public.applications SET stage='Interview',updated_at=now() WHERE id IN (SELECT application_id FROM scheduled) RETURNING id`,
       [
         b.id,
         b.applicationId,
@@ -176,7 +177,7 @@ async function status(req, res, next) {
     }
     const result = await client.query(
       `UPDATE public.interviews SET status=$1,version=version+1,updated_at=now(),updated_by=$2
-      WHERE id=$3 AND version=$4 AND status='Scheduled' AND ($1='Cancelled' OR ends_at<=now()) RETURNING id`,
+      WHERE id=$3 AND version=$4 AND status='Scheduled' AND ($1='Cancelled' OR ends_at<=now()) RETURNING id,application_id`,
       [req.body.status, req.auth.sub, req.params.id, req.body.expectedVersion],
     );
     if (!result.rows.length) {
@@ -185,6 +186,9 @@ async function status(req, res, next) {
         error:
           "Reload the interview. Only a scheduled interview can change status, and completion requires its end time to have passed.",
       });
+    }
+    if (req.body.status === "Cancelled") {
+      await client.query("UPDATE public.applications SET stage='Shortlisted',updated_at=now() WHERE id=$1 AND stage='Interview' AND NOT EXISTS (SELECT 1 FROM public.interviews WHERE application_id=$1 AND status<>'Cancelled')",[result.rows[0].application_id]);
     }
     await client.query("COMMIT");
     client.release();

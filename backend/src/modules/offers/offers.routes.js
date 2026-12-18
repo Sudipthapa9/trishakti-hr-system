@@ -21,4 +21,5 @@ router.post("/", validate(createOfferSchema), handlers.createOffer);
 router.patch("/:id", validate(updateOfferSchema), handlers.updateOffer);
 router.post("/:id/send", validate(sendSchema), handlers.sendOffer);
 router.post("/:id/response", validate(offerResponseSchema), handlers.recordOfferResponse);
+router.post("/:id/hire", validate(sendSchema), require("./confirm-hire"));
 module.exports = router;

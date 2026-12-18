@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { searchRecipients, type Recipient } from "@/data/recipients-api";
-export function useRecipientSearch(eligible = false) {
+export function useRecipientSearch(purpose?: "offer" | "interview") {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [revision, retry] = useState(0);
@@ -17,22 +17,9 @@ export function useRecipientSearch(eligible = false) {
     const controller = new AbortController();
     const timer = setTimeout(
       () => {
-        void searchRecipients(query.trim(), page, controller.signal)
+        void searchRecipients(query.trim(), page, controller.signal, purpose)
           .then((data) => {
-            if (!controller.signal.aborted)
-              setResult(
-                eligible
-                  ? {
-                      ...data,
-                      applications: data.applications.filter(
-                        (item) =>
-                          !["Hired", "Rejected", "Withdrawn"].includes(
-                            item.stage ?? "",
-                          ),
-                      ),
-                    }
-                  : data,
-              );
+            if (!controller.signal.aborted) setResult(data);
           })
           .catch((e) => {
             if (!controller.signal.aborted)
@@ -47,7 +34,7 @@ export function useRecipientSearch(eligible = false) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, page, revision, eligible]);
+  }, [query, page, revision, purpose]);
   return {
     query,
     page,

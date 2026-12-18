@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 
 type Tone = ComponentProps<typeof Badge>["variant"];
-type StatusDomain = "application" | "job" | "interview" | "onboarding";
+type StatusDomain = "application" | "job" | "interview";
 const tones: Record<StatusDomain, Record<string, Tone>> = {
   application: {
     Review: "neutral",
@@ -15,11 +15,7 @@ const tones: Record<StatusDomain, Record<string, Tone>> = {
     Withdrawn: "neutral",
   },
   job: { Open: "success", Draft: "warning", Archived: "neutral" },
-  onboarding: {
-    "In progress": "secondary",
-    "Ready for approval": "warning",
-    Completed: "success",
-  },
+
   interview: {
     Scheduled: "secondary",
     Completed: "success",

@@ -12,7 +12,7 @@ type Props = {
   id: string;
   value?: Recipient | null;
   disabled?: boolean;
-  eligibleForInterview?: boolean;
+  purpose?: "offer" | "interview";
   onSelect: (recipient: Recipient) => void;
 };
 
@@ -20,7 +20,7 @@ export function RecipientPicker({
   id,
   value,
   disabled,
-  eligibleForInterview,
+  purpose,
   onSelect,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -53,7 +53,7 @@ export function RecipientPicker({
           className="z-50 w-[max(21rem,var(--radix-popover-trigger-width))] max-w-[calc(100vw-24px)] max-h-[var(--radix-popover-content-available-height)] overflow-auto rounded-xl border bg-white text-sm text-foreground shadow-lg"
         >
           <RecipientResults
-            eligible={eligibleForInterview}
+            purpose={purpose}
             selectedId={value?.id}
             choose={(item) => {
               onSelect(item);
@@ -69,14 +69,14 @@ export function RecipientPicker({
 function RecipientResults({
   selectedId,
   choose,
-  eligible,
+  purpose,
 }: {
-  eligible?: boolean;
+  purpose?: "offer" | "interview";
   selectedId?: string;
   choose: Props["onSelect"];
 }) {
   const { query, page, result, error, search, goTo, reload } =
-    useRecipientSearch(eligible);
+    useRecipientSearch(purpose);
   return (
     <>
       <Command shouldFilter={false} label="Applications">
@@ -119,7 +119,11 @@ function RecipientResults({
         <DataState kind="empty">
           {result.hasMore
             ? "No eligible applications here. Try the next page."
-            : "No matching applications."}
+            : purpose === "offer"
+              ? "No eligible applications. Complete an interview first."
+              : purpose === "interview"
+                ? "No shortlisted applicants match."
+                : "No matching applications."}
         </DataState>
       ) : null}
       {result && (page > 1 || result.hasMore) && (

@@ -62,11 +62,13 @@ export function AppShell({
   const dashboard = pathname === "/dashboard" || pathname === "/";
   const title = pathname.startsWith("/communication")
     ? "Communication Hub"
-    : pathname.startsWith("/candidates")
-      ? "Candidate Pipeline"
-      : pathname.startsWith("/offers")
-        ? "Generate Offer"
-        : "Trikshati Poly Packs";
+    : pathname.startsWith("/recruitment")
+      ? "Recruitment"
+      : pathname.startsWith("/candidates")
+        ? "Candidate Pipeline"
+        : pathname.startsWith("/offers")
+          ? "Offers"
+          : "Trikshati Poly Packs";
   return (
     <TooltipProvider>
       <SidebarProvider
@@ -85,9 +87,7 @@ export function AppShell({
                 </small>
               </span>
             </Link>
-            {dashboard ||
-            pathname.startsWith("/onboarding") ||
-            pathname.startsWith("/employees") ? (
+            {dashboard || pathname.startsWith("/employees") ? (
               <Button asChild className="post-job">
                 <Link to="/jobs/new">
                   <Plus />
@@ -196,6 +196,7 @@ function WorkspaceNavigation({
             asChild
             isActive={
               pathname === to ||
+              (to === "/recruitment" && pathname.startsWith("/candidates/")) ||
               (to !== "/dashboard" && pathname.startsWith(to + "/"))
             }
             tooltip={label}

@@ -35,9 +35,10 @@ const InterviewsPage = lazy(() =>
     default: m.InterviewsPage,
   })),
 );
-const OnboardingPage = lazy(() =>
-  import("@/pages/onboarding/onboarding-page").then((m) => ({
-    default: m.OnboardingPage,
+const OffersPage = lazy(() => import("@/pages/recruitment/offers-page"));
+const RecruitmentLayout = lazy(() =>
+  import("@/pages/recruitment/recruitment-layout").then((m) => ({
+    default: m.RecruitmentLayout,
   })),
 );
 const EmployeeRecordPage = lazy(() =>
@@ -129,30 +130,44 @@ export default function App() {
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardRoute />} />
               <Route path="/jobs" element={<JobsRoute />} />
-              <Route path="/applications" element={<ApplicationsPage />} />
+              <Route path="/recruitment" element={<RecruitmentLayout />}>
+                <Route index element={<ApplicationsPage />} />
+                <Route path="pipeline" element={<CandidatesRoute />} />
+                <Route path="screening" element={<ScreeningRankingRoute />} />
+              </Route>
+              <Route
+                path="/applications"
+                element={<Navigate to="/recruitment" replace />}
+              />
               <Route path="/jobs/new" element={<NewJobRoute />} />
               <Route path="/jobs/:jobId/edit" element={<EditJobRoute />} />
-              <Route path="/candidates" element={<CandidatesRoute />} />
+              <Route
+                path="/candidates"
+                element={<Navigate to="/recruitment/pipeline" replace />}
+              />
               <Route
                 path="/candidates/:candidateId"
                 element={<CandidateDetailPage />}
               />
-              <Route path="/screening" element={<ScreeningRankingRoute />} />
+              <Route
+                path="/screening"
+                element={<Navigate to="/recruitment/screening" replace />}
+              />
               <Route
                 path="/screening/:candidateId"
                 element={<Navigate to="/screening" replace />}
               />
               <Route path="/interviews" element={<InterviewsPage />} />
               <Route path="/communication" element={<CommunicationRoute />} />
+              <Route path="/offers" element={<OffersPage />} />
               <Route path="/offers/new" element={<OfferGenerationRoute />} />
               <Route
                 path="/offers/:offerId"
                 element={<OfferGenerationRoute />}
               />
-              <Route path="/onboarding" element={<OnboardingPage />} />
               <Route
-                path="/onboarding/:onboardingId"
-                element={<OnboardingPage />}
+                path="/onboarding/*"
+                element={<Navigate to="/employees" replace />}
               />
               <Route path="/employees" element={<EmployeeRecordPage />} />
               <Route
