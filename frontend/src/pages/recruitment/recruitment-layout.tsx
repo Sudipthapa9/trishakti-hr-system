@@ -5,12 +5,12 @@ export function RecruitmentLayout() {
     <div className="grid min-w-0 gap-5">
       <nav
         aria-label="Recruitment views"
-        className="flex flex-wrap gap-1 rounded-xl border bg-white p-1.5"
+        className="flex w-full flex-wrap gap-1 rounded-xl border bg-white p-1.5"
       >
         {[
-          ["/recruitment", "Applications"],
+          ["/recruitment/screening", "Screening"],
+          ["/recruitment", "Applicants"],
           ["/recruitment/pipeline", "Pipeline"],
-          ["/recruitment/screening", "CV Screening"],
         ].map(([to, label]) => (
           <NavLink
             key={to}

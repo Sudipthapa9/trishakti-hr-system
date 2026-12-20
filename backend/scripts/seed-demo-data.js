@@ -126,8 +126,7 @@ const jobs = specifications.map(
 const candidates = names.map((name, index) => ({
   id: id("candidate-" + index),
   fullName: "Demo " + name,
-  email: ["birdsflying516@gmail.com", "thapasudip2003@gmail.com"][index] ||
-    `candidate${String(index + 1).padStart(2, "0")}@trishakti-demo.invalid`,
+  email: `candidate${String(index + 1).padStart(2, "0")}@trishakti-demo.invalid`,
   // Reserved fictional North American phone range; not a real Nepali contact.
   phone: "+1 202-555-" + String(101 + index).padStart(4, "0"),
   profile: specifications[index % 5][0],

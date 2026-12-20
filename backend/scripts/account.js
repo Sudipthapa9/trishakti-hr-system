@@ -30,8 +30,8 @@ async function manage() {
   }
   if (username && action === "roles" && roles.length &&
       (roles.join() === "none" || roles.every(r=>["manager","hr","hr-head"].includes(r)))) {
-    const result = await db.query("UPDATE tshr_auth.accounts SET roles=$1 WHERE lower(username)=lower($2) RETURNING roles",
-      [roles[0] === "none" ? [] : roles,username]);
+    const result = await db.query("UPDATE tshr_auth.accounts SET roles=$1,approval_status=$3,reviewed_at=now() WHERE lower(username)=lower($2) RETURNING roles",
+      [roles[0] === "none" ? [] : roles,username,roles[0] === "none" ? "pending" : "approved"]);
     if (!result.rowCount) throw Error("Unknown account.");
     console.log(result.rows[0]);
     return;

@@ -20,6 +20,9 @@ import {
 const AuthLanding = lazy(() =>
   import("@/pages/auth/auth-landing").then((m) => ({ default: m.AuthLanding })),
 );
+const AccountReviewPage = lazy(() =>
+  import("@/pages/auth/account-review-page").then((m) => ({ default: m.AccountReviewPage })),
+);
 const WorkspaceLayout = lazy(() =>
   import("@/layouts/WorkspaceLayout").then((m) => ({
     default: m.WorkspaceLayout,
@@ -125,6 +128,7 @@ export default function App() {
             path="/reset-password"
             element={<AuthLanding key="reset" mode="reset" />}
           />
+          <Route path="/account-requests/:id" element={<AccountReviewPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<WorkspaceLayout />}>
               <Route index element={<Navigate to="/dashboard" replace />} />

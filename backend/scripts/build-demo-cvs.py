@@ -38,7 +38,7 @@ for person in manifest["candidates"]:
         ("Demonstration experience", f"{person['experienceYears']} years of simulated experience. Demo Practice Workshop - training projects only. Supported sample tasks, prepared fictional reports and collaborated on illustrative team exercises. No real employer or work history is claimed."),
         ("Example project", "Prepared a small practice portfolio covering " + ", ".join(person["skills"][:3]).lower() + ". Materials are synthetic and do not contain customer, employer or applicant information."),
         ("Education", "Demo Training Programme - fictional coursework for a sample CV. No real degree, certification or institution is represented."),
-        ("Usage note", "Do not use this fictional profile for a real hiring decision. The listed email is only for delivery testing and the reserved phone number is fictional. This CV does not represent a screening score or verified qualification."),
+        ("Usage note", "Do not use this fictional profile for a real hiring decision. The listed email is non-deliverable and the reserved phone number is fictional. This CV does not represent a screening score or verified qualification."),
     ]
     for heading, text in sections:
         parts.extend([Paragraph(heading, styles["Heading2"]), Paragraph(escape(text), styles["BodyText"])])

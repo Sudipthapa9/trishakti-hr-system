@@ -164,6 +164,8 @@ async function listApplications(req, res, next) {
         a.full_name AS "fullName", a.email, a.phone, a.cover_letter AS "coverLetter",
         a.stage, a.created_at AS "createdAt", j.title AS "jobTitle",
         a.resume_original_name AS "resumeName",
+        a.screening_score AS "screeningScore", a.screened_at AS "screenedAt",
+        (a.screened_at IS NOT NULL AND a.screening_job_updated_at IS DISTINCT FROM j.updated_at) AS "screeningStale",
         EXISTS (SELECT 1 FROM public.application_resumes r WHERE r.application_id = a.id) AS "hasResume"
       FROM public.applications a
 JOIN public.jobs j ON j.id = a.job_id

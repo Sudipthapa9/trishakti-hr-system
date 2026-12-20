@@ -65,11 +65,11 @@ test("direct hire requires a completed interview, delivery and acceptance, and i
     [job],
   );
   await query(
-    "INSERT INTO candidates(id,full_name,email,phone) VALUES($1,'Test','demo@example.invalid','123456')",
+    "INSERT INTO candidates(id,full_name,email,phone) VALUES($1,'Test','demo@example.com','123456')",
     [candidate],
   );
   await query(
-    "INSERT INTO applications(id,candidate_id,job_id,full_name,email,phone) VALUES($1,$2,$3,'Test','demo@example.invalid','123456')",
+    "INSERT INTO applications(id,candidate_id,job_id,full_name,email,phone) VALUES($1,$2,$3,'Test','demo@example.com','123456')",
     [id, candidate, job],
   );
   const stage = async () =>

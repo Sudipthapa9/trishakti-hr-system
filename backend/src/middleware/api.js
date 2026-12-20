@@ -22,6 +22,7 @@ const messages = {
   interview_required: "Complete an interview before preparing an offer.",
   invalid_transition: "This action is no longer available. Refresh the application.",
   job_closed: "This job is no longer accepting applications.",
+  job_changed: "The job changed during screening. Run screening again for current scores.",
   stage_changed: "The stage changed elsewhere. Review the current stage and save again.",
   profile_changed: "This profile changed elsewhere. Review the latest details before saving.",
   description_required: "Add a description, responsibilities or skills before screening.",
@@ -33,6 +34,9 @@ const messages = {
   future_time_required: "Choose a future interview time.",
   invalid_upload: "Upload a valid PDF or DOCX up to 10 MB.",
   invalid_email: "Enter a valid email address.",
+  invalid_name: "Enter a name with 2-100 letters and spaces only.",
+  invalid_password: "Use a password of 8-256 characters.",
+  demo_recipient: "Demo email addresses cannot receive messages. Choose a real test recipient.",
   invalid_registration: "Use a 3-80 character username starting with a letter or number and a password of 8-256 characters.",
 };
 

@@ -30,6 +30,11 @@ async function claimMessage(id, expectedVersion, allowOffer) {
 }
 
 async function deliverMessage(id, expectedVersion, allowOffer = false) {
+  const {rows:[recipient]} = await pool.query(
+    "SELECT recipient_email,status FROM public.communications WHERE id=$1",[id]);
+  if (recipient && ["Draft","Failed"].includes(recipient.status) &&
+      /\.invalid$/i.test(recipient.recipient_email))
+    return {status:422,body:{reason:"demo_recipient"}};
   const claim = await claimMessage(id, expectedVersion, allowOffer);
   const claimed = claim.rows[0];
   if (!claimed) {

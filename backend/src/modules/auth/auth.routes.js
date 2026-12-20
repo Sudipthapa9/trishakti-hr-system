@@ -6,6 +6,7 @@ const { randomBytes } = require("node:crypto");
 const db = require("../../config/db");
 const local = require("../../services/local-auth");
 const { requestReset } = require("../../services/password-reset");
+const approval = require("../../services/account-approval");
 const emailSchema = require("zod").z.string().trim().max(254).email().toLowerCase();
 
 router.use((req, res, next) => {
@@ -23,15 +24,51 @@ function validPassword(value) {
 }
 
 router.post("/signup", limit, async (req, res) => {
-  const { username, password } = req.body || {};
+  const { password } = req.body || {};
+  const displayName = typeof req.body?.displayName === "string" ? req.body.displayName.trim() : "";
   const email = emailSchema.safeParse(req.body?.email);
   if (!email.success) return res.status(422).json({ reason: "invalid_email" });
-  if (typeof username !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_.@-]{2,79}$/.test(username)
-    || !validPassword(password)) return res.status(422).json({ reason: "invalid_registration" });
+  if (displayName.length < 2 || displayName.length > 100 ||
+      !/^[\p{L}\p{M}]+(?: [\p{L}\p{M}]+)*$/u.test(displayName))
+    return res.status(422).json({ reason: "invalid_name" });
+  if (!validPassword(password)) return res.status(422).json({ reason: "invalid_password" });
   const result = await db.query(
-    "INSERT INTO tshr_auth.accounts(subject, username, password_hash, recovery_email) VALUES(gen_random_uuid(),$1,$2,$3) ON CONFLICT DO NOTHING",
-    [username, await local.hashPassword(password), email.data]);
+    `INSERT INTO tshr_auth.accounts(subject, username, password_hash, recovery_email, display_name)
+     VALUES(gen_random_uuid(),$1,$2,$3,$4) ON CONFLICT DO NOTHING
+     RETURNING subject,username,recovery_email,display_name`,
+    [email.data, await local.hashPassword(password), email.data, displayName]);
+  if (result.rowCount) void approval.notifyApprover(result.rows[0]).catch(error => {
+    logger.error({ ...res.locals.trace, code: "trishakti.auth.approval_notice_failed", source: source(error) }, "account.approval_notice_failed");
+  });
   res.sendStatus(result.rowCount ? 201 : 409);
+});
+
+router.get("/account-requests/:id", local.authenticate, async (req, res) => {
+  if (!await approval.isApprover(req.auth.sub)) return res.sendStatus(403);
+  if (!/^[a-f0-9-]{36}$/i.test(req.params.id)) return res.sendStatus(400);
+  const { rows: [account] } = await db.query(
+    `SELECT subject,username,recovery_email,display_name,approval_status
+       FROM tshr_auth.accounts WHERE subject=$1`, [req.params.id]);
+  if (!account) return res.sendStatus(404);
+  res.json(account);
+});
+
+router.post("/account-requests/:id/decision", local.authenticate, async (req, res) => {
+  if (!await approval.isApprover(req.auth.sub)) return res.sendStatus(403);
+  if (!/^[a-f0-9-]{36}$/i.test(req.params.id) || !["approved", "rejected"].includes(req.body?.decision))
+    return res.sendStatus(400);
+  const { rows: [account] } = await db.query(
+    `UPDATE tshr_auth.accounts SET approval_status=$1, reviewed_by=$2, reviewed_at=now(),
+       roles=CASE WHEN $1='approved' THEN ARRAY['hr']::text[] ELSE '{}'::text[] END,
+       enabled=($1='approved')
+     WHERE subject=$3 AND approval_status='pending' AND subject<>$2
+     RETURNING subject,username,recovery_email,display_name`,
+    [req.body.decision, req.auth.sub, req.params.id]);
+  if (!account) return res.sendStatus(409);
+  void approval.notifyApplicant(account, req.body.decision).catch(error => {
+    logger.error({ ...res.locals.trace, code: "trishakti.auth.decision_notice_failed", source: source(error) }, "account.decision_notice_failed");
+  });
+  res.sendStatus(204);
 });
 
 router.post("/forgot", rateLimit({ handler, windowMs: 900000, limit: 5 }), (req, res) => {

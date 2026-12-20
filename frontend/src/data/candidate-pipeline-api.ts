@@ -8,6 +8,9 @@ export type PipelineApplication = {
   jobTitle: string;
   stage: string;
   createdAt: string;
+  screeningScore: number | null;
+  screenedAt: string | null;
+  screeningStale: boolean;
 };
 
 type PipelinePage = {

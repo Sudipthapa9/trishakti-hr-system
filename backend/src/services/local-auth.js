@@ -28,10 +28,11 @@ async function authenticate(req, res, next) {
   const id = sessionId(req);
   if (id) {
     const { rows: [user] } = await db.query(
-      `SELECT subject,username,roles,expires_at FROM tshr_auth.sessions JOIN tshr_auth.accounts USING(subject)
+      `SELECT subject,username,roles,approval_status,expires_at FROM tshr_auth.sessions JOIN tshr_auth.accounts USING(subject)
        WHERE digest=$1 AND expires_at>now() AND enabled`, [id]);
     if (user) {
-      req.auth = { expiresAt: user.expires_at, sub: user.subject, preferred_username: user.username, realm_access: { roles: user.roles } };
+      req.auth = { expiresAt: user.expires_at, sub: user.subject, preferred_username: user.username,
+        realm_access: { roles: user.approval_status === "approved" ? user.roles : [] } };
       res.set("Cache-Control", "no-store");
       return next();
     }

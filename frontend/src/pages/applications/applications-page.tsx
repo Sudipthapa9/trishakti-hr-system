@@ -1,6 +1,6 @@
 import { ApplicationStageControl } from "../candidates/application-stage-control";
 import { useSearchParams } from "react-router-dom";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -33,6 +33,7 @@ import {
   downloadApplicationResume,
   type ApplicationRecord,
 } from "@/data/applications-api";
+import { hrRequest } from "@/data/hr-api";
 import { ApplicationDetails } from "./application-details";
 import { ApplicationsTable } from "./applications-table";
 import "./applications-page.css";
@@ -45,6 +46,7 @@ export function ApplicationsPage() {
     jobId: params.get("job") ?? "",
     stage: "",
     q: "",
+    applicationId: params.get("application") ?? "",
     revision: 0,
   });
   const [search, setSearch] = useState("");
@@ -52,6 +54,10 @@ export function ApplicationsPage() {
   const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [screeningStatus, setScreeningStatus] = useState("");
+  const [screeningError, setScreeningError] = useState("");
+  const autoScreenBusy = useRef(false);
+  const autoScreenAttempted = useRef(new Set<string>());
   const {
     downloadId,
     error: downloadError,
@@ -61,7 +67,31 @@ export function ApplicationsPage() {
   const [selected, setSelected] = useState<ApplicationRecord | null>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
-  const filtered = Boolean(query.jobId || query.stage || query.q);
+  const filtered = Boolean(query.jobId || query.stage || query.q || query.applicationId);
+  const screenMissing = useCallback(async (records: ApplicationRecord[]) => {
+    if (autoScreenBusy.current) return;
+    const jobIds = [...new Set(records
+      .filter((record) => !record.screenedAt || record.screeningStale)
+      .map((record) => record.jobId))]
+      .filter((id) => !autoScreenAttempted.current.has(id));
+    if (!jobIds.length) return;
+    autoScreenBusy.current = true;
+    jobIds.forEach((id) => autoScreenAttempted.current.add(id));
+    setScreeningError("");
+    let failure = "";
+    for (const [index, id] of jobIds.entries()) {
+      setScreeningStatus(`Screening CVs for job ${index + 1} of ${jobIds.length}…`);
+      try {
+        await hrRequest("screening/" + encodeURIComponent(id), { method: "POST" });
+      } catch (cause) {
+        failure = cause instanceof Error ? cause.message : "Could not screen CVs.";
+      }
+    }
+    autoScreenBusy.current = false;
+    setScreeningStatus("");
+    if (failure) setScreeningError(failure);
+    setQuery((current) => ({ ...current, revision: current.revision + 1 }));
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     requestApplications(query, controller.signal)
@@ -69,6 +99,9 @@ export function ApplicationsPage() {
         if (controller.signal.aborted) return;
         setApplications(result.applications);
         setHasMore(result.hasMore);
+        void screenMissing(result.applications);
+        if (query.applicationId)
+          setSelected(result.applications.find((row) => row.id === query.applicationId) ?? null);
         setError(null);
       })
       .catch((error: unknown) => {
@@ -83,7 +116,7 @@ export function ApplicationsPage() {
         if (!controller.signal.aborted) setIsLoading(false);
       });
     return () => controller.abort();
-  }, [query]);
+  }, [query, screenMissing]);
   function updateQuery(changes: Partial<typeof query>) {
     setIsLoading(true);
     setError(null);
@@ -91,11 +124,17 @@ export function ApplicationsPage() {
     clearDownloadError();
     if (changes.jobId !== undefined)
       setParams(changes.jobId ? { job: changes.jobId } : {}, { replace: true });
-    setQuery((current) => ({ ...current, ...changes }));
+    setQuery((current) => ({
+      ...current,
+      ...changes,
+      applicationId: changes.applicationId ??
+        (changes.jobId !== undefined || changes.stage !== undefined || changes.q !== undefined
+          ? "" : current.applicationId),
+    }));
   }
   function clearFilters() {
     setSearch("");
-    updateQuery({ page: 1, jobId: "", stage: "", q: "" });
+    updateQuery({ page: 1, jobId: "", stage: "", q: "", applicationId: "" });
   }
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,15 +158,21 @@ export function ApplicationsPage() {
     <Sheet
       open={selected !== null}
       onOpenChange={(open) => {
-        if (!open) setSelected(null);
+        if (!open) {
+          setSelected(null);
+          if (query.applicationId) {
+            setParams(query.jobId ? { job: query.jobId } : {}, { replace: true });
+            updateQuery({ applicationId: "", page: 1 });
+          }
+        }
       }}
     >
       <div className="page-applications page-stack">
         <PageHeader
           className="applications-heading"
           eyebrow="Recruitment workspace"
-          title="Applications"
-          description="Every application, one place. Review candidates and their submitted documents."
+          title="Applicants"
+          description="Review applications, CV text match scores, and submitted documents in one place."
           action={
             <>
               <Button
@@ -219,6 +264,16 @@ export function ApplicationsPage() {
         )}
         {downloadError && (
           <FeedbackMessage role="alert">{downloadError}</FeedbackMessage>
+        )}
+        {screeningStatus && <FeedbackMessage role="status">{screeningStatus}</FeedbackMessage>}
+        {screeningError && (
+          <div className="flex items-center gap-3">
+            <FeedbackMessage role="alert">Automatic screening paused: {screeningError}</FeedbackMessage>
+            <Button variant="outline" size="sm" onClick={() => {
+              autoScreenAttempted.current.clear();
+              void screenMissing(applications);
+            }}>Retry screening</Button>
+          </div>
         )}
         {downloadId && (
           <FeedbackMessage role="status">Downloading CV...</FeedbackMessage>

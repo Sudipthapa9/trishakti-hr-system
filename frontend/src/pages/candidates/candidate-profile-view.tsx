@@ -20,6 +20,7 @@ import type { CandidateDetail, CandidateProfile } from "@/data/candidates-api";
 import type { ApplicationStage } from "@/data/application-stages";
 import { ApplicationStageControl } from "./application-stage-control";
 import { CandidateProfileEditor } from "./candidate-profile-editor";
+import { ScreeningScore } from "@/components/shared/data-display/screening-score";
 
 const dates = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -71,7 +72,7 @@ export function CandidateProfileView({
           <span>Review profile details and manage each job application.</span>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link to="/applications">
+          <Link to="/recruitment">
             All Applications <ArrowUpRight aria-hidden="true" />
           </Link>
         </Button>
@@ -172,6 +173,7 @@ export function CandidateProfileView({
                     <FileText aria-hidden="true" />
                     {application.hasResume ? "CV attached" : "No CV available"}
                   </span>
+                  <ScreeningScore score={application.screeningScore} screenedAt={application.screenedAt} stale={application.screeningStale} />
                 </div>
                 <section className="candidate-stage-panel">
                   <ApplicationStageControl

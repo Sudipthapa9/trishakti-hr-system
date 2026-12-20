@@ -23,6 +23,9 @@ type CandidateApplication = {
   coverLetter: string;
   createdAt: string;
   hasResume: boolean;
+  screeningScore: number | null;
+  screenedAt: string | null;
+  screeningStale: boolean;
 };
 
 export type CandidateDetail = Omit<CandidateRecord, "applicationCount"> & {

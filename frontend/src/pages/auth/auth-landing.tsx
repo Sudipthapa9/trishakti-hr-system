@@ -87,6 +87,9 @@ export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
   const signup = mode === "signup";
   const forgot = mode === "forgot";
   const [title, action] = screens[mode];
+  const returnTo = typeof location.state?.returnTo === "string" &&
+    /^\/account-requests\/[a-f0-9-]{36}$/i.test(location.state.returnTo)
+    ? location.state.returnTo : "/";
 
   useEffect(() => {
     if (mode === "reset" && location.hash)
@@ -94,7 +97,7 @@ export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
   }, [location.hash, location.pathname, mode, navigate]);
 
   if (mode !== "reset" && authState === "signed-in")
-    return <Navigate to="/" replace />;
+    return <Navigate to={login ? returnTo : "/"} replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -104,10 +107,14 @@ export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
     if ((signup || mode === "reset") && password !== data.get("confirm"))
       return setError("Passwords do not match.");
     const username = String(data.get("username") ?? "").trim();
+    const displayName = String(data.get("displayName") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
+    if (signup && (displayName.length < 2 || displayName.length > 100 ||
+      !/^[\p{L}\p{M}]+(?: [\p{L}\p{M}]+)*$/u.test(displayName)))
+      return setError("Enter a name with letters and spaces only (2-100 characters).");
     const payload = {
       login: { username, password },
-      signup: { username, email, password },
+      signup: { displayName, email, password },
       forgot: { email },
       reset: { code, password },
     };
@@ -165,7 +172,7 @@ export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
           <form className="space-y-5 font-medium" onSubmit={submit}>
             {login && location.state?.notice === "created" && (
               <p role="status">
-                Account created. Sign in to check your access.
+                Account request sent. You can sign in while approval is pending.
               </p>
             )}
             {login && location.state?.notice === "saved" && (
@@ -180,19 +187,33 @@ export function AuthLanding({ mode = "login" }: { mode?: Mode }) {
             )}
             {signup && (
               <p className="font-normal text-slate-600">
-                HR approval is required to access the workspace.
+                Your HR account will need approval before workspace access.
               </p>
             )}
-            {(login || signup) && (
+            {signup && (
               <Label className="block">
-                Username
+                Full name
+                <Input
+                  name="displayName"
+                  autoComplete="name"
+                  className={field + " mt-2"}
+                  required
+                  minLength={2}
+                  maxLength={100}
+                />
+                <span className="mt-1 block text-xs font-normal text-slate-600">Letters and spaces only.</span>
+              </Label>
+            )}
+            {login && (
+              <Label className="block">
+                Email or username
                 <Input
                   name="username"
                   autoComplete="username"
                   className={field + " mt-2"}
                   required
-                  minLength={signup ? 3 : 1}
-                  maxLength={signup ? 80 : 320}
+                  minLength={1}
+                  maxLength={320}
                 />
               </Label>
             )}

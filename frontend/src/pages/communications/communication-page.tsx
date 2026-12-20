@@ -35,6 +35,7 @@ export function CommunicationPage() {
   const [notice, setNotice] = useState("");
   const [current, setCurrent] = useState<MessageRecord | null>(null);
   const applicationId = current?.applicationId ?? recipient?.id ?? "";
+  const demoRecipient = /\.invalid$/i.test(current?.recipientEmail ?? recipient?.email ?? "");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [selectedTemplate, setSelectedTemplate] = useState<
@@ -165,6 +166,10 @@ export function CommunicationPage() {
   }
   async function save(send: boolean) {
     if (busy.current) return;
+    if (send && demoRecipient) {
+      setError("Demo email addresses cannot receive messages. Choose a real test recipient.");
+      return;
+    }
     if (!applicationId || !subject.trim() || !body.trim()) {
       setError("Select an application and complete the subject and message.");
       return;
@@ -215,7 +220,7 @@ export function CommunicationPage() {
           },
         );
         setCurrent(data.message);
-        setNotice("Accepted by Brevo. Delivery confirmation is pending.");
+        setNotice("");
       } else {
         setNotice("Draft saved.");
       }
@@ -279,6 +284,9 @@ export function CommunicationPage() {
         )}
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
+        {demoRecipient && !current?.providerMessageId && (
+          <FeedbackMessage role="status">Demo address: email sending is disabled. You can still review the template.</FeedbackMessage>
+        )}
         <ConfirmAction
           open={confirmSend}
           onOpenChange={setConfirmSend}
@@ -316,7 +324,7 @@ export function CommunicationPage() {
                     type="submit"
                     form="communication-compose-form"
                     size="sm"
-                    disabled={isSaving || !editable}
+                    disabled={isSaving || !editable || demoRecipient}
                   >
                     <Send aria-hidden="true" />
                     {isSaving ? "Sending…" : "Send"}
@@ -463,7 +471,7 @@ export function CommunicationPage() {
                       action="Send email"
                       onConfirm={() => void save(true)}
                     >
-                      <Button type="button" className="w-fit" disabled={isSaving}>
+                      <Button type="button" className="w-fit" disabled={isSaving || demoRecipient}>
                         Send notification
                       </Button>
                     </ConfirmAction>
@@ -483,7 +491,7 @@ export function CommunicationPage() {
                     disabled={isSaving}
                     onClick={() => void checkDelivery()}
                   >
-                    Check delivery with Brevo
+                    Refresh status
                   </Button>
                   <p>
                     Checks the last 90 days; absence of an event does not mean

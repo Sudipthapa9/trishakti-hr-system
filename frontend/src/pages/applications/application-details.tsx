@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/shared/data-display/status-badge";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { Button } from "@/components/ui/button";
 import type { ApplicationRecord } from "@/data/applications-api";
+import { screeningScoreText } from "@/components/shared/data-display/screening-score-text";
 
 export function ApplicationDetails({
   application,
@@ -28,6 +29,7 @@ export function ApplicationDetails({
         items={[
           ["Email", application.email],
           ["Phone", application.phone],
+          ["CV screening", screeningScoreText(application.screeningScore, application.screenedAt, application.screeningStale)],
           [
             "Submitted (Nepal)",
             new Date(application.createdAt).toLocaleString("en-GB", {

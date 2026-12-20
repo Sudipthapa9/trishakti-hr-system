@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ApplicationRecord } from "@/data/applications-api";
+import { ScreeningScore } from "@/components/shared/data-display/screening-score";
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -35,6 +36,7 @@ export function ApplicationsTable({
           <TableHead>Applicant</TableHead>
           <TableHead>Position</TableHead>
           <TableHead>Stage</TableHead>
+          <TableHead>CV match</TableHead>
           <TableHead>Submitted</TableHead>
           <TableHead>Resume</TableHead>
           <TableHead className="text-right">Actions</TableHead>
@@ -60,6 +62,9 @@ export function ApplicationsTable({
               <StatusBadge domain="application" status={record.stage}>
                 {record.stage === "Review" ? "Applied" : record.stage}
               </StatusBadge>
+            </TableCell>
+            <TableCell>
+              <ScreeningScore score={record.screeningScore} screenedAt={record.screenedAt} stale={record.screeningStale} />
             </TableCell>
             <TableCell>
               <time dateTime={record.createdAt}>

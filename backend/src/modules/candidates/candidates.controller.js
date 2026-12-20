@@ -51,6 +51,8 @@ async function getCandidate(req, res, next) {
             'jobStatus', j.status, 'stage', a.stage,
             'fullName', a.full_name, 'email', a.email, 'phone', a.phone,
             'coverLetter', a.cover_letter, 'createdAt', a.created_at,
+            'screeningScore', a.screening_score, 'screenedAt', a.screened_at,
+            'screeningStale', a.screened_at IS NOT NULL AND a.screening_job_updated_at IS DISTINCT FROM j.updated_at,
             'hasResume', EXISTS (
               SELECT 1 FROM public.application_resumes r WHERE r.application_id = a.id
             )

@@ -4,6 +4,7 @@ import { Person } from "@/components/shared/data-display/person";
 import type { PipelineApplication } from "@/data/candidate-pipeline-api";
 import { useState } from "react";
 import { NativeSelect } from "@/components/ui/native-select";
+import { ScreeningScore } from "@/components/shared/data-display/screening-score";
 
 const fixedStages = [
   { value: "Review", label: "Applied" },
@@ -89,6 +90,7 @@ export function CandidatePipelineBoard({
                       </time>
                       <span>{application.stage}</span>
                     </div>
+                    <ScreeningScore score={application.screeningScore} screenedAt={application.screenedAt} stale={application.screeningStale} />
                   </CardContent>
                 </Card>
               ))}
