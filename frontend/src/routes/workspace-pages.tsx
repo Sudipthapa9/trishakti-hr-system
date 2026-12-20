@@ -12,12 +12,12 @@ const DashboardPage = lazy(() =>
   })),
 );
 const JobsPage = lazy(() =>
-  import("@/pages/recruitment/jobs-page").then((m) => ({
+  import("@/pages/jobs/jobs-page").then((m) => ({
     default: m.JobsPage,
   })),
 );
 const NewJobPage = lazy(() =>
-  import("@/pages/recruitment/new-job-page").then((m) => ({
+  import("@/pages/jobs/new-job-page").then((m) => ({
     default: m.NewJobPage,
   })),
 );
@@ -32,12 +32,12 @@ const ScreeningRankingPage = lazy(() =>
   })),
 );
 const CommunicationPage = lazy(() =>
-  import("@/pages/recruitment/communication-page").then((m) => ({
+  import("@/pages/communications/communication-page").then((m) => ({
     default: m.CommunicationPage,
   })),
 );
 const OfferGenerationPage = lazy(() =>
-  import("@/pages/recruitment/offer-generation-page").then((m) => ({
+  import("@/pages/offers/offer-generation-page").then((m) => ({
     default: m.OfferGenerationPage,
   })),
 );

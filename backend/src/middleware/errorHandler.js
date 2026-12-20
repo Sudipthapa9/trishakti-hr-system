@@ -11,7 +11,7 @@ module.exports = function errorHandler(err, req, res, next) {
   if (err.type === "entity.too.large") return res.sendStatus(413);
   if (["encoding.unsupported", "charset.unsupported"].includes(err.type)) return res.sendStatus(415);
   if (err.code === "23505") return res.sendStatus(409);
-  if (["ECONNREFUSED","ENOTFOUND","EAI_AGAIN","ETIMEDOUT","ECONNRESET","57P01","53300"].includes(err.code)) {
+  if (["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ETIMEDOUT", "ECONNRESET", "57P01", "53300"].includes(err.code)) {
     trace.cause = err.code;
     return res.sendStatus(503);
   }

@@ -19,10 +19,10 @@ app.use((req, res, next) => {
 });
 // Parse JSON before validation and route handlers inspect req.body.
 app.use(express.json());
-app.use("/api/auth", require("./routes/auth.routes"));
+app.use("/api/auth", require("./modules/auth/auth.routes"));
 
 app.use("/api/jobs", jobsRoutes);
-app.use("/api/screening", require("./routes/screening.routes"));
+app.use("/api/screening", require("./modules/screening/screening.routes"));
 app.use("/api/applications", applicationsRoutes);
 app.use("/api/candidates", candidatesRoutes);
 app.use("/api/communications", communicationsRoutes);

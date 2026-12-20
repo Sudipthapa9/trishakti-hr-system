@@ -152,7 +152,7 @@ test("print visibility selectors only apply when their export page is rendered",
       ".page-employees-employee-record-page",
     ],
     [
-      "recruitment/offer-generation-page.css",
+      "offers/offer-generation-page.css",
       ".page-recruitment-offer-generation-page",
     ],
   ]) {

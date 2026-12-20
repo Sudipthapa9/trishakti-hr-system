@@ -31,7 +31,7 @@ export function InterviewActions({
     <details className="mt-2">
       <summary className="cursor-pointer">View details</summary>
 
-      <div className="mt-3 grid gap-2">
+      <div className="mt-3 grid justify-items-start gap-2">
         {record.meetingUrl && (
           <a
             className="underline"
@@ -50,15 +50,16 @@ export function InterviewActions({
         {record.status === "Scheduled" && (
           <>
             <Button disabled={saving} variant="outline" onClick={onEdit}>
-              Edit / reschedule
+              Edit
             </Button>
-            <Button
-              disabled={saving}
-              variant="outline"
-              onClick={() => void action(record, "Completed")}
+            <ConfirmAction
+              title="Complete this interview?"
+              description={"Mark the interview with " + record.candidateName + " as completed?"}
+              action="Complete"
+              onConfirm={() => void action(record, "Completed")}
             >
-              Mark completed
-            </Button>
+              <Button disabled={saving} variant="outline">Complete</Button>
+            </ConfirmAction>
             <ConfirmAction
               title="Cancel this interview?"
               description={
@@ -70,7 +71,7 @@ export function InterviewActions({
               onConfirm={() => void action(record, "Cancelled")}
             >
               <Button disabled={saving} variant="outline">
-                Cancel interview
+                Cancel
               </Button>
             </ConfirmAction>
           </>
@@ -86,8 +87,7 @@ export function InterviewActions({
             disabled={saving}
             onClick={() => void action(record, "notification")}
           >
-            Prepare{" "}
-            {record.status === "Cancelled" ? "cancellation" : "schedule"} email
+            Prepare email
           </Button>
         )}
       </div>

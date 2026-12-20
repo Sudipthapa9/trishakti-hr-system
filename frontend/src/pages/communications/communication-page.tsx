@@ -5,6 +5,7 @@ import { MessageTemplates } from "./message-templates";
 import { templates } from "./templates";
 import { Card } from "@/components/ui/card";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
+import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import "./communication-page.css";
@@ -40,6 +41,7 @@ export function CommunicationPage() {
     keyof typeof templates | null
   >(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmSend, setConfirmSend] = useState(false);
   const bodyInput = useRef<HTMLTextAreaElement>(null);
   const caretFrame = useRef<number | null>(null);
   function cancelCaretRestore() {
@@ -123,6 +125,7 @@ export function CommunicationPage() {
     setRevision((value) => value + 1);
   }
   function newMessage() {
+    setConfirmSend(false);
     cancelCaretRestore();
     setSelectedTemplate(null);
     setCurrent(null);
@@ -136,6 +139,7 @@ export function CommunicationPage() {
     setNotice("");
   }
   function open(record: MessageRecord) {
+    setConfirmSend(false);
     cancelCaretRestore();
     setSelectedTemplate(null);
     setCurrent(record);
@@ -266,13 +270,33 @@ export function CommunicationPage() {
     <div className="page-recruitment-communication-page">
       <div className="page-stack">
         {loadError && (
-          <div role="alert">
-            <p>{loadError}</p>
-            <Button onClick={refresh}>Reload</Button>
+          <div className="flex justify-end">
+            <FeedbackMessage role="alert">{loadError}</FeedbackMessage>
+            <Button type="button" size="sm" variant="outline" onClick={refresh}>
+              Retry
+            </Button>
           </div>
         )}
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
+        <ConfirmAction
+          open={confirmSend}
+          onOpenChange={setConfirmSend}
+          title="Send this email?"
+          description={
+            <>
+              Send <strong>{subject}</strong> to{" "}
+              <strong>
+                {current?.recipientEmail ??
+                  recipient?.email ??
+                  "the selected recipient"}
+              </strong>
+              ? Check the address and message before continuing.
+            </>
+          }
+          action="Send email"
+          onConfirm={() => void save(true)}
+        />
         <div className="communication-layout">
           <Card asChild className="gap-4 py-0 ring-0">
             <section className="communication-composer rounded-lg border bg-white p-5">
@@ -286,7 +310,7 @@ export function CommunicationPage() {
                     disabled={isSaving || !editable}
                     onClick={() => void save(false)}
                   >
-                    {isSaving ? "Working..." : "Save Draft"}
+                    {isSaving ? "Saving…" : "Save"}
                   </Button>
                   <Button
                     type="submit"
@@ -295,7 +319,7 @@ export function CommunicationPage() {
                     disabled={isSaving || !editable}
                   >
                     <Send aria-hidden="true" />
-                    {isSaving ? "Working..." : "Send Email"}
+                    {isSaving ? "Sending…" : "Send"}
                   </Button>
                 </div>
               </header>
@@ -303,7 +327,11 @@ export function CommunicationPage() {
                 id="communication-compose-form"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void save(true);
+                  if (!applicationId) {
+                    setError("Select a recipient before sending.");
+                    return;
+                  }
+                  if (!busy.current) setConfirmSend(true);
                 }}
               >
                 <fieldset
@@ -429,9 +457,16 @@ export function CommunicationPage() {
                     cancelled interviews require a new notification.
                   </p>
                   {["Draft", "Failed"].includes(current.status) && (
-                    <Button disabled={isSaving} onClick={() => void save(true)}>
-                      Send saved interview notification
-                    </Button>
+                    <ConfirmAction
+                      title="Send interview email?"
+                      description={<>Send this saved interview notification to <strong>{current.recipientEmail}</strong>?</>}
+                      action="Send email"
+                      onConfirm={() => void save(true)}
+                    >
+                      <Button type="button" className="w-fit" disabled={isSaving}>
+                        Send notification
+                      </Button>
+                    </ConfirmAction>
                   )}
                 </div>
               )}
@@ -456,7 +491,7 @@ export function CommunicationPage() {
                   </p>
                 </section>
               )}
-              {current?.lastError && <p>{current.lastError}</p>}
+              {current?.lastError && <FeedbackMessage role="alert">{current.lastError}</FeedbackMessage>}
               {current?.status === "Sending" && (
                 <p>
                   Send is in progress or needs confirmation. Check Brevo logs

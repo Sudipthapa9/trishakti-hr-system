@@ -54,7 +54,7 @@ export function ApplicationStageControl({
         )}
         {stage === "Shortlisted" && (
           <Button asChild>
-            <Link to={"/interviews?application=" + id}>Schedule interview</Link>
+            <Link to={"/interviews?application=" + id}>Schedule</Link>
           </Button>
         )}
         {stage === "Interview" && (
@@ -93,7 +93,7 @@ export function ApplicationStageControl({
               onConfirm={() => void save("Withdrawn")}
             >
               <Button variant="outline" disabled={isSaving}>
-                Record withdrawal
+                Withdraw
               </Button>
             </ConfirmAction>
           </>

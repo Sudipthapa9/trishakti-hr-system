@@ -81,7 +81,7 @@ export function AppShell({
             <Link to="/dashboard">
               <span className="workspace-logo">{dashboard ? "R" : "T"}</span>
               <span>
-                <strong>{dashboard ? "RecruitPro" : "Trikshati HR"}</strong>
+                <strong>{dashboard ? "Trikshati HR" : "Trikshati HR"}</strong>
                 <small>
                   {dashboard ? "Enterprise HR" : "Recruitment Suite"}
                 </small>
@@ -91,7 +91,7 @@ export function AppShell({
               <Button asChild className="post-job">
                 <Link to="/jobs/new">
                   <Plus />
-                  Post New Job
+                  New job
                 </Link>
               </Button>
             ) : null}

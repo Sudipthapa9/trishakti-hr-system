@@ -18,6 +18,9 @@ async function brevoGet(path, apiKey) {
     throw new Error("Could not reach Brevo. Check your network and try again.");
   }
   if (response.status === 401 || response.status === 403) {
+    if (await brevoBlockedIp(response)) {
+      throw new Error("Brevo blocked this server IP. Authorize the current IP in Brevo before retrying.");
+    }
     throw new Error("Brevo rejected the API key. Check its value and permissions.");
   }
   if (response.status === 429) {
@@ -28,6 +31,17 @@ async function brevoGet(path, apiKey) {
     return await response.json();
   } catch {
     throw new Error("Brevo returned an unexpected response.");
+  }
+}
+
+// Recognize only this known provider error. Never expose Brevo's raw response.
+async function brevoBlockedIp(response) {
+  try {
+    const payload = await response.json();
+    return typeof payload?.message === "string" &&
+      /unrecogni[sz]ed IP address/i.test(payload.message);
+  } catch {
+    return false;
   }
 }
 
@@ -92,6 +106,9 @@ async function sendTransactionalEmail({ email, name, subject, body, resetLink })
     throw new BrevoSendError("Email outcome is uncertain. Check Brevo logs before sending again.", "Unknown");
   }
   if (!response.ok) {
+    if ((response.status === 401 || response.status === 403) && await brevoBlockedIp(response)) {
+      throw new BrevoSendError("Brevo blocked this server IP. Authorize the current IP in Brevo before retrying.", "Failed");
+    }
     if (response.status >= 400 && response.status < 500 && response.status !== 408) {
       throw new BrevoSendError("Brevo rejected this send. Check sender settings, recipient and account limits.", "Failed");
     }

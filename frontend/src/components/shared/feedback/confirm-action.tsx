@@ -8,29 +8,33 @@ export function ConfirmAction({
   description,
   action,
   onConfirm,
+  open,
+  onOpenChange,
 }: {
-  children: ReactElement;
+  children?: ReactElement;
   title: string;
   description: ReactNode;
   action: string;
   onConfirm: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   return (
-    <AlertDialog.Root>
-      <AlertDialog.Trigger asChild>{children}</AlertDialog.Trigger>
+    <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+      {children && <AlertDialog.Trigger asChild>{children}</AlertDialog.Trigger>}
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 grid w-[min(26rem,92vw)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-white p-6 shadow-xl">
-          <AlertDialog.Title className="text-lg font-semibold">
+        <AlertDialog.Overlay className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px]" />
+        <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 grid w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+          <AlertDialog.Title className="text-lg font-semibold text-slate-900">
             {title}
           </AlertDialog.Title>
-          <AlertDialog.Description className="break-words text-sm text-muted-foreground">
+          <AlertDialog.Description className="break-words text-sm leading-6 text-slate-600">
             {description}
           </AlertDialog.Description>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
             <AlertDialog.Cancel asChild>
               <Button type="button" variant="outline">
-                Go back
+                Cancel
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>

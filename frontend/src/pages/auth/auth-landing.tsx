@@ -45,7 +45,7 @@ function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={login ? "current-password" : "new-password"}
-          minLength={login ? undefined : 12}
+          minLength={login ? undefined : 8}
           maxLength={256}
           required
           className={field + " pr-12"}
@@ -63,7 +63,7 @@ function PasswordField({
       </div>
       {!login && name === "password" && (
         <p className="text-xs font-normal text-slate-600">
-          Use at least 12 characters.
+          Use at least 8 characters.
         </p>
       )}
     </div>

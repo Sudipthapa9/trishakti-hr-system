@@ -94,7 +94,7 @@ export function JobsPage({
             <Button asChild>
               <Link to="/jobs/new">
                 <Plus />
-                Post New Job
+                New job
               </Link>
             </Button>
           }

@@ -64,6 +64,14 @@ test("Brevo configuration and read-only connection checks", async () => {
       await assert.rejects(() => sendTransactionalEmail(message), (error) =>
         error instanceof BrevoSendError && error.deliveryStatus === (status >= 500 || status === 408 ? "Unknown" : "Failed"));
     }
+    global.fetch = async () => ({
+      ok: false, status: 401,
+      json: async () => ({ message: "We have detected you are using an unrecognised IP address 203.0.113.1" }),
+    });
+    await assert.rejects(() => sendTransactionalEmail(message), (error) =>
+      error instanceof BrevoSendError && error.deliveryStatus === "Failed" &&
+      /blocked this server IP/.test(error.message) && !error.message.includes("203.0.113.1"));
+    await assert.rejects(checkBrevoConnection, /blocked this server IP/);
     global.fetch = async () => { throw new Error("Network failure"); };
     await assert.rejects(() => sendTransactionalEmail(message), (error) => error.deliveryStatus === "Unknown");
   } finally {

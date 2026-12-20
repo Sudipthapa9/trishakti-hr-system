@@ -255,7 +255,7 @@
     padding-right: 16px;
   }
 }
-@media (max-width: 750px) {
+@media (max-width: 950px) {
   .communication-layout {
     grid-template-columns: 1fr;
     grid-template-areas: "composer" "sidebar";

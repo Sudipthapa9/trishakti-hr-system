@@ -1,8 +1,8 @@
 /**
  * Displays a dashboard total with an optional status badge.
  */
-import { Badge } from "../ui/badge";
-import { Card, CardContent } from "../ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import type { LucideIcon } from "lucide-react";
 
 // Define SummaryCardProps so callers and implementations agree on the required data shape.

@@ -35,7 +35,7 @@ const InterviewsPage = lazy(() =>
     default: m.InterviewsPage,
   })),
 );
-const OffersPage = lazy(() => import("@/pages/recruitment/offers-page"));
+const OffersPage = lazy(() => import("@/pages/offers/offers-page"));
 const RecruitmentLayout = lazy(() =>
   import("@/pages/recruitment/recruitment-layout").then((m) => ({
     default: m.RecruitmentLayout,

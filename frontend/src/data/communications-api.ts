@@ -32,7 +32,11 @@ export async function communicationRequest(path: string, options: RequestInit = 
   } catch (error) {
     if (error instanceof ApiError && [409, 502].includes(error.status) && path.endsWith("/send")) {
       const saved = await hrRequest(path.slice(0, -5)).catch(() => null);
-      throw new CommunicationError(error.message, saved?.message);
+      const record = saved?.message as MessageRecord | undefined;
+      const message = record?.status === "Failed" && record.lastError
+        ? record.lastError
+        : error.message;
+      throw new CommunicationError(message, record);
     }
     throw error;
   }

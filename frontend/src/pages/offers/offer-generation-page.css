@@ -124,6 +124,7 @@
 }
 .offer-delivery-controls {
   display: grid;
+  justify-items: start;
   gap: 12px;
   margin-top: 16px;
   font-size: 12px;
@@ -242,7 +243,7 @@
     text-align: left;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 950px) {
   .offer-layout {
     grid-template-columns: 1fr;
   }

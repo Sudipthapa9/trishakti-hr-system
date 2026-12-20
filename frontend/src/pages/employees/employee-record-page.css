@@ -336,7 +336,7 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 950px) {
   .employee-layout {
     grid-template-columns: 1fr;
   }

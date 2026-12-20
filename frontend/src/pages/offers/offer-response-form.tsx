@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
+import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useRef, useState, type FormEvent } from "react";
@@ -28,11 +29,11 @@ export function OfferResponseForm({
   const [date, setDate] = useState(today);
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmOutcome, setConfirmOutcome] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function saveOutcome() {
     if (busy.current) return;
     busy.current = true;
     setIsSaving(true);
@@ -69,7 +70,27 @@ export function OfferResponseForm({
           outcome is locked after saving.
         </p>
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
-        <form onSubmit={submit} aria-busy={isSaving}>
+        <ConfirmAction
+          open={confirmOutcome}
+          onOpenChange={setConfirmOutcome}
+          title="Save this outcome?"
+          description={
+            <>
+              Record <strong>{outcome}</strong> for{" "}
+              <strong>{offer.candidateName}</strong>? This final decision cannot
+              be edited after saving.
+            </>
+          }
+          action="Save outcome"
+          onConfirm={() => void saveOutcome()}
+        />
+        <form
+          onSubmit={(event: FormEvent<HTMLFormElement>) => {
+            event.preventDefault();
+            if (!busy.current) setConfirmOutcome(true);
+          }}
+          aria-busy={isSaving}
+        >
           <fieldset disabled={isSaving} className="grid gap-3">
             <Label htmlFor="offer-outcome">Outcome</Label>
             <NativeSelect
@@ -106,8 +127,8 @@ export function OfferResponseForm({
               maxLength={5000}
               onChange={(event) => setNotes(event.target.value)}
             />
-            <Button type="submit">
-              {isSaving ? "Saving…" : "Save final outcome"}
+            <Button type="submit" className="w-fit">
+              {isSaving ? "Saving…" : "Save outcome"}
             </Button>
           </fieldset>
         </form>

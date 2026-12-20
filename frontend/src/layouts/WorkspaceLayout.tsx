@@ -15,6 +15,7 @@ import { matchPath, Outlet, useLocation } from "react-router-dom";
 import { AppShell, type NavItem } from "@/components/Layout/app-shell";
 import { useAuth } from "@/auth/auth-context";
 import { WorkspaceContext } from "@/data/workspace-context";
+import { ErrorLogProvider } from "@/components/shared/feedback/error-log";
 import {
   requestJobs,
   saveJob,
@@ -93,7 +94,7 @@ export function WorkspaceLayout() {
         createJob,
       }}
     >
-      <AppShell
+      <ErrorLogProvider><AppShell
         navItems={navigationItems}
         username={username}
         roleLabel={roleLabel}
@@ -109,7 +110,7 @@ export function WorkspaceLayout() {
         >
           <Outlet />
         </Suspense>
-      </AppShell>
+      </AppShell></ErrorLogProvider>
     </WorkspaceContext.Provider>
   );
 }

@@ -349,10 +349,10 @@ function OfferEditor({
                     disabled={isSaving || dirty || !editable}
                   >
                     {isSaving
-                      ? "Working…"
+                      ? "Sending…"
                       : saved.sendStatus === "Failed"
-                        ? "Retry sending saved offer"
-                        : "Send Offer to Candidate"}
+                        ? "Retry send"
+                        : "Send offer"}
                   </Button>
                 </ConfirmAction>{" "}
                 <Button
@@ -361,7 +361,7 @@ function OfferEditor({
                   disabled={isSaving}
                   onClick={() => void reloadSavedOffer()}
                 >
-                  Reload saved offer
+                  Reload
                 </Button>
               </div>
             )}

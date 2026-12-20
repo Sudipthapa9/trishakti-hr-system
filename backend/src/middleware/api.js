@@ -33,7 +33,7 @@ const messages = {
   future_time_required: "Choose a future interview time.",
   invalid_upload: "Upload a valid PDF or DOCX up to 10 MB.",
   invalid_email: "Enter a valid email address.",
-  invalid_registration: "Use a 3-80 character username starting with a letter or number and a password of 12-256 characters.",
+  invalid_registration: "Use a 3-80 character username starting with a letter or number and a password of 8-256 characters.",
 };
 
 // Only server-owned strings and metadata enter the logs.
@@ -53,8 +53,10 @@ function api(req, res, next) {
   res.on("finish", () => {
     const status = res.statusCode;
     const level = status >= 500 ? "error" : status >= 400 ? "warn" : "info";
-    logger[level]({ ...meta, status, route: req.route?.path || "unmatched",
-      duration_ms: Math.round(performance.now() - start) }, "http.request");
+    logger[level]({
+      ...meta, status, route: req.route?.path || "unmatched",
+      duration_ms: Math.round(performance.now() - start)
+    }, "http.request");
   });
 
   const json = res.json.bind(res);
@@ -87,7 +89,7 @@ function api(req, res, next) {
     meta.source ||= source(new Error());
     const result = { error, code, message, request_id, fields: res.locals.fields };
     if (moduleName === "applications" && status === 409 &&
-        ["Review","Screening","Shortlisted","Interview","Offer","Hired","Rejected","Withdrawn"].includes(body?.currentStage))
+      ["Review", "Screening", "Shortlisted", "Interview", "Offer", "Hired", "Rejected", "Withdrawn"].includes(body?.currentStage))
       result.currentStage = body.currentStage;
     return json(result);
   };

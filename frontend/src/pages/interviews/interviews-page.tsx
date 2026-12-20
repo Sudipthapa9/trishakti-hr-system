@@ -217,7 +217,7 @@ export function InterviewsPage() {
                   createId.current = crypto.randomUUID();
                 }}
               >
-                <Plus aria-hidden="true" /> Schedule interview
+                <Plus aria-hidden="true" /> Schedule
               </Button>
             </>
           }
@@ -300,7 +300,7 @@ export function InterviewsPage() {
                   maxLength={5000}
                 />
               </Label>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <Button type="submit">
                   {saving ? "Saving…" : "Save schedule"}
                 </Button>

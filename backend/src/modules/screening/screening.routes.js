@@ -1,8 +1,8 @@
 const router = require("express").Router();
 const { z } = require("zod");
-const db = require("../config/db");
-const authenticate = require("../middleware/auth");
-const requireRole = require("../middleware/rbac");
+const db = require("../../config/db");
+const authenticate = require("../../middleware/auth");
+const requireRole = require("../../middleware/rbac");
 
 async function post(path, body, type, requestId) {
   const response = await fetch("http://127.0.0.1:8000/" + path, {

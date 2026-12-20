@@ -44,6 +44,10 @@ test("register pending accounts and enforce them with local sessions", async t =
   const denied = await request("auth/login", {username:"unknown",password:"invalid"});
   assert.equal(denied.status,401);
   assert.equal((await denied.json()).code, "trishakti.auth.invalid_credentials");
+  const boundaryUser = "staff-" + randomUUID();
+  const boundaryEmail = randomUUID() + "@example.org";
+  assert.equal((await request("auth/signup", {username:boundaryUser,email:boundaryEmail,password:"1234567"})).status,422);
+  assert.equal((await request("auth/signup", {username:boundaryUser,email:boundaryEmail,password:"12345678"})).status,201);
   assert.equal((await request("auth/login",{}, {Origin:"https://invalid.example"})).status,403);
   for (const roles of [[],["hr"],["manager"],["hr-head"],["hr","hr-head"],["manager","hr"]]) {
     const sub = randomUUID();

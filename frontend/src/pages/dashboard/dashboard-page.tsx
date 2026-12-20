@@ -10,7 +10,7 @@ import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { SummaryCard } from "@/components/HR/summary-card";
+import { SummaryCard } from "@/components/shared/data-display/summary-card";
 import { hrRequest } from "@/data/hr-api";
 import {
   Table,
