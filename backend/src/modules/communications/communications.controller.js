@@ -52,7 +52,7 @@ async function createDraft(req, res, next) {
     const saved = existing.rows[0];
     if (!saved) return res.status(404).json({ error: "Application not found." });
     if (saved.applicationId !== applicationId || saved.subject !== subject || saved.body !== body) {
-      return res.status(409).json({ error: "This draft reference already contains different content." });
+      return res.status(409).json({ error: "This saved message reference already contains different content." });
     }
     return res.json({ message: saved });
   } catch (error) { next(error); }
@@ -67,7 +67,7 @@ async function editDraft(req, res, next) {
       WHERE id=$3 AND version=$4 AND status IN ('Draft','Failed') AND offer_id IS NULL AND interview_id IS NULL
       RETURNING ${columns}
     `, [subject, body, req.params.id, expectedVersion]);
-    if (!result.rows.length) return res.status(409).json({ error: "Draft changed or has already been submitted. Reload it before editing." });
+    if (!result.rows.length) return res.status(409).json({ error: "Message changed or has already been submitted. Reload it before editing." });
     res.json({ message: result.rows[0] });
   } catch (error) { next(error); }
 }

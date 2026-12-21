@@ -5,7 +5,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { FilterToolbar } from "@/components/shared/forms/filter-toolbar";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ScanSearch } from "lucide-react";
+import { ArrowUpRight, FileText, ScanSearch } from "lucide-react";
 import { PageHeader } from "@/components/Layout/page-header";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/data/workspace-context";
@@ -153,49 +153,50 @@ export function ScreeningRankingPage() {
       )}
       {loadingSaved && <p role="status">Loading saved screening results…</p>}
       {results && !loadingSaved && (
-        <section className="rounded-xl border bg-card p-5">
-          <h2 role="status" className="mb-3 text-lg font-semibold">
-            {results.totalApplications === 0
-              ? "No applications for this job"
-              : results.ranked.length +
-                " scored · " +
-                results.manual.length +
-                " need manual review · " +
-                results.notScored.length + " not screened"}
-          </h2>
-          <p className="mb-3 text-sm text-muted-foreground">
-            {selectedJob?.title || "Selected job"} · {results.totalApplications} applications for this job.
-            Scores are saved per application and appear in Applications and Pipeline.
-          </p>
-          {[...results.ranked, ...results.manual, ...results.notScored].map((row) => (
-            <article
-              key={row.id}
-              className="flex flex-wrap items-center gap-4 border-t py-4"
-            >
-              <Link
-                className="min-w-36 flex-1 font-semibold text-primary hover:underline"
-                to={`/recruitment?job=${encodeURIComponent(jobId)}&application=${encodeURIComponent(row.id)}`}
-              >
-                {row.fullName}
+        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="border-b bg-emerald-50/40 px-6 py-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-foreground">{selectedJob?.title || "Screening results"}</h2>
+                <p role="status" className="mt-1 text-sm text-muted-foreground">
+                  {results.ranked.length} scored · {results.manual.length} need review · {results.notScored.length} not screened
+                </p>
+              </div>
+              <Link className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline" to={"/recruitment?" + params}>
+                View applicants <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
+            </div>
+          </div>
+          <div className="space-y-3 p-4 sm:p-5">
+          {results.totalApplications === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No applications for this job yet.</p>}
+          {[...results.ranked, ...results.manual, ...results.notScored].map((row, index) => (
+            <article key={row.id} className="grid gap-4 rounded-xl border bg-white p-4 shadow-sm transition-colors hover:border-emerald-200 hover:bg-emerald-50/20 lg:grid-cols-[minmax(160px,1fr)_minmax(180px,240px)_minmax(250px,auto)] lg:items-center">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-bold tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span>
+                <div className="min-w-0">
+                  <Link className="block truncate font-semibold text-foreground hover:text-primary hover:underline" to={`/recruitment?job=${encodeURIComponent(jobId)}&application=${encodeURIComponent(row.id)}`}>
+                    {row.fullName}
+                  </Link>
+                  <span className="text-xs text-muted-foreground">{row.stage === "Review" ? "Applied" : row.stage}</span>
+                </div>
+              </div>
               {"score" in row && typeof row.score === "number" ? (
-                <div className="flex items-center gap-3">
-                  <progress
-                    aria-label="CV text similarity to this job"
-                    className="w-24 accent-primary"
-                    value={row.score}
-                    max={1}
-                  />
-                  <span className="tabular-nums">
-                    {(row.score * 100).toFixed(1)}% CV text match
-                    {row.screeningStale && <small className="block text-muted-foreground">Outdated · run again</small>}
-                  </span>
+                <div className="min-w-0">
+                  <div className="mb-2 flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">CV text match</span>
+                    <strong className="text-lg font-semibold tabular-nums text-foreground">{(row.score * 100).toFixed(1)}%</strong>
+                  </div>
+                  <div role="progressbar" aria-label={`CV text match for ${row.fullName}`} aria-valuenow={Math.round(row.score * 100)} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-emerald-100">
+                    <div className="h-full rounded-full bg-emerald-600" style={{ width: `${row.score * 100}%` }} />
+                  </div>
+                  {row.screeningStale && <small className="mt-1 block text-xs font-medium text-amber-700">Outdated score · rescreen recommended</small>}
                 </div>
               ) : (
-                <span className="text-sm text-muted-foreground">
+                <div className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
                   {"reason" in row ? row.reason : "Review CV manually"}
-                </span>
+                </div>
               )}
+              <div className="flex flex-wrap items-center gap-2 lg:justify-end">
               <ApplicationStageControl
                 id={row.id}
                 stage={row.stage}
@@ -219,7 +220,7 @@ export function ScreeningRankingPage() {
               />
               {row.hasResume && (
                 <Button
-                  variant="outline"
+                  variant="outline" size="sm"
                   disabled={!!files.downloadId}
                   onClick={() =>
                     files.download(row.id, async (signal) => ({
@@ -228,17 +229,13 @@ export function ScreeningRankingPage() {
                     }))
                   }
                 >
-                  Download CV
+                  <FileText className="size-4" aria-hidden="true" /> CV
                 </Button>
               )}
+              </div>
             </article>
           ))}
-          <Link
-            className="mt-3 inline-block text-primary underline"
-            to={"/recruitment?" + params}
-          >
-            Review applications
-          </Link>
+          </div>
         </section>
       )}
     </div>

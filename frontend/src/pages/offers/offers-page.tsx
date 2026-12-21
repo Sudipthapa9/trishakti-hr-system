@@ -49,7 +49,7 @@ export default function OffersPage() {
     <div className="page-stack min-w-0">
       <PageHeader
         title="Offers"
-        description="Review drafts, record candidate responses and confirm hires."
+        description="Review saved offers, record candidate responses and confirm hires."
         action={
           <Button asChild>
             <Link to="/offers/new">Generate offer</Link>
@@ -66,7 +66,7 @@ export default function OffersPage() {
               variant={item === status ? "default" : "outline"}
               onClick={() => change(1, item)}
             >
-              {item}
+              {item === "Draft" ? "Saved" : item}
             </Button>
           ),
         )}
@@ -94,7 +94,7 @@ export default function OffersPage() {
                 <TableRow key={o.id}>
                   <TableCell>{o.candidateName}</TableCell>
                   <TableCell>{o.position}</TableCell>
-                  <TableCell>{o.status}</TableCell>
+                  <TableCell>{o.status === "Draft" ? "Saved" : o.status}</TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">
                       <Button variant="outline" asChild>
@@ -102,7 +102,7 @@ export default function OffersPage() {
                           {o.status === "Sent"
                             ? "Record response"
                             : o.status === "Draft"
-                              ? "Edit draft"
+                              ? "Edit offer"
                               : "View offer"}
                         </Link>
                       </Button>

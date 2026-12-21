@@ -82,7 +82,7 @@ export function OfferPreview({
         <div className="offer-letterhead">
           <div>
             <h2>Trikshati Poly Packs</h2>
-            <p>Employment offer · {saved?.status ?? "Draft"}</p>
+            <p>Employment offer · {saved ? (saved.status === "Draft" ? "Saved" : saved.status) : "Unsaved"}</p>
           </div>
           <div>
             <p>

@@ -85,7 +85,7 @@ async function updateOffer(req, res, next) {
     if (result.rows.length) return res.json({ offer: result.rows[0] });
     const existing = await pool.query("SELECT id FROM public.offers WHERE id=$1", [req.params.id]);
     if (!existing.rows.length) return res.status(404).json({ error: "Offer not found." });
-    return res.status(409).json({ error: "Offer changed or is no longer a draft. Reload before editing." });
+    return res.status(409).json({ error: "Offer changed or has already been sent. Reload before editing." });
   } catch (error) { next(error); }
 }
 

@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type ApplicationStage } from "@/data/application-stages";
 import {
@@ -22,6 +23,11 @@ export function ApplicationStageControl({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const busy = useRef(false);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
 
   async function save(selected: ApplicationStage) {
     if (busy.current || selected === stage) return;
@@ -45,7 +51,7 @@ export function ApplicationStageControl({
   }
 
   return (
-    <div className="my-4">
+    <div className="my-1">
       <div className="flex flex-wrap items-center gap-2">
         {["Review", "Screening"].includes(stage) && (
           <Button disabled={isSaving} onClick={() => void save("Shortlisted")}>
@@ -98,9 +104,9 @@ export function ApplicationStageControl({
             </ConfirmAction>
           </>
         )}
+        {saved && <span role="status" className="inline-flex items-center gap-1 text-xs font-medium text-primary"><Check className="size-3.5" aria-hidden="true" /> Saved</span>}
       </div>
       {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
-      {saved && <FeedbackMessage role="status">Stage saved.</FeedbackMessage>}
     </div>
   );
 }
