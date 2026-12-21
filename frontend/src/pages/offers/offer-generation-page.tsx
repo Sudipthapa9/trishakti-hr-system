@@ -96,7 +96,7 @@ function OfferWorkspace({ offerId }: { offerId?: string }) {
             saved={selected}
             onSaved={(record, notice) => {
               setSelected(record);
-              setSavedNotice(notice ?? "Offer draft saved.");
+              setSavedNotice(notice ?? "Offer saved.");
             }}
           />
         )}{" "}

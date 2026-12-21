@@ -6,14 +6,15 @@ import { InterviewActions, type Interview } from "./interview-actions";
 import { PageHeader } from "@/components/Layout/page-header";
 import { StatusBadge } from "@/components/shared/data-display/status-badge";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
+import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 import { Label } from "@/components/ui/label";
 import { PaginationControls } from "@/components/shared/navigation/pagination-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { hrRequest } from "@/data/hr-api";
+import { communicationRequest } from "@/data/communications-api";
 import "./interviews-page.css";
 import { InterviewCalendar } from "./interview-calendar";
 import { Plus, RotateCcw } from "lucide-react";
@@ -47,7 +48,6 @@ const displayTime = (value: string) =>
   }).format(new Date(value));
 
 export function InterviewsPage() {
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const requested = params.get("application");
   const [interviews, setInterviews] = useState<Interview[]>([]);
@@ -89,8 +89,19 @@ export function InterviewsPage() {
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
+  const [confirmSend, setConfirmSend] = useState(false);
+  const [pendingFields, setPendingFields] = useState<Record<string, unknown> | null>(null);
+  const [earliestTime, setEarliestTime] = useState(() => localTime(new Date(Date.now() + 60000).toISOString()));
+  const [selectedStart, setSelectedStart] = useState("");
   const busy = useRef(false);
   const createId = useRef(crypto.randomUUID());
+  useEffect(() => {
+    if (!showForm) return;
+    const update = () => setEarliestTime(localTime(new Date(Date.now() + 60000).toISOString()));
+    update();
+    const timer = window.setInterval(update, 30000);
+    return () => window.clearInterval(timer);
+  }, [showForm]);
   useEffect(() => {
     const controller = new AbortController();
     void hrRequest(
@@ -114,53 +125,86 @@ export function InterviewsPage() {
       });
     return () => controller.abort();
   }, [page, date, revision, statuses]);
-  async function save(event: FormEvent<HTMLFormElement>) {
+  function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
     if (!editing && !applicant) {
       setError("Choose an application first.");
       return;
     }
+    if (/\.invalid$/i.test((editing?.email ?? applicant?.email) || "")) {
+      setError("This demo address cannot receive email. Choose an application with a real email address.");
+      return;
+    }
     const data = new FormData(event.currentTarget);
+    const startInput = String(data.get("startsAt") || "");
+    const endInput = String(data.get("endsAt") || "");
+    if (!startInput || !endInput || startInput <= localTime(new Date().toISOString())) {
+      setError("Choose a future interview start time in Nepal time.");
+      return;
+    }
+    if (endInput <= startInput) {
+      setError("The interview end time must be after the start time.");
+      return;
+    }
     const fields = {
-      startsAt: new Date(data.get("startsAt") + ":00+05:45").toISOString(),
-      endsAt: new Date(data.get("endsAt") + ":00+05:45").toISOString(),
+      startsAt: new Date(startInput + ":00+05:45").toISOString(),
+      endsAt: new Date(endInput + ":00+05:45").toISOString(),
       interviewer: data.get("interviewer"),
       meetingUrl: data.get("meetingUrl"),
       location: data.get("location"),
       notes: data.get("notes"),
     };
+    setError("");
+    setPendingFields(fields);
+    setConfirmSend(true);
+  }
+  async function sendNotification(record: Interview) {
+    const notification = await hrRequest(`interviews/${record.id}/notification`, {
+      method: "POST",
+      body: JSON.stringify({ expectedVersion: record.version }),
+    });
+    const saved = await communicationRequest(`communications/${notification.messageId}`);
+    await communicationRequest(`communications/${notification.messageId}/send`, {
+      method: "POST",
+      body: JSON.stringify({ expectedVersion: saved.message.version }),
+    });
+  }
+  async function confirmScheduleAndSend() {
+    if (!pendingFields || busy.current) return;
     busy.current = true;
     setSaving(true);
     setError("");
+    let scheduled = false;
     try {
-      await hrRequest("interviews" + (editing ? "/" + editing.id : ""), {
+      const result = await hrRequest("interviews" + (editing ? "/" + editing.id : ""), {
         method: editing ? "PATCH" : "POST",
         body: JSON.stringify(
           editing
-            ? { ...fields, expectedVersion: editing.version }
+            ? { ...pendingFields, expectedVersion: editing.version }
             : {
-                ...fields,
+                ...pendingFields,
                 id: createId.current,
                 applicationId: applicant?.id,
               },
         ),
       });
+      scheduled = true;
       createId.current = crypto.randomUUID();
       setShowForm(false);
       setEditing(null);
       setLoading(true);
       setRevision((v) => v + 1);
-      setNotice(
-        "Interview saved. Prepare a notification to inform the candidate.",
-      );
+      await sendNotification(result.interview);
+      setNotice("Interview scheduled. Email submitted to Brevo; check delivery in Recent History.");
     } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Could not save interview.",
-      );
+      setError(scheduled
+        ? "Interview saved, but email delivery could not be confirmed. Check Recent History before trying Send notification again."
+        : error instanceof Error ? error.message : "Could not save interview.");
     } finally {
       busy.current = false;
       setSaving(false);
+      setPendingFields(null);
     }
   }
   async function action(record: Interview, action: string) {
@@ -169,23 +213,18 @@ export function InterviewsPage() {
     setSaving(true);
     setError("");
     try {
-      const result = await hrRequest(
-        `interviews/${record.id}/${action === "notification" ? action : "status"}`,
-        {
+      if (action === "notification") {
+        await sendNotification(record);
+        setNotice("Email submitted to Brevo; check delivery in Recent History.");
+      } else {
+        await hrRequest(`interviews/${record.id}/status`, {
           method: "POST",
-          body: JSON.stringify({
-            expectedVersion: record.version,
-            ...(action === "notification" ? {} : { status: action }),
-          }),
-        },
-      );
-      if (action === "notification")
-        navigate("/communication?message=" + result.messageId);
-      else {
+          body: JSON.stringify({ expectedVersion: record.version, status: action }),
+        });
         setLoading(true);
         setRevision((v) => v + 1);
         setNotice(
-          "Status saved. Cancellation notifications must be prepared and sent separately.",
+          "Status saved. Send a cancellation notification from this interview if needed.",
         );
       }
     } catch (error) {
@@ -224,6 +263,14 @@ export function InterviewsPage() {
         />
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
+        <ConfirmAction
+          open={confirmSend}
+          onOpenChange={setConfirmSend}
+          title={editing ? "Save and send the updated interview?" : "Schedule and send this interview?"}
+          description={<>The schedule will be saved and an interview email submitted to <strong>{editing?.email ?? applicant?.email}</strong>. Check the date, time, and recipient before sending.</>}
+          action="Send"
+          onConfirm={() => void confirmScheduleAndSend()}
+        />
         {showForm && (
           <form
             key={editing?.id || "new"}
@@ -285,6 +332,8 @@ export function InterviewsPage() {
                     name={name}
                     type={type}
                     defaultValue={value}
+                    min={type === "datetime-local" ? (name === "endsAt" && selectedStart > earliestTime ? selectedStart : earliestTime) : undefined}
+                    onChange={name === "startsAt" ? (event) => setSelectedStart(event.target.value) : undefined}
                     required={["startsAt", "endsAt", "interviewer"].includes(
                       name,
                     )}
@@ -302,7 +351,7 @@ export function InterviewsPage() {
               </Label>
               <div className="flex flex-wrap gap-3">
                 <Button type="submit">
-                  {saving ? "Saving…" : "Save schedule"}
+                  {saving ? "Sending…" : "Send"}
                 </Button>
                 <Button
                   type="button"

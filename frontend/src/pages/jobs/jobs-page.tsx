@@ -89,7 +89,7 @@ export function JobsPage({
       <div className="page-stack">
         <PageHeader
           title="Job Management"
-          description="Overview of open requisitions, drafts, and closed positions."
+          description="Overview of active, saved, and closed positions."
           action={
             <Button asChild>
               <Link to="/jobs/new">
@@ -137,7 +137,7 @@ export function JobsPage({
           >
             <option>All Statuses</option>
             <option value="Open">Active</option>
-            <option value="Draft">Draft</option>
+            <option value="Draft">Saved</option>
             <option value="Archived">Closed</option>
           </NativeSelect>
         </FilterToolbar>
@@ -171,7 +171,7 @@ export function JobsPage({
                           ? "Active"
                           : j.status === "Archived"
                             ? "Closed"
-                            : "Draft"}
+                            : "Saved"}
                       </StatusBadge>
                     </TableCell>
                     <TableCell>
@@ -250,7 +250,7 @@ export function JobsPage({
                               }
                             >
                               {j.status === "Archived"
-                                ? "Restore as draft"
+                                ? "Restore as saved"
                                 : "Archive"}
                             </Button>
                           </div>

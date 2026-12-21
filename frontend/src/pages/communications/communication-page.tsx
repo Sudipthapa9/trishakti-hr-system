@@ -222,7 +222,7 @@ export function CommunicationPage() {
         setCurrent(data.message);
         setNotice("");
       } else {
-        setNotice("Draft saved.");
+        setNotice("Message saved.");
       }
       refresh();
     } catch (error) {
@@ -244,22 +244,19 @@ export function CommunicationPage() {
     (!current.offerId &&
       !current.interviewId &&
       (current.status === "Draft" || current.status === "Failed"));
-  async function checkDelivery() {
-    if (!current || busy.current) return;
+  async function checkDelivery(record: MessageRecord) {
+    if (busy.current) return;
     busy.current = true;
     setIsSaving(true);
     setError(null);
     try {
       const result = await communicationRequest(
-        `communications/${current.id}/delivery`,
+        `communications/${record.id}/delivery`,
         { method: "POST" },
       );
-      setCurrent(result.message);
-      setNotice(
-        result.message.deliveryEvent
-          ? "Delivery events refreshed."
-          : "No delivery or bounce event found in the last 90 days.",
-      );
+      setMessages((items) => items.map((item) => item.id === record.id ? result.message : item));
+      setCurrent((item) => item?.id === record.id ? result.message : item);
+      setNotice("");
       refresh();
     } catch (error) {
       setError(
@@ -284,9 +281,6 @@ export function CommunicationPage() {
         )}
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
-        {demoRecipient && !current?.providerMessageId && (
-          <FeedbackMessage role="status">Demo address: email sending is disabled. You can still review the template.</FeedbackMessage>
-        )}
         <ConfirmAction
           open={confirmSend}
           onOpenChange={setConfirmSend}
@@ -306,20 +300,11 @@ export function CommunicationPage() {
           onConfirm={() => void save(true)}
         />
         <div className="communication-layout">
-          <Card asChild className="gap-4 py-0 ring-0">
-            <section className="communication-composer rounded-lg border bg-white p-5">
+          <Card asChild className="gap-0 py-0 ring-0">
+            <section className="communication-composer rounded-lg border bg-white">
               <header className="communication-composer-header">
-                <h2>Compose Message {current && " / " + current.status}</h2>
+                <h2>Compose Message {current && " / " + (current.status === "Draft" ? "Saved" : current.status)}</h2>
                 <div className="communication-composer-actions">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isSaving || !editable}
-                    onClick={() => void save(false)}
-                  >
-                    {isSaving ? "Saving…" : "Save"}
-                  </Button>
                   <Button
                     type="submit"
                     form="communication-compose-form"
@@ -331,7 +316,7 @@ export function CommunicationPage() {
                   </Button>
                 </div>
               </header>
-              <form
+              <form className="communication-compose-form"
                 id="communication-compose-form"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -369,6 +354,9 @@ export function CommunicationPage() {
                       }}
                     />
                   </div>
+                  {demoRecipient && !current?.providerMessageId && (
+                    <p className="communication-recipient-hint">Demo address · sending is disabled. Choose a real recipient to email.</p>
+                  )}
                   <div className="communication-field-row">
                     <Label htmlFor="message-subject">Subject:</Label>
                     <Input
@@ -383,10 +371,8 @@ export function CommunicationPage() {
                       }}
                     />
                   </div>
-                  <Label className="sr-only" htmlFor="message-body">
-                    Message
-                  </Label>
                   <div className="communication-editor-toolbar">
+                    <Label htmlFor="message-body">Message</Label>
                     <NativeSelect
                       aria-label="Insert variable"
                       defaultValue=""
@@ -478,27 +464,6 @@ export function CommunicationPage() {
                   )}
                 </div>
               )}
-              {current?.status === "Accepted" && (
-                <section className="mt-4">
-                  <p>
-                    Delivery: {current.deliveryEvent || "Not confirmed"}
-                    {current.deliveryEventAt &&
-                      " · " +
-                        new Date(current.deliveryEventAt).toLocaleString()}
-                  </p>
-                  <Button
-                    variant="outline"
-                    disabled={isSaving}
-                    onClick={() => void checkDelivery()}
-                  >
-                    Refresh status
-                  </Button>
-                  <p>
-                    Checks the last 90 days; absence of an event does not mean
-                    delivery failed.
-                  </p>
-                </section>
-              )}
               {current?.lastError && <FeedbackMessage role="alert">{current.lastError}</FeedbackMessage>}
               {current?.status === "Sending" && (
                 <p>
@@ -538,6 +503,7 @@ export function CommunicationPage() {
                 historyPage,
                 moreHistory,
                 refresh,
+                checkDelivery,
               }}
               onPage={(page) => {
                 setLoading(true);

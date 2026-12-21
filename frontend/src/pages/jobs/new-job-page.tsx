@@ -369,7 +369,7 @@ export function NewJobPage({
                   ? "Saving…"
                   : initialJob
                     ? "Save Changes"
-                    : "Save Draft"}
+                    : "Save job"}
               </Button>
               {!initialJob && (
                 <Button
@@ -390,7 +390,7 @@ export function NewJobPage({
         <p className="demo-note">
           {initialJob
             ? "Saving changes preserves this job's current status."
-            : "Save a draft to finish later, or publish the job to make it available on Careers."}{" "}
+            : "Save the job to finish later, or publish it to make it available on Careers."}{" "}
           Screening settings are stored for later use by the screening service.
         </p>
       </div>

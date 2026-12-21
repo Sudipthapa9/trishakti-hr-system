@@ -4,25 +4,35 @@
 }
 .communication-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   grid-template-areas: "sidebar composer";
   align-items: stretch;
-  gap: 24px;
+  gap: 18px;
   color: var(--color-text-primary);
 }
 .communication-composer {
   grid-area: composer;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   box-shadow: none;
+}
+.communication-compose-form {
+  display: flex;
+  flex: 1;
+  padding: 16px 20px 20px;
+}
+.communication-composer > :not(.communication-composer-header):not(.communication-compose-form) {
+  margin-right: 20px;
+  margin-left: 20px;
 }
 .communication-sidebar {
   grid-area: sidebar;
   display: grid;
-  grid-template-rows: minmax(310px, auto) 1fr;
-  gap: 20px;
+  grid-template-rows: auto auto;
+  gap: 16px;
   min-width: 0;
-  padding-right: 20px;
-  border-right: 1px solid var(--color-border-default);
+  padding-right: 0;
 }
 .communication-composer-header {
   display: flex;
@@ -30,14 +40,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: -20px -20px 20px;
-  padding: 18px 20px;
+  margin: 0;
+  min-height: 49px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--color-border-default);
   border-radius: 8px 8px 0 0;
   background: var(--color-tint);
 }
 .communication-composer-header h2 {
-  font-size: 16px;
+  font-size: 14px;
   align-items: center;
   display: flex;
   font-weight: 600;
@@ -48,10 +59,14 @@
   gap: 8px;
 }
 .communication-composer-actions button {
+  min-width: 84px;
+  height: 32px;
   font-size: 12px;
 }
 .communication-fields {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 12px;
   min-width: 0;
 }
@@ -63,9 +78,11 @@
   border-bottom: 1px solid var(--color-control-border);
   padding-bottom: 6px;
 }
-.communication-field-row label {
+.communication-field-row label,
+.communication-editor-toolbar label {
   color: var(--color-text-secondary);
   font-size: 12px;
+  font-weight: 500;
 }
 .communication-field-row input {
   min-width: 0;
@@ -76,25 +93,41 @@
   background: transparent;
   color: var(--color-text-primary);
   font-size: 13px;
+  padding: 0;
+}
+.communication-field-row #message-application {
+  height: 38px;
+  background: var(--color-tint);
+  font-size: 13px;
+}
+.communication-recipient-hint {
+  margin-left: 64px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
 }
 
 
 .communication-editor-toolbar {
   display: flex;
   align-items: center;
-  min-height: 40px;
-  padding: 4px 0 10px;
+  justify-content: flex-end;
+  gap: 12px;
   border-bottom: 1px solid var(--color-control-border);
+  padding-bottom: 8px;
+}
+.communication-editor-toolbar label {
+  margin-right: auto;
 }
 .communication-editor-toolbar select {
   max-width: 160px;
-  height: 28px;
+  height: 34px;
   background: var(--color-tint);
   border: 0;
   font-size: 11px;
 }
 .communication-layout .communication-body {
-  min-height: 480px;
+  flex: 1;
+  min-height: 280px;
   padding: 20px;
   border: 1px solid var(--color-control-border);
   border-radius: 4px;
@@ -113,12 +146,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px 16px;
+  min-height: 49px;
+  padding: 8px 16px;
   background: var(--color-tint);
   border-bottom: 1px solid var(--color-border-default);
 }
 .communication-sidebar-heading h2,
-.communication-history > h2 {
+.communication-history-heading h2 {
   font-size: 12px;
   font-weight: 600;
   color: var(--color-action-primary);
@@ -155,15 +189,38 @@
   font-size: 11px;
 }
 .communication-history {
-  min-height: 310px;
   box-shadow: none;
 }
-.communication-history > h2 {
-  margin: -20px -20px 8px;
-  padding: 18px 16px;
+.communication-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 49px;
+  margin: 0;
+  padding: 8px 16px;
   background: var(--color-tint);
   border-radius: 8px 8px 0 0;
   border-bottom: 1px solid var(--color-border-default);
+}
+.communication-history-heading button {
+  color: var(--color-text-secondary);
+}
+.communication-history-refresh[data-slot="button"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.communication-history-refresh svg {
+  width: 14px;
+  height: 14px;
+}
+.communication-history-content {
+  padding: 8px 16px 16px;
 }
 .communication-history-entry {
   display: grid;
@@ -171,9 +228,22 @@
   width: 100%;
   border: 0;
   border-radius: 4px;
-  padding: 12px 0;
+  padding: 10px 0;
   text-align: left;
   cursor: pointer;
+}
+.communication-history-item + .communication-history-item {
+  border-top: 1px solid var(--color-border-default);
+}
+.communication-delivery-check[data-slot="button"] {
+  height: 30px;
+  padding: 0 8px;
+  color: var(--color-action-primary);
+  font-size: 11px;
+}
+.communication-delivery-check svg {
+  width: 12px;
+  height: 12px;
 }
 .communication-history-entry:hover,
 .communication-history-entry[aria-pressed="true"] {
@@ -224,24 +294,38 @@
   color: var(--color-action-text);
 }
 .communication-history-status[data-status="Failed"],
-.communication-history-status[data-status="Unknown"] {
+.communication-history-status[data-status="Unknown"],
+.communication-history-status[data-status="Bounced"] {
   background: var(--color-status-danger-bg);
   color: var(--color-status-danger);
 }
 .communication-history-pagination {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 16px;
+  justify-content: space-between;
+  margin-top: 12px;
 }
-.communication-history-pagination nav {
-  flex-wrap: wrap;
+.communication-history-pagination [role="group"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  gap: 4px;
 }
 .communication-history-pagination button {
-  height: 26px;
-  padding: 2px 7px;
-  font-size: 10px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.communication-history-pagination [role="group"] button {
+  width: 100%;
+}
+.communication-history-pagination span {
+  min-width: 42px;
+  text-align: center;
+  white-space: nowrap;
 }
 .communication-history-pagination span {
   font-size: 10px;
@@ -252,13 +336,14 @@
     gap: 20px;
   }
   .communication-sidebar {
-    padding-right: 16px;
+    padding-right: 0;
   }
 }
 @media (max-width: 950px) {
   .communication-layout {
     grid-template-columns: 1fr;
     grid-template-areas: "composer" "sidebar";
+    align-items: start;
   }
   .communication-sidebar {
     padding: 0;

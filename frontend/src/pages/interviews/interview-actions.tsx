@@ -65,7 +65,7 @@ export function InterviewActions({
               description={
                 "Cancel the scheduled interview with " +
                 record.candidateName +
-                "? You can prepare an email separately."
+                "? You can send a cancellation email afterward."
               }
               action="Cancel interview"
               onConfirm={() => void action(record, "Cancelled")}
@@ -83,12 +83,14 @@ export function InterviewActions({
           </Button>
         )}
         {record.status !== "Completed" && (
-          <Button
-            disabled={saving}
-            onClick={() => void action(record, "notification")}
+          <ConfirmAction
+            title="Send interview notification?"
+            description={<>Send the current {record.status.toLowerCase()} interview details to <strong>{record.email}</strong>?</>}
+            action="Send"
+            onConfirm={() => void action(record, "notification")}
           >
-            Prepare email
-          </Button>
+            <Button disabled={saving || /\.invalid$/i.test(record.email)}>Send notification</Button>
+          </ConfirmAction>
         )}
       </div>
     </details>

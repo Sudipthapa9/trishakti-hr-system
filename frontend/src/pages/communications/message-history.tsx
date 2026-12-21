@@ -26,6 +26,7 @@ export function MessageHistory({
   moreHistory,
   onPage,
   refresh,
+  checkDelivery,
 }: {
   loading: boolean;
   loadError: string | null;
@@ -37,18 +38,25 @@ export function MessageHistory({
   moreHistory: boolean;
   onPage: (page: number) => void;
   refresh: () => void;
+  checkDelivery: (record: MessageRecord) => void;
 }) {
   return (
-    <Card asChild className="gap-4 py-0 ring-0">
-      <section className="communication-history rounded-lg border bg-white p-5">
-        <h2>Recent History</h2>
+    <Card asChild className="gap-0 py-0 ring-0">
+      <section className="communication-history rounded-lg border bg-white">
+        <header className="communication-history-heading">
+          <h2>Recent History</h2>
+          <Button type="button" size="sm" variant="ghost" className="communication-history-refresh" aria-label="Refresh recent history" title="Refresh recent history" disabled={isSaving || loading} onClick={refresh}>
+            <RotateCcw aria-hidden="true" /> Refresh
+          </Button>
+        </header>
+        <div className="communication-history-content">
         {loading ? (
           <DataState kind="loading">Loading messages…</DataState>
         ) : loadError ? null : !messages.length ? (
           <DataState kind="empty">No messages saved yet.</DataState>
         ) : (
           messages.map((record) => (
-            <article key={record.id}>
+            <article key={record.id} className="communication-history-item">
               <button
                 type="button"
                 className="communication-history-entry"
@@ -71,14 +79,19 @@ export function MessageHistory({
                 </span>
                 <span
                   className="communication-history-status"
-                  data-status={record.status}
+                  data-status={record.deliveryEvent?.toLowerCase().includes("bounce") ? "Bounced" : record.status}
                 >
                   {record.deliveryEvent ||
                     (record.status === "Accepted"
-                      ? "Submitted"
-                      : record.status)}
+                      ? record.deliveryCheckedAt ? "No delivery event" : "Submitted"
+                      : record.status === "Draft" ? "Saved" : record.status)}
                 </span>
               </button>
+              {record.status === "Accepted" && record.providerMessageId && (
+                <Button type="button" size="sm" variant="ghost" className="communication-delivery-check" disabled={isSaving} onClick={() => checkDelivery(record)}>
+                  <RotateCcw aria-hidden="true" /> Check delivery
+                </Button>
+              )}
             </article>
           ))
         )}
@@ -95,13 +108,7 @@ export function MessageHistory({
             <span>Page {historyPage}</span>
           </PaginationControls>
 
-          <Button
-            variant="outline"
-            disabled={isSaving || loading}
-            onClick={refresh}
-          >
-            <RotateCcw aria-hidden="true" /> Refresh
-          </Button>
+        </div>
         </div>
       </section>
     </Card>
