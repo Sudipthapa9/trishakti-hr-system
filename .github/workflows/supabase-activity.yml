@@ -1,0 +1,26 @@
+name: Supabase activity
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install database client
+        run: npm ci --prefix backend --omit=dev --no-audit --no-fund
+      - name: Read from Supabase
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_ACTIVITY_DATABASE_URL }}
+        run: node backend/scripts/check-supabase-activity.js
