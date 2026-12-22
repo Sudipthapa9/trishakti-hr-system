@@ -34,6 +34,25 @@ async function listOffers(req, res, next) {
     res.json({ offers: result.rows.slice(0, 20), hasMore: result.rows.length > 20 });
   } catch (error) { next(error); }
 }
+async function listReady(req, res, next) {
+  try {
+    const result = await pool.query(`
+      SELECT a.id AS "applicationId", a.full_name AS "candidateName", a.email,
+        j.title AS "jobTitle", i.decided_at AS "decidedAt"
+      FROM public.applications a JOIN public.jobs j ON j.id=a.job_id
+      JOIN LATERAL (
+        SELECT decided_at FROM public.interviews i WHERE i.application_id=a.id
+          AND i.status='Completed' AND i.decision='Passed'
+        ORDER BY i.decided_at DESC LIMIT 1
+      ) i ON true
+      WHERE a.stage='Interview'
+        AND NOT EXISTS (SELECT 1 FROM public.offers o WHERE o.application_id=a.id)
+        AND NOT EXISTS (SELECT 1 FROM public.interviews s WHERE s.application_id=a.id AND s.status='Scheduled')
+      ORDER BY i.decided_at DESC,a.id DESC LIMIT 100
+    `);
+    res.json({ ready: result.rows });
+  } catch (error) { next(error); }
+}
 
 async function getOffer(req, res, next) {
   try {
@@ -255,4 +274,4 @@ async function recordOfferResponse(req, res, next) {
   }
 }
 
-module.exports = { listOffers, getOffer, createOffer, updateOffer, sendOffer, recordOfferResponse };
+module.exports = { listOffers, listReady, getOffer, createOffer, updateOffer, sendOffer, recordOfferResponse };

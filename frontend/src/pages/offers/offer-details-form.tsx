@@ -7,7 +7,10 @@ import { Textarea } from "@/components/ui/textarea";
 import type { FormEvent } from "react";
 import type { Recipient } from "@/data/recipients-api";
 import type { OfferRecord, OfferFields } from "@/data/offers-api";
-import { Eye } from "lucide-react";
+import { Send } from "lucide-react";
+const todayInNepal = () => new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
 export function OfferDetailsForm({
   saved,
   applicant,
@@ -15,7 +18,6 @@ export function OfferDetailsForm({
   fields,
   change,
   submit,
-  hidden,
   disabled,
 }: {
   saved: OfferRecord | null;
@@ -24,12 +26,11 @@ export function OfferDetailsForm({
   fields: OfferFields;
   change: (name: keyof OfferFields, value: string) => void;
   submit: (event: FormEvent<HTMLFormElement>) => void;
-  hidden: boolean;
   disabled: boolean;
 }) {
+  const today = todayInNepal();
   return (
     <form
-      hidden={hidden}
       id="offer-details"
       className="offer-details"
       onSubmit={submit}
@@ -108,6 +109,7 @@ export function OfferDetailsForm({
               id="offer-start"
               type="date"
               required
+              min={today}
               value={fields.joiningDate}
               onChange={(event) => change("joiningDate", event.target.value)}
             />
@@ -117,6 +119,7 @@ export function OfferDetailsForm({
               id="offer-expiry"
               type="date"
               required
+              min={today}
               max={fields.joiningDate || undefined}
               value={fields.expiryDate}
               onChange={(event) => change("expiryDate", event.target.value)}
@@ -132,8 +135,8 @@ export function OfferDetailsForm({
           />
         </FormField>
         <Button type="submit">
-          <Eye aria-hidden="true" />
-          Preview offer
+          <Send aria-hidden="true" />
+          Send offer
         </Button>
       </fieldset>
     </form>

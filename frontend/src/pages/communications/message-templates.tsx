@@ -4,7 +4,6 @@ import {
   Mail,
   CalendarDays,
   CircleX,
-  Send,
   CircleCheck,
   Plus,
 } from "lucide-react";
@@ -53,9 +52,7 @@ export function MessageTemplates({
                     ? CircleCheck
                     : name === "Rejection notice"
                       ? CircleX
-                      : name === "Offer communication"
-                        ? Send
-                        : Mail;
+                      : Mail;
               return (
                 <Button
                   key={name}

@@ -27,7 +27,7 @@ test("offer drafts persist and reject stale edits", {
     const job = (await client.query("INSERT INTO public.jobs(title,department,location,employment_type) VALUES('Verification job','HR','Hetauda','Full-time') RETURNING id")).rows[0];
     const application = (await client.query("INSERT INTO public.applications(candidate_id,job_id,full_name,email,phone) VALUES($1,$2,'Submitted name',$3,'12345') RETURNING id", [candidate.id, job.id, email])).rows[0];
     await client.query("UPDATE public.applications SET stage='Interview' WHERE id=$1",[application.id]);
-    await client.query("INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,location,status,created_by,updated_by) VALUES(gen_random_uuid(),$1,now()-interval '2 hours',now()-interval '1 hour','HR','Office','Completed','test','test')",[application.id]);
+    await client.query("INSERT INTO public.interviews(id,application_id,starts_at,ends_at,interviewer,location,status,decision,created_by,updated_by) VALUES(gen_random_uuid(),$1,now()-interval '2 hours',now()-interval '1 hour','HR','Office','Completed','Passed','test','test')",[application.id]);
     const payload = {
       id: randomUUID(), applicationId: application.id, position: "HR Assistant",
       currency: "NPR", annualSalary: "600000.50", signOnBonus: "10000.25",

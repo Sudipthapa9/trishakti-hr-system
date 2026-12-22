@@ -21,6 +21,7 @@ router.get("/:id", handlers.get);
 router.post("/", validate(schemas.createSchema), handlers.create);
 router.patch("/:id", validate(schemas.updateSchema), handlers.update);
 router.post("/:id/status", validate(schemas.statusSchema), handlers.status);
+router.post("/:id/decision", validate(schemas.decisionSchema), handlers.decision);
 router.post(
   "/:id/notification",
   validate(z.object({ expectedVersion: z.number().int().positive() }).strict()),

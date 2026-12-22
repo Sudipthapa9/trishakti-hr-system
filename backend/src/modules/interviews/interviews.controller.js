@@ -1,7 +1,7 @@
 const { z } = require("zod");
 const pool = require("../../config/db");
 const columns = `i.id, i.application_id AS "applicationId", i.starts_at AS "startsAt", i.ends_at AS "endsAt",
-  i.interviewer,i.meeting_url AS "meetingUrl",i.location,i.notes,i.status,i.version,
+  i.interviewer,i.meeting_url AS "meetingUrl",i.location,i.notes,i.status,i.decision,i.version,
   a.full_name AS "candidateName",a.email,j.title AS "jobTitle"`;
 const joins = `FROM public.interviews i JOIN public.applications a ON a.id=i.application_id JOIN public.jobs j ON j.id=a.job_id`;
 async function list(req, res, next) {
@@ -201,6 +201,41 @@ async function status(req, res, next) {
     if (client) client.release();
   }
 }
+async function decision(req, res, next) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const found = await client.query(
+      `SELECT i.application_id, i.status, i.decision, i.version, a.stage
+       FROM public.interviews i JOIN public.applications a ON a.id=i.application_id
+       WHERE i.id=$1 FOR UPDATE OF i,a`, [req.params.id]);
+    const record = found.rows[0];
+    if (!record) {
+      await client.query("ROLLBACK");
+      return res.sendStatus(404);
+    }
+    if (record.status !== "Completed" || record.decision || record.stage !== "Interview" ||
+        record.version !== req.body.expectedVersion) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ reason: "invalid_transition" });
+    }
+    await client.query(
+      `UPDATE public.interviews SET decision=$1,decided_at=now(),decided_by=$2,
+       version=version+1,updated_at=now() WHERE id=$3`,
+      [req.body.decision, req.auth.sub, req.params.id]);
+    if (req.body.decision !== "Passed") {
+      await client.query("UPDATE public.applications SET stage=$1,updated_at=now() WHERE id=$2",
+        [req.body.decision === "Rejected" ? "Rejected" : "Shortlisted", record.application_id]);
+    }
+    await client.query("COMMIT");
+    return get(req, res, next);
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    next(error);
+  } finally {
+    client.release();
+  }
+}
 async function notification(req, res, next) {
   let client;
   try {
@@ -263,4 +298,4 @@ async function notification(req, res, next) {
     if (client) client.release();
   }
 }
-module.exports = { list, get, create, update, status, notification };
+module.exports = { list, get, create, update, status, decision, notification };
