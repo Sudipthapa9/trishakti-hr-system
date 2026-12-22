@@ -7,22 +7,14 @@ export function OfferPreview({
   dirty,
   name,
   email,
-  step,
   isSaving,
-  editable,
-  onEdit,
-  acceptPreview,
 }: {
   fields: OfferFields;
   saved: OfferRecord | null;
   dirty: boolean;
   name: string;
   email: string;
-  step: "details" | "preview" | "send";
   isSaving: boolean;
-  editable: boolean;
-  onEdit: () => void;
-  acceptPreview: () => Promise<void>;
 }) {
   function money(value: string) {
     if (!value) return "—";
@@ -37,7 +29,6 @@ export function OfferPreview({
   }
   return (
     <section
-      hidden={step === "send"}
       id="offer-preview"
       className="offer-preview"
       aria-label="Offer letter preview"
@@ -49,35 +40,12 @@ export function OfferPreview({
         </h2>
         <Button
           variant="outline"
-          disabled={isSaving || step === "details"}
+          disabled={isSaving}
           onClick={() => window.print()}
         >
           <Printer aria-hidden="true" /> Generate PDF
         </Button>
       </header>
-      {step === "preview" && editable && (
-        <div className="offer-preview-actions">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSaving}
-            onClick={onEdit}
-          >
-            Back to Details
-          </Button>
-          <Button
-            type="button"
-            disabled={isSaving}
-            onClick={() => void acceptPreview()}
-          >
-            {isSaving ? "Continuing..." : "Accept and Continue"}
-          </Button>
-          <p>
-            Confirms this preview for sending; it does not record the
-            candidate's acceptance.
-          </p>
-        </div>
-      )}
       <article className="offer-paper">
         <div className="offer-letterhead">
           <div>

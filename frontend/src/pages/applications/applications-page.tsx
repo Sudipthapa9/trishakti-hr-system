@@ -386,6 +386,9 @@ export function ApplicationsPage() {
         </SheetHeader>
         {selected && (
           <>
+            <Button asChild variant="outline" className="w-fit">
+              <Link to={`/communication?application=${encodeURIComponent(selected.id)}&template=acknowledgement`}>Acknowledge applicant</Link>
+            </Button>
             <ApplicationStageControl
               key={selected.id}
               id={selected.id}

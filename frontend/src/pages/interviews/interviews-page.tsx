@@ -9,10 +9,11 @@ import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import { ConfirmAction } from "@/components/shared/feedback/confirm-action";
 import { Label } from "@/components/ui/label";
 import { PaginationControls } from "@/components/shared/navigation/pagination-controls";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
 import { hrRequest } from "@/data/hr-api";
 import { communicationRequest } from "@/data/communications-api";
 import "./interviews-page.css";
@@ -83,6 +84,8 @@ export function InterviewsPage() {
   ]);
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Interview | null>(null);
+  const [locationType, setLocationType] = useState<"online" | "physical">("online");
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(!!requested);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -151,8 +154,8 @@ export function InterviewsPage() {
       startsAt: new Date(startInput + ":00+05:45").toISOString(),
       endsAt: new Date(endInput + ":00+05:45").toISOString(),
       interviewer: data.get("interviewer"),
-      meetingUrl: data.get("meetingUrl"),
-      location: data.get("location"),
+      meetingUrl: locationType === "online" ? data.get("meetingUrl") : "",
+      location: locationType === "physical" ? data.get("location") : "",
       notes: data.get("notes"),
     };
     setError("");
@@ -196,10 +199,10 @@ export function InterviewsPage() {
       setLoading(true);
       setRevision((v) => v + 1);
       await sendNotification(result.interview);
-      setNotice("Interview scheduled. Email submitted to Brevo; check delivery in Recent History.");
+      setNotice(editing ? "Interview rescheduled. Updated email submitted to Brevo; check Recent History for delivery." : "Interview scheduled. Email submitted to Brevo; check Recent History for delivery.");
     } catch (error) {
       setError(scheduled
-        ? "Interview saved, but email delivery could not be confirmed. Check Recent History before trying Send notification again."
+        ? "Interview saved, but email delivery could not be confirmed. Check Recent History before sending anything again."
         : error instanceof Error ? error.message : "Could not save interview.");
     } finally {
       busy.current = false;
@@ -212,20 +215,37 @@ export function InterviewsPage() {
     busy.current = true;
     setSaving(true);
     setError("");
+    setNotice("");
     try {
-      if (action === "notification") {
-        await sendNotification(record);
-        setNotice("Email submitted to Brevo; check delivery in Recent History.");
+      if (["Passed", "Rejected", "Another interview"].includes(action)) {
+        await hrRequest(`interviews/${record.id}/decision`, {
+          method: "POST",
+          body: JSON.stringify({ expectedVersion: record.version, decision: action }),
+        });
+        setLoading(true);
+        setRevision((v) => v + 1);
+        setNotice("Interview decision saved.");
       } else {
-        await hrRequest(`interviews/${record.id}/status`, {
+        const result = await hrRequest(`interviews/${record.id}/status`, {
           method: "POST",
           body: JSON.stringify({ expectedVersion: record.version, status: action }),
         });
         setLoading(true);
         setRevision((v) => v + 1);
-        setNotice(
-          "Status saved. Send a cancellation notification from this interview if needed.",
-        );
+        if (action === "Cancelled") {
+          if (/\.invalid$/i.test(record.email)) {
+            setNotice("Interview cancelled. This demo address cannot receive a cancellation email.");
+          } else {
+            try {
+              await sendNotification(result.interview);
+              setNotice("Interview cancelled. Cancellation email submitted to Brevo; check Recent History for delivery.");
+            } catch {
+              setError("Interview cancelled, but email delivery could not be confirmed. Check Recent History before sending anything again.");
+            }
+          }
+        } else {
+          setNotice("Interview completed. Open Decide to record the candidate result.");
+        }
       }
     } catch (error) {
       setError(
@@ -252,6 +272,7 @@ export function InterviewsPage() {
                 onClick={() => {
                   setEditing(null);
                   setApplicant(null);
+                  setLocationType("online");
                   setShowForm(true);
                   createId.current = crypto.randomUUID();
                 }}
@@ -312,18 +333,6 @@ export function InterviewsPage() {
                     "text",
                     editing?.interviewer || "",
                   ],
-                  [
-                    "meetingUrl",
-                    "HTTPS meeting link",
-                    "url",
-                    editing?.meetingUrl || "",
-                  ],
-                  [
-                    "location",
-                    "Physical location",
-                    "text",
-                    editing?.location || "",
-                  ],
                 ] as const
               ).map(([name, label, type, value]) => (
                 <Label key={name}>
@@ -337,10 +346,22 @@ export function InterviewsPage() {
                     required={["startsAt", "endsAt", "interviewer"].includes(
                       name,
                     )}
-                    maxLength={name === "meetingUrl" ? 2000 : 500}
+                    maxLength={500}
                   />
                 </Label>
               ))}
+              <Label htmlFor="interview-location-type">Interview type</Label>
+              <NativeSelect id="interview-location-type" value={locationType} onChange={(event) => setLocationType(event.target.value as "online" | "physical")}>
+                <option value="online">Online</option>
+                <option value="physical">In person</option>
+              </NativeSelect>
+              {locationType === "online" ? <Label>
+                HTTPS meeting link
+                <Input key={`${editing?.id ?? "new"}-online`} name="meetingUrl" type="url" required maxLength={2000} defaultValue={editing?.meetingUrl || ""} placeholder="https://" />
+              </Label> : <Label>
+                Physical location
+                <Input key={`${editing?.id ?? "new"}-physical`} name="location" required maxLength={500} defaultValue={editing?.location || ""} placeholder="Office or venue" />
+              </Label>}
               <Label>
                 Internal notes (not included in candidate notifications)
                 <Textarea
@@ -436,13 +457,15 @@ export function InterviewsPage() {
                       <TableHead>Position</TableHead>
                       <TableHead>Time</TableHead>
                       <TableHead>Interviewer</TableHead>
-                      <TableHead>Status / Actions</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Details</TableHead>
                     </TableRow>
                   </TableHeader>
 
                   <TableBody>
                     {interviews.map((record) => (
-                      <TableRow key={record.id}>
+                      <Fragment key={record.id}>
+                      <TableRow>
                         <TableCell>
                           <Person
                             name={record.candidateName}
@@ -464,18 +487,31 @@ export function InterviewsPage() {
                             domain="interview"
                             status={record.status}
                           />
-
+                          {record.decision && <small>Decision: {record.decision}</small>}
+                          {record.status === "Completed" && !record.decision && <small>Decision needed</small>}
+                        </TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="outline" aria-expanded={expanded === record.id} onClick={() => setExpanded(expanded === record.id ? null : record.id)}>
+                            {expanded === record.id ? "Close" : record.status === "Completed" && !record.decision ? "Decide" : "View details"}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                      {expanded === record.id && <TableRow className="interview-expanded-row">
+                        <TableCell colSpan={6}>
+                          <h3>Interview details · {record.candidateName}</h3>
                           <InterviewActions
                             record={record}
                             saving={saving}
                             action={action}
                             onEdit={() => {
                               setEditing(record);
+                              setLocationType(record.meetingUrl ? "online" : "physical");
                               setShowForm(true);
                             }}
                           />
                         </TableCell>
-                      </TableRow>
+                      </TableRow>}
+                      </Fragment>
                     ))}
                   </TableBody>
                 </Table>

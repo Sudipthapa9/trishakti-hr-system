@@ -64,8 +64,8 @@ export function OfferResponseForm({
   return (
     <Card asChild className="gap-4 py-0 ring-0">
       <section className="rounded-lg border bg-white p-5">
-        <h2>Record offer response</h2>
-        <p>
+        <h2 className="text-base font-semibold">Record response · {offer.candidateName}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
           Record the candidate's decision or an HR withdrawal. This final
           outcome is locked after saving.
         </p>
@@ -85,13 +85,15 @@ export function OfferResponseForm({
           onConfirm={() => void saveOutcome()}
         />
         <form
+          className="mt-4 max-w-2xl"
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
             event.preventDefault();
             if (!busy.current) setConfirmOutcome(true);
           }}
           aria-busy={isSaving}
         >
-          <fieldset disabled={isSaving} className="grid gap-3">
+          <fieldset disabled={isSaving} className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-2">
             <Label htmlFor="offer-outcome">Outcome</Label>
             <NativeSelect
               id="offer-outcome"
@@ -105,6 +107,8 @@ export function OfferResponseForm({
               <option>Declined</option>
               <option>Withdrawn</option>
             </NativeSelect>
+            </div>
+            <div className="grid gap-2">
             <Label htmlFor="offer-response-date">
               Response date (Nepal time)
             </Label>
@@ -120,6 +124,8 @@ export function OfferResponseForm({
               }
               onChange={(event) => setDate(event.target.value)}
             />
+            </div>
+            <div className="grid gap-2 md:col-span-2">
             <Label htmlFor="offer-response-notes">Notes</Label>
             <Textarea
               id="offer-response-notes"
@@ -127,6 +133,7 @@ export function OfferResponseForm({
               maxLength={5000}
               onChange={(event) => setNotes(event.target.value)}
             />
+            </div>
             <Button type="submit" className="w-fit">
               {isSaving ? "Saving…" : "Save outcome"}
             </Button>

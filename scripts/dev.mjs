@@ -96,7 +96,7 @@ try {
     process.on("SIGINT", () => stop(0));
     process.on("SIGTERM", () => stop(0));
     start("cv-screening",python,["-m","uvicorn","app:app","--host","127.0.0.1","--port","8000"]);
-    start("backend",process.execPath,["src/server.js"]);
+    start("backend",process.execPath,["--watch","src/server.js"]);
     start("frontend",process.execPath,["node_modules/vite/bin/vite.js","--strictPort","--port","5173"]);
     await Promise.all([
       ready("http://127.0.0.1:8000/health",200),

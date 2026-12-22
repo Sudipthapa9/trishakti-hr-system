@@ -13,12 +13,17 @@ const fields = {
 };
 const validDates = (body) => body.expiryDate <= body.joiningDate;
 const dateError = { message: "Offer expiry must be on or before joining date.", path: ["expiryDate"] };
+const todayInNepal = () => new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
+const futureDates = (body) => body.expiryDate >= todayInNepal() && body.joiningDate >= todayInNepal();
+const pastDateError = { message: "Choose an offer expiry and joining date of today or later.", path: ["expiryDate"] };
 const createOfferSchema = z.object({
   id: z.string().uuid(), applicationId: z.string().uuid(), ...fields,
-}).strict().refine(validDates, dateError);
+}).strict().refine(validDates, dateError).refine(futureDates, pastDateError);
 const updateOfferSchema = z.object({
   ...fields, expectedVersion: z.number().int().min(1),
-}).strict().refine(validDates, dateError);
+}).strict().refine(validDates, dateError).refine(futureDates, pastDateError);
 
 const offerResponseSchema = z.object({
   outcome: z.enum(["Accepted", "Declined", "Withdrawn"]),

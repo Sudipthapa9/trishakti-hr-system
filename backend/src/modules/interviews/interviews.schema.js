@@ -46,4 +46,8 @@ const statusSchema = z
     expectedVersion: z.number().int().positive(),
   })
   .strict();
-module.exports = { createSchema, updateSchema, statusSchema };
+const decisionSchema = z.object({
+  decision: z.enum(["Passed", "Rejected", "Another interview"]),
+  expectedVersion: z.number().int().positive(),
+}).strict();
+module.exports = { createSchema, updateSchema, statusSchema, decisionSchema };

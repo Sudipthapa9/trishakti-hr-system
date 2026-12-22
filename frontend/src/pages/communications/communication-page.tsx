@@ -20,6 +20,7 @@ import {
   CommunicationError,
   type MessageRecord,
 } from "@/data/communications-api";
+import { hrRequest } from "@/data/hr-api";
 
 export function CommunicationPage() {
   const [searchParams] = useSearchParams();
@@ -59,6 +60,26 @@ export function CommunicationPage() {
   const draftId = useRef<string | null>(null);
   const openedId = useRef<string | null>(searchParams.get("message"));
   const initialMessageLoaded = useRef(false);
+  useEffect(() => {
+    const id = searchParams.get("application");
+    if (!id || current) return;
+    const controller = new AbortController();
+    void hrRequest(`applications?applicationId=${encodeURIComponent(id)}`, { signal: controller.signal })
+      .then((result) => {
+        const person = result.applications?.[0] as Recipient | undefined;
+        if (controller.signal.aborted || person?.id !== id) return;
+        setRecipient(person);
+        if (searchParams.get("template") === "acknowledgement") {
+          setSelectedTemplate("Application acknowledgement");
+          setSubject(`Application acknowledgement — ${person.jobTitle}`);
+          setBody(templates["Application acknowledgement"]
+            .replaceAll("{{candidate_name}}", person.fullName)
+            .replaceAll("{{job_title}}", person.jobTitle));
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("Could not load the selected application."); });
+    return () => controller.abort();
+  }, [searchParams, current]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -157,6 +178,11 @@ export function CommunicationPage() {
     if (!target || busy.current || current) return;
     setSelectedTemplate(name);
     draftId.current = null;
+    if (name === "Other") {
+      setSubject("");
+      setBody("");
+      return;
+    }
     setSubject(name + " — " + target.jobTitle);
     setBody(
       templates[name]

@@ -14,6 +14,7 @@ export type Interview = {
   location: string;
   notes: string;
   status: string;
+  decision: "Passed" | "Rejected" | "Another interview" | null;
   version: number;
 };
 export function InterviewActions({
@@ -28,10 +29,12 @@ export function InterviewActions({
   action: (record: Interview, status: string) => Promise<void>;
 }) {
   return (
-    <details className="mt-2">
-      <summary className="cursor-pointer">View details</summary>
-
-      <div className="mt-3 grid justify-items-start gap-2">
+    <div className="interview-detail-content">
+      <div className="interview-detail-info">
+        <p><strong>Candidate:</strong> {record.candidateName}</p>
+        <p><strong>Email:</strong> {record.email}</p>
+        <p><strong>Position:</strong> {record.jobTitle}</p>
+        <p><strong>Interviewer:</strong> {record.interviewer}</p>
         {record.meetingUrl && (
           <a
             className="underline"
@@ -45,12 +48,15 @@ export function InterviewActions({
 
         {record.location && <p>{record.location}</p>}
 
-        {record.notes && <p className="whitespace-pre-line">{record.notes}</p>}
+        {record.notes && <p className="whitespace-pre-line"><strong>Internal notes:</strong> {record.notes}</p>}
+      </div>
+      <div className="interview-detail-actions">
 
         {record.status === "Scheduled" && (
           <>
+            <p className="interview-action-help">After the interview ends, mark it complete. Then record whether the candidate passed or was rejected.</p>
             <Button disabled={saving} variant="outline" onClick={onEdit}>
-              Edit
+              Edit schedule
             </Button>
             <ConfirmAction
               title="Complete this interview?"
@@ -58,41 +64,45 @@ export function InterviewActions({
               action="Complete"
               onConfirm={() => void action(record, "Completed")}
             >
-              <Button disabled={saving} variant="outline">Complete</Button>
+              <Button disabled={saving || new Date(record.endsAt) > new Date()} variant="outline">Complete interview</Button>
             </ConfirmAction>
             <ConfirmAction
               title="Cancel this interview?"
               description={
                 "Cancel the scheduled interview with " +
                 record.candidateName +
-                "? You can send a cancellation email afterward."
+                "? A cancellation email will be submitted automatically."
               }
               action="Cancel interview"
               onConfirm={() => void action(record, "Cancelled")}
             >
               <Button disabled={saving} variant="outline">
-                Cancel
+                Cancel interview
               </Button>
             </ConfirmAction>
           </>
         )}
 
-        {record.status === "Completed" && (
-          <Button asChild>
-            <Link to="/offers/new">Generate offer</Link>
-          </Button>
+        {record.status === "Completed" && !record.decision && (
+          <div className="interview-decision-actions">
+            <p className="interview-action-help">Interview complete. Record the candidate decision:</p>
+            <ConfirmAction title="Pass this candidate?" description="This makes the candidate eligible for an offer." action="Pass interview" onConfirm={() => void action(record, "Passed")}>
+              <Button disabled={saving}>Pass interview</Button>
+            </ConfirmAction>
+            <ConfirmAction title="Reject this candidate?" description="This closes the application after the interview." action="Reject candidate" onConfirm={() => void action(record, "Rejected")}>
+              <Button disabled={saving} variant="outline">Reject candidate</Button>
+            </ConfirmAction>
+            <ConfirmAction title="Schedule another interview?" description="This returns the application to the scheduling list." action="Continue" onConfirm={() => void action(record, "Another interview")}>
+              <Button disabled={saving} variant="outline">Another interview</Button>
+            </ConfirmAction>
+          </div>
         )}
-        {record.status !== "Completed" && (
-          <ConfirmAction
-            title="Send interview notification?"
-            description={<>Send the current {record.status.toLowerCase()} interview details to <strong>{record.email}</strong>?</>}
-            action="Send"
-            onConfirm={() => void action(record, "notification")}
-          >
-            <Button disabled={saving || /\.invalid$/i.test(record.email)}>Send notification</Button>
-          </ConfirmAction>
+        {record.decision && <p className="text-sm font-medium">Decision: {record.decision}</p>}
+        {record.decision === "Passed" && (
+          <Button asChild><Link to="/offers">View ready offers</Link></Button>
         )}
+        {record.status === "Cancelled" && <p className="interview-action-help">Cancelled. Schedule again from Recruitment if needed.</p>}
       </div>
-    </details>
+    </div>
   );
 }

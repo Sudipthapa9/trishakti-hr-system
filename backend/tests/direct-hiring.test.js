@@ -125,6 +125,11 @@ test("direct hire requires a completed interview, delivery and acceptance, and i
     expectedVersion: 1,
     status: "Completed",
   });
+  assert.equal((await call(offers.createOffer, offer, fields)).status, 409);
+  assert.equal((await call(interviews.decision, meeting, {
+    expectedVersion: 2,
+    decision: "Passed",
+  })).status, 200);
   assert.equal(
     (await call(applications.listApplications, id, {}, { purpose: "offer" }))
       .data.applications.length,

@@ -7,11 +7,11 @@ import { PageHeader } from "@/components/Layout/page-header";
 import { Card } from "@/components/ui/card";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
 import "./offer-generation-page.css";
-import { OfferResponseForm } from "./offer-response-form";
 import { HireButton } from "./hire-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { hrRequest } from "@/data/hr-api";
 
 import {
   getOffer,
@@ -111,14 +111,9 @@ function OfferEditor({
   saved: OfferRecord | null;
   onSaved: (offer: OfferRecord, notice?: string) => void;
 }) {
-  const [step, setStep] = useState<"details" | "preview" | "send">(
-    saved &&
-      (saved.status !== "Draft" ||
-        !["NotSent", "Failed"].includes(saved.sendStatus))
-      ? "send"
-      : "details",
-  );
+  const [confirmSend, setConfirmSend] = useState(false);
   const [applicant, setApplicant] = useState<Recipient | null>(null);
+  const [searchParams] = useSearchParams();
   const applicationId = saved?.applicationId ?? applicant?.id ?? "";
   const [fields, setFields] = useState<OfferFields>({
     position: saved?.position ?? "",
@@ -131,6 +126,21 @@ function OfferEditor({
   });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const applicationId = searchParams.get("application");
+    if (saved || !applicationId) return;
+    const controller = new AbortController();
+    void hrRequest(`applications?purpose=offer&applicationId=${encodeURIComponent(applicationId)}`, { signal: controller.signal })
+      .then((result) => {
+        const person = result.applications?.[0] as Recipient | undefined;
+        if (!controller.signal.aborted && person?.id === applicationId) {
+          setApplicant(person);
+          setFields((current) => ({ ...current, position: person.jobTitle }));
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("This application is no longer ready for an offer."); });
+    return () => controller.abort();
+  }, [saved, searchParams]);
   const [notice, setNotice] = useState("");
   const [sendUncertain, setSendUncertain] = useState(false);
   const lock = useRef(false);
@@ -162,37 +172,39 @@ function OfferEditor({
       return;
     }
     setError(null);
-    setStep("preview");
+    setConfirmSend(true);
   }
-  async function acceptPreview() {
-    if (lock.current || step !== "preview" || !editable) return;
+  async function sendCurrentOffer() {
+    if (lock.current || !editable || !applicationId) return;
     lock.current = true;
     setIsSaving(true);
     setError(null);
     setNotice("");
+    let record = saved;
+    let sending = false;
     try {
-      const response = await saveOffer(
-        fields,
-        id.current,
-        applicationId,
-        saved?.version,
-      );
-      setFields(
-        (current) =>
-          Object.fromEntries(
-            Object.keys(current).map((name) => [
-              name,
-              response.offer[name as keyof OfferFields],
-            ]),
-          ) as OfferFields,
-      );
-      onSaved(response.offer, "Preview confirmed. Ready to send.");
-      setStep("send");
-      setNotice("Review the recipient, then send the offer.");
+      if (!record || dirty) {
+        const response = await saveOffer(fields, id.current, applicationId, record?.version);
+        record = response.offer;
+        onSaved(record, "Offer saved. Submitting email to Brevo…");
+      }
+      sending = true;
+      const result = await sendOffer(record.id, record.version);
+      onSaved(result.offer, "Offer accepted by Brevo. Delivery confirmation is pending.");
     } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Could not save offer.",
-      );
+      if (sending && record) {
+        if (error instanceof OfferRequestError && error.offer) {
+          onSaved(error.offer, "Review the saved send status before continuing.");
+        } else {
+          try {
+            const refreshed = await getOffer(record.id, new AbortController().signal);
+            onSaved(refreshed.offer, "Check the current offer and communication history before sending again.");
+          } catch {
+            setSendUncertain(true);
+          }
+        }
+      }
+      setError(error instanceof Error ? error.message : sending ? "Could not confirm the send outcome." : "Could not save offer.");
     } finally {
       lock.current = false;
       setIsSaving(false);
@@ -225,93 +237,38 @@ function OfferEditor({
       setIsSaving(false);
     }
   }
-  async function sendSavedOffer() {
-    if (!saved || dirty || !editable || lock.current || step !== "send") return;
-    lock.current = true;
-    setIsSaving(true);
-    setError(null);
-    try {
-      const result = await sendOffer(saved.id, saved.version);
-      onSaved(
-        result.offer,
-        "Offer accepted by Brevo. Delivery confirmation is pending.",
-      );
-    } catch (error) {
-      if (error instanceof OfferRequestError && error.offer) {
-        onSaved(error.offer, "Review the saved send status before continuing.");
-      } else {
-        try {
-          const refreshed = await getOffer(
-            saved.id,
-            new AbortController().signal,
-          );
-          onSaved(
-            refreshed.offer,
-            "Review the current offer and communication history before sending again.",
-          );
-        } catch {
-          setSendUncertain(true);
-        }
-      }
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Could not confirm the send outcome.",
-      );
-    } finally {
-      lock.current = false;
-      setIsSaving(false);
-    }
-  }
   const name =
     saved?.candidateName ?? applicant?.fullName ?? "Select an applicant";
   const email = saved?.candidateEmail ?? applicant?.email ?? "";
   return (
     <div className="offer-editor">
-      <nav className="offer-steps" aria-label="Offer preparation">
-        <button
-          type="button"
-          disabled={isSaving || !editable}
-          onClick={() => setStep("details")}
-          aria-current={step === "details" ? "step" : undefined}
-        >
-          <span>1</span>Details
-        </button>
-        <button
-          type="button"
-          disabled={isSaving || !editable || step === "details"}
-          onClick={() => setStep("preview")}
-          aria-current={step === "preview" ? "step" : undefined}
-        >
-          <span>2</span>Preview
-        </button>
-        <span
-          className="offer-step-label"
-          aria-current={step === "send" ? "step" : undefined}
-        >
-          <span>3</span>Send
-        </span>
-      </nav>
-      <div className={"offer-layout offer-step-" + step}>
+      <ConfirmAction
+        open={confirmSend}
+        onOpenChange={setConfirmSend}
+        title="Send this offer?"
+        description={<>
+          Review the offer document beside the form before confirming.<br />
+          Recipient: <strong>{name} · {email}</strong><br />
+          Position: <strong>{fields.position}</strong><br />
+          Annual salary: <strong>{fields.currency} {fields.annualSalary}</strong><br />
+          Joining: <strong>{fields.joiningDate}</strong> · Expires: <strong>{fields.expiryDate}</strong><br />
+          This sends the offer email to the candidate.
+        </>}
+        action="Send offer"
+        onConfirm={() => void sendCurrentOffer()}
+      />
+      <div className="offer-layout">
         <div>
           {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
           {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
           <OfferDetailsForm
             {...{ saved, applicant, setApplicant, fields, change, submit }}
-            hidden={step !== "details"}
             disabled={isSaving || !editable}
           />
-          <div id="offer-delivery" hidden={step !== "send"}>
-            <h2 className="offer-send-heading">Send Offer</h2>
-            <p className="offer-save-hint">
-              Review the recipient and send status below.
-            </p>
+          <div id="offer-delivery">
             {saved && (
               <div className="offer-delivery-controls">
                 <p>Send status: {saved.sendStatus}</p>
-                <p>
-                  Recipient: {saved.candidateName} · {saved.candidateEmail}
-                </p>
                 {saved.delivery?.lastError && (
                   <FeedbackMessage role="alert">
                     {saved.delivery.lastError}
@@ -334,35 +291,7 @@ function OfferEditor({
                     another offer.
                   </p>
                 )}
-                <ConfirmAction
-                  title="Send this offer?"
-                  description={
-                    "Send the saved offer to " +
-                    (saved.candidateEmail ?? name) +
-                    "?"
-                  }
-                  action="Send offer"
-                  onConfirm={() => void sendSavedOffer()}
-                >
-                  <Button
-                    type="button"
-                    disabled={isSaving || dirty || !editable}
-                  >
-                    {isSaving
-                      ? "Sending…"
-                      : saved.sendStatus === "Failed"
-                        ? "Retry send"
-                        : "Send offer"}
-                  </Button>
-                </ConfirmAction>{" "}
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isSaving}
-                  onClick={() => void reloadSavedOffer()}
-                >
-                  Reload
-                </Button>
+                {saved.sendStatus !== "NotSent" && <Button type="button" variant="outline" disabled={isSaving} onClick={() => void reloadSavedOffer()}>Reload status</Button>}
               </div>
             )}
           </div>
@@ -371,15 +300,6 @@ function OfferEditor({
               The send outcome could not be checked. Reload the saved offer
               before continuing.
             </FeedbackMessage>
-          )}
-          {saved?.status === "Sent" && saved.sendStatus === "Accepted" && (
-            <OfferResponseForm
-              offer={saved}
-              onBusy={setIsSaving}
-              onRecorded={(record) =>
-                onSaved(record, "Offer response recorded.")
-              }
-            />
           )}
           {saved?.status === "Accepted" && <HireButton offer={saved} />}
           {saved?.responseDate && (
@@ -406,11 +326,7 @@ function OfferEditor({
           name={name}
           email={email}
           dirty={dirty}
-          step={step}
-          editable={editable}
           isSaving={isSaving}
-          onEdit={() => setStep("details")}
-          acceptPreview={acceptPreview}
         />{" "}
       </div>
     </div>

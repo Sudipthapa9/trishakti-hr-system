@@ -116,7 +116,7 @@
   font-size: 11px;
 }
 .interview-table table {
-  min-width: 680px;
+  min-width: 600px;
   width: 100%;
   text-align: left;
 }
@@ -152,19 +152,50 @@
   padding: 3px 6px;
   font-size: 10px;
 }
-.interview-table details summary {
-  color: var(--color-action-primary);
-  font-size: 11px;
-}
-.interview-table details button {
-  height: auto;
-  min-height: 28px;
-  padding: 6px 8px;
-  white-space: normal;
-  font-size: 11px;
-}
-.interview-table details a {
+.interview-detail-content a {
   overflow-wrap: anywhere;
+}
+.interview-expanded-row td {
+  max-width: none;
+  padding: 20px;
+  background: var(--color-bg-canvas);
+}
+.interview-expanded-row h3 {
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.interview-detail-content {
+  display: grid;
+  gap: 18px;
+}
+.interview-detail-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+}
+.interview-detail-info p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.interview-detail-info strong {
+  margin-right: 6px;
+}
+.interview-detail-actions,
+.interview-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.interview-detail-actions button {
+  height: 34px;
+  font-size: 12px;
+}
+.interview-action-help {
+  flex-basis: 100%;
+  color: var(--color-text-secondary);
+  font-size: 12px;
 }
 .interview-results > .flex {
   flex-wrap: wrap;
@@ -199,7 +230,7 @@
     padding: 12px;
   }
 }
-@media (max-width: 950px) {
+@media (max-width: 1200px) {
   .interview-layout {
     grid-template-columns: 1fr;
   }
@@ -207,6 +238,9 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
   }
+}
+@media (max-width: 700px) {
+  .interview-detail-info { grid-template-columns: 1fr; }
 }
 @media (max-width: 440px) {
   .interview-layout aside {
