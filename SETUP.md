@@ -16,7 +16,7 @@ scripts/dev.mjs          Local process launcher
 
 ## Run locally
 
-Install Node.js 22.13+ with npm and Python 3.12–3.14 with pip and venv. Configure backend/.env from backend/.env.example with the existing Supabase PostgreSQL connection and Brevo settings. A new database needs the numbered backend migrations in order. The launcher never runs migrations or imports users.
+Install Node.js 24 LTS with npm (Node.js 22.13+ remains supported) and Python 3.12–3.14 with pip and venv. Configure backend/.env from backend/.env.example with the existing Supabase PostgreSQL connection and Brevo settings. A new database needs the numbered backend migrations in order. The launcher never runs migrations or imports users.
 
 From the project root:
 
@@ -27,6 +27,12 @@ npm run dev
 The first run installs missing npm packages and creates cv-screening/.venv. Allow time for the Python wheels to install. Subsequent starts reuse the environment. Set PYTHON to a Python executable path if it is not on PATH. Keep the default development ports free. Open http://localhost:5173/ once the ready message appears. The Express API uses port 4000 and the local Python service uses http://127.0.0.1:8000/health. Press Ctrl+C in the running terminal to stop the group.
 
 Supabase and Brevo require internet access. The local services run without Docker.
+
+## Supabase activity check
+
+The `Supabase activity` GitHub Actions workflow runs daily at 06:00 UTC and can also be started manually. It makes one read-only query against `public.jobs` and records only whether the check succeeded. Add a repository Actions secret named `SUPABASE_ACTIVITY_DATABASE_URL` containing a PostgreSQL connection string for a database user with read access to that table. Do not put the connection string in the workflow file.
+
+Scheduled workflows run only after the workflow is on the repository's default branch. Run it manually once after adding the secret to confirm that the connection works. A daily check may help keep a Supabase Free project active, but Supabase does not guarantee that it prevents automatic pausing.
 
 ## Staff accounts
 
