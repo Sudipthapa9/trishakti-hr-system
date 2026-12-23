@@ -140,22 +140,6 @@
   display: flex;
   align-items: center;
 }
-.job-ai-footer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  padding-top: 24px;
-  margin-top: 24px;
-  border-top: 1px solid var(--color-border-default);
-}
-.job-ai-footer small {
-  font-size: 10px;
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-}
-.job-ai-footer input {
-  max-width: 230px;
-}
 .new-job-form .form-actions {
   flex-wrap: wrap;
   gap: 12px;
@@ -182,14 +166,10 @@
   }
 }
 @media (max-width: 600px) {
-  .job-information,
-  .job-ai-footer {
+  .job-information {
     grid-template-columns: 1fr;
   }
   .job-ai-heading {
     flex-wrap: wrap;
-  }
-  .job-ai-footer input {
-    max-width: 100%;
   }
 }

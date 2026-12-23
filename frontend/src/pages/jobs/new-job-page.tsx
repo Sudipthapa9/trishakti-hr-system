@@ -168,8 +168,6 @@ export function NewJobPage({
         responsibilities: String(d.get("responsibilities") ?? ""),
         requiredSkills: required,
         preferredSkills: preferred,
-        vacancies: Number(d.get("vacancies")),
-        shortlistMultiplier: Number(d.get("shortlistMultiplier")),
         status: action === "publish" ? "Open" : "Draft",
       });
       navigate("/jobs");
@@ -331,38 +329,6 @@ export function NewJobPage({
                   value={preferred}
                   onChange={setPreferred}
                 />
-              </div>
-              <div className="job-ai-footer">
-                <FormField htmlFor="job-vacancies" label="Vacancy Count">
-                  <Input
-                    name="vacancies"
-                    id="job-vacancies"
-                    type="number"
-                    min="1"
-                    max="10000"
-                    defaultValue={initialJob?.vacancies ?? 1}
-                    required
-                  />
-                  <small>Number of open positions for this role.</small>
-                </FormField>
-                <FormField
-                  htmlFor="job-multiplier"
-                  label="Shortlist Multiplier"
-                >
-                  <Input
-                    name="shortlistMultiplier"
-                    id="job-multiplier"
-                    type="number"
-                    min="1"
-                    max="100"
-                    defaultValue={initialJob?.shortlistMultiplier ?? 5}
-                    required
-                  />
-                  <small>
-                    Target number of candidates to shortlist per vacancy (e.g.
-                    5×).
-                  </small>
-                </FormField>
               </div>
             </section>
             <div className="form-actions">

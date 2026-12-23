@@ -53,8 +53,8 @@ test("creation saves the requested status in one insert, defaulting older client
       pool.query = async (sql, values) => {
         calls++;
         assert.match(sql, /INSERT INTO public\.jobs/);
-        assert.match(sql, /\$12/);
-        assert.equal(values[11], expected);
+        assert.match(sql, /\$10/);
+        assert.equal(values[9], expected);
         return { rows: [{ id: "saved-job", ...fields, status: expected }] };
       };
       let response;

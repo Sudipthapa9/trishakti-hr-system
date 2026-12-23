@@ -25,8 +25,6 @@ const createJobSchema = z.object({
   responsibilities: z.string().trim().max(10000).optional(),
   requiredSkills: skillsSchema.optional(),
   preferredSkills: skillsSchema.optional(),
-  vacancies: z.number().int().min(1).max(10000).optional(),
-  shortlistMultiplier: z.number().int().min(1).max(100).optional(),
 }).strict();
 
 const updateJobSchema = createJobSchema.partial().extend({

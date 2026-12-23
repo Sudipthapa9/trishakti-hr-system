@@ -41,8 +41,6 @@ export type JobChanges = Partial<
     | "responsibilities"
     | "requiredSkills"
     | "preferredSkills"
-    | "vacancies"
-    | "shortlistMultiplier"
   >
 >;
 
@@ -75,8 +73,6 @@ export async function saveJob(
     responsibilities,
     requiredSkills,
     preferredSkills,
-    vacancies,
-    shortlistMultiplier,
     status,
   } = job;
   const data: { job: SavedJob } = await request({
@@ -91,8 +87,6 @@ export async function saveJob(
       responsibilities,
       requiredSkills,
       preferredSkills,
-      vacancies,
-      shortlistMultiplier,
       status,
     }),
   });

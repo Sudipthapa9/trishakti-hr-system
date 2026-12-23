@@ -116,8 +116,6 @@ const jobs = specifications.map(
         )
         .join("\n"),
       closingDate: "2026-12-31",
-      vacancies: index === 3 ? 2 : 1,
-      shortlistMultiplier: 5,
       requiredSkills: skills.map((name, n) => ({ name, weight: 5 - n })),
       preferredSkills: preferred.map((name) => ({ name, weight: 2 })),
     }),
@@ -201,8 +199,8 @@ async function main() {
     ]);
     for (const job of jobs) {
       const result = await client.query(
-        `INSERT INTO public.jobs(id,title,department,location,employment_type,description,status,closing_date,responsibilities,required_skills,preferred_skills,vacancies,shortlist_multiplier)
-        VALUES($1,$2,$3,$4,$5,$6,'Open',$7,$8,$9,$10,$11,$12) ON CONFLICT(id) DO NOTHING RETURNING id`,
+        `INSERT INTO public.jobs(id,title,department,location,employment_type,description,status,closing_date,responsibilities,required_skills,preferred_skills)
+        VALUES($1,$2,$3,$4,$5,$6,'Open',$7,$8,$9,$10) ON CONFLICT(id) DO NOTHING RETURNING id`,
         [
           job.id,
           job.title,
@@ -214,8 +212,6 @@ async function main() {
           job.responsibilities,
           JSON.stringify(job.requiredSkills),
           JSON.stringify(job.preferredSkills),
-          job.vacancies,
-          job.shortlistMultiplier,
         ],
       );
       inserted.jobs += result.rowCount;
