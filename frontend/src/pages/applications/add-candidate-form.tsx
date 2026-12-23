@@ -17,7 +17,7 @@ export function AddCandidateForm({
 }: {
   jobId: string;
   jobTitle: string;
-  onCreated: () => void;
+  onCreated: (notification?: string) => void;
   onCancel: () => void;
   onBusyChange: (busy: boolean) => void;
 }) {
@@ -47,9 +47,11 @@ export function AddCandidateForm({
     setSaving(true);
     onBusyChange(true);
     setError("");
+    let notification: string | undefined;
     let created = false;
     try {
-      await addInternalApplication(data);
+      const result = await addInternalApplication(data);
+      notification = result.notification;
       created = true;
     } catch (error) {
       setError(
@@ -62,7 +64,7 @@ export function AddCandidateForm({
       setSaving(false);
       onBusyChange(false);
     }
-    if (created) onCreated();
+    if (created) onCreated(notification);
   }
 
   return (
@@ -89,7 +91,10 @@ export function AddCandidateForm({
                 id="pipeline-full-name"
                 name="fullName"
                 autoComplete="name"
+                minLength={2}
                 maxLength={200}
+                pattern={"[\\p{L}\\p{M}][\\p{L}\\p{M} .'-]*"}
+                title="Use letters, spaces, apostrophes, periods or hyphens."
                 required
               />
             </FormField>
@@ -109,10 +114,14 @@ export function AddCandidateForm({
                 name="phone"
                 type="tel"
                 autoComplete="tel"
-                minLength={5}
-                maxLength={50}
+                inputMode="numeric"
+                minLength={10}
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title="Enter exactly 10 digits."
                 required
               />
+              <small>Enter exactly 10 digits, without spaces or a country code.</small>
             </FormField>
             <FormField htmlFor="pipeline-resume" label="CV / Resume">
               <FileUploadField
