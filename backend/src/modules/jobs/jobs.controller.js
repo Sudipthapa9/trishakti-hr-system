@@ -61,6 +61,7 @@ async function getPublicJobs(req, res, next) {
         employment_type AS "employmentType", description, status,
         to_char(closing_date, 'YYYY-MM-DD') AS "closingDate", responsibilities
       FROM public.jobs WHERE status = 'Open'
+        AND (closing_date IS NULL OR closing_date >= (now() AT TIME ZONE 'Asia/Kathmandu')::date)
       ORDER BY created_at DESC
     `);
     res.json({ jobs: result.rows });
@@ -80,6 +81,16 @@ async function updateJob(req, res, next) {
     vacancies, shortlistMultiplier,
   } = req.body;
   try {
+    if (status === "Open" && closingDate === undefined) {
+      const current = await pool.query(
+        "SELECT closing_date < (now() AT TIME ZONE 'Asia/Kathmandu')::date AS expired FROM public.jobs WHERE id = $1",
+        [req.params.id],
+      );
+      if (current.rows[0]?.expired) {
+        res.locals.fields = { closingDate: "Choose today or a future date." };
+        return res.sendStatus(422);
+      }
+    }
     const result = await pool.query(`
       UPDATE public.jobs SET
         title = COALESCE($1, title),

@@ -32,6 +32,18 @@ test("job creation accepts Draft/Open, preserves validation, and rejects Archive
   assert.equal(updateJobSchema.safeParse({ status: "Archived" }).success, true);
 });
 
+test("job closing dates reject the past and accept today or later", () => {
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+  for (const closingDate of [today, "2999-01-01", ""]) {
+    assert.equal(createJobSchema.safeParse({ ...fields, closingDate }).success, true);
+    assert.equal(updateJobSchema.safeParse({ closingDate }).success, true);
+  }
+  assert.equal(createJobSchema.safeParse({ ...fields, closingDate: "2000-01-01" }).success, false);
+  assert.equal(updateJobSchema.safeParse({ closingDate: "2000-01-01" }).success, false);
+});
+
 test("creation saves the requested status in one insert, defaulting older clients to Draft", async () => {
   const originalQuery = pool.query;
   try {

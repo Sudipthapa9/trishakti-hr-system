@@ -32,6 +32,7 @@ const departments = [
   "Technology",
 ];
 const employmentTypes = ["Full-Time", "Part-Time", "Contract", "Internship"];
+const todayInNepal = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 // Manage one weighted skill list through parent callbacks, rejecting empty and duplicate additions.
 function SkillEditor({
@@ -147,6 +148,11 @@ export function NewJobPage({
         ? "publish"
         : "draft";
     const d = new FormData(e.currentTarget);
+    const closingDate = String(d.get("closingDate") ?? "");
+    if (closingDate && closingDate < todayInNepal()) {
+      setSubmitError("Closing date cannot be in the past.");
+      return;
+    }
     busy.current = true;
     setSubmitAction(action);
     setIsSubmitting(true);
@@ -158,7 +164,7 @@ export function NewJobPage({
         location: String(d.get("location") ?? "").trim(),
         employmentType: String(d.get("employmentType") ?? ""),
         description: String(d.get("description") ?? ""),
-        closingDate: String(d.get("closingDate") ?? ""),
+        closingDate,
         responsibilities: String(d.get("responsibilities") ?? ""),
         requiredSkills: required,
         preferredSkills: preferred,
@@ -270,6 +276,7 @@ export function NewJobPage({
                     name="closingDate"
                     defaultValue={initialJob?.closingDate ?? ""}
                     id="job-closing"
+                    min={todayInNepal()}
                   />
                 </FormField>
               </div>

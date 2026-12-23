@@ -1,4 +1,9 @@
 const { z } = require("zod");
+const todayInNepal = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const closingDateSchema = z.union([z.string().date(), z.literal("")]).refine(
+  (date) => !date || date >= todayInNepal(),
+  { message: "Closing date cannot be in the past." },
+);
 
 const skillsSchema = z.array(z.object({
   name: z.string().trim().min(1).max(100),
@@ -16,7 +21,7 @@ const createJobSchema = z.object({
   employmentType: z.string().trim().min(1).max(100),
   description: z.string().trim().min(1).max(10000),
   status: z.enum(["Draft", "Open"]).optional(),
-  closingDate: z.union([z.string().date(), z.literal("")]).optional(),
+  closingDate: closingDateSchema.optional(),
   responsibilities: z.string().trim().max(10000).optional(),
   requiredSkills: skillsSchema.optional(),
   preferredSkills: skillsSchema.optional(),
