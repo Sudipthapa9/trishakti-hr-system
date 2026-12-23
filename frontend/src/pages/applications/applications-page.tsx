@@ -214,9 +214,13 @@ export function ApplicationsPage() {
           </NativeSelect>
           {addJob && <AddCandidateForm key={addJob.id} jobId={addJob.id} jobTitle={addJob.title}
             onBusyChange={setAdding} onCancel={() => setShowAddForm(false)}
-            onCreated={() => {
+            onCreated={(notification) => {
               setShowAddForm(false);
-              setAddNotice("Candidate application added.");
+              setAddNotice(notification === "Accepted"
+                ? "Candidate added. Acknowledgement email submitted to Brevo."
+                : notification === "Skipped"
+                  ? "Candidate added. Demo address: email skipped."
+                  : "Candidate added. Check acknowledgement delivery in Communication History.");
               if (searchTimer.current) clearTimeout(searchTimer.current);
               setSearch("");
               updateQuery({ jobId: addJob.id, stage: "", q: "", page: 1, revision: query.revision + 1 });

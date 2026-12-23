@@ -17,7 +17,7 @@ export function AddCandidateForm({
 }: {
   jobId: string;
   jobTitle: string;
-  onCreated: () => void;
+  onCreated: (notification?: string) => void;
   onCancel: () => void;
   onBusyChange: (busy: boolean) => void;
 }) {
@@ -47,9 +47,11 @@ export function AddCandidateForm({
     setSaving(true);
     onBusyChange(true);
     setError("");
+    let notification: string | undefined;
     let created = false;
     try {
-      await addInternalApplication(data);
+      const result = await addInternalApplication(data);
+      notification = result.notification;
       created = true;
     } catch (error) {
       setError(
@@ -62,7 +64,7 @@ export function AddCandidateForm({
       setSaving(false);
       onBusyChange(false);
     }
-    if (created) onCreated();
+    if (created) onCreated(notification);
   }
 
   return (
