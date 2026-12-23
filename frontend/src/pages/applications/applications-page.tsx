@@ -1,11 +1,10 @@
-import { ApplicationStageControl } from "../candidates/application-stage-control";
 import { useSearchParams } from "react-router-dom";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight,
   FileText,
   Inbox,
+  Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -18,14 +17,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
 import { usePrivateDownload } from "@/hooks/use-private-download";
+import { usePrivatePreview } from "@/hooks/use-private-preview";
+import { PrivateDocumentPreview } from "@/components/shared/data-display/private-document-preview";
 import { useWorkspace } from "@/data/workspace-context";
 import { applicationStages } from "@/data/application-stages";
 import {
@@ -34,8 +28,8 @@ import {
   type ApplicationRecord,
 } from "@/data/applications-api";
 import { hrRequest } from "@/data/hr-api";
-import { ApplicationDetails } from "./application-details";
 import { ApplicationsTable } from "./applications-table";
+import { AddCandidateForm } from "./add-candidate-form";
 import "./applications-page.css";
 
 export function ApplicationsPage() {
@@ -50,6 +44,7 @@ export function ApplicationsPage() {
     revision: 0,
   });
   const [search, setSearch] = useState("");
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,9 +60,23 @@ export function ApplicationsPage() {
     clearError: clearDownloadError,
   } = usePrivateDownload();
   const [selected, setSelected] = useState<ApplicationRecord | null>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
-  const searchInput = useRef<HTMLInputElement>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addJobId, setAddJobId] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [addNotice, setAddNotice] = useState("");
+  const [eligibilityTime, setEligibilityTime] = useState(Date.now);
+  const documentPreview = usePrivatePreview();
   const filtered = Boolean(query.jobId || query.stage || query.q || query.applicationId);
+  const openJobs = jobs.filter((job) => job.status === "Open" &&
+    (!job.closingDate || Date.parse(job.closingDate + "T23:59:59.999+05:45") >= eligibilityTime));
+  const addJob = openJobs.find((job) => job.id === addJobId);
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+  }, []);
+  useEffect(() => {
+    const timer = window.setInterval(() => setEligibilityTime(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const screenMissing = useCallback(async (records: ApplicationRecord[]) => {
     if (autoScreenBusy.current) return;
     const jobIds = [...new Set(records
@@ -133,12 +142,9 @@ export function ApplicationsPage() {
     }));
   }
   function clearFilters() {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
     setSearch("");
     updateQuery({ page: 1, jobId: "", stage: "", q: "", applicationId: "" });
-  }
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    updateQuery({ q: search.trim(), page: 1 });
   }
   async function download(application: ApplicationRecord) {
     if (!application.hasResume) return;
@@ -147,26 +153,29 @@ export function ApplicationsPage() {
       name: application.resumeName || "resume",
     }));
   }
+  function preview(application: ApplicationRecord) {
+    if (!application.hasResume) return;
+    void documentPreview.open(application.resumeName || "resume.pdf", async (signal, text) => {
+      if (text) {
+        const result = await hrRequest("applications/" + encodeURIComponent(application.id) + "/resume?preview=text", { signal });
+        return result.text as string;
+      }
+      return downloadApplicationResume(application.id, signal);
+    });
+  }
   function view(application: ApplicationRecord) {
-    const active = document.activeElement;
-    lastFocus.current =
-      active instanceof HTMLElement && active !== document.body ? active : null;
     clearDownloadError();
-    setSelected(application);
+    if (selected?.id === application.id) {
+      setSelected(null);
+      if (query.applicationId) {
+        setParams(query.jobId ? { job: query.jobId } : {}, { replace: true });
+        updateQuery({ applicationId: "", page: 1 });
+      }
+    } else {
+      setSelected(application);
+    }
   }
   return (
-    <Sheet
-      open={selected !== null}
-      onOpenChange={(open) => {
-        if (!open) {
-          setSelected(null);
-          if (query.applicationId) {
-            setParams(query.jobId ? { job: query.jobId } : {}, { replace: true });
-            updateQuery({ applicationId: "", page: 1 });
-          }
-        }
-      }}
-    >
       <div className="page-applications page-stack">
         <PageHeader
           className="applications-heading"
@@ -184,25 +193,52 @@ export function ApplicationsPage() {
                 <RotateCcw aria-hidden="true" />
                 Reload
               </Button>
-              <Button asChild size="sm">
-                <Link to={"/recruitment/pipeline?" + params}>
-                  Candidate Pipeline <ArrowUpRight aria-hidden="true" />
-                </Link>
+              <Button size="sm" disabled={jobsLoading || Boolean(jobsError) || !openJobs.length || adding}
+                aria-expanded={showAddForm} aria-controls="add-candidate-panel"
+                onClick={() => {
+                  setAddJobId(openJobs.some((job) => job.id === query.jobId) ? query.jobId : openJobs[0].id);
+                  setShowAddForm((current) => !current);
+                  setAddNotice("");
+                }}>
+                <Plus aria-hidden="true" /> Add candidate
               </Button>
             </>
           }
         />
-        <form className="applications-filters" onSubmit={submitSearch}>
+        {addNotice && <FeedbackMessage role="status">{addNotice}</FeedbackMessage>}
+        {showAddForm && <div className="application-add-candidate">
+          <Label htmlFor="add-candidate-job">Job</Label>
+          <NativeSelect id="add-candidate-job" value={addJobId} disabled={adding}
+            onChange={(event) => setAddJobId(event.target.value)}>
+            {openJobs.map((job) => <option key={job.id} value={job.id}>{job.title}</option>)}
+          </NativeSelect>
+          {addJob && <AddCandidateForm key={addJob.id} jobId={addJob.id} jobTitle={addJob.title}
+            onBusyChange={setAdding} onCancel={() => setShowAddForm(false)}
+            onCreated={() => {
+              setShowAddForm(false);
+              setAddNotice("Candidate application added.");
+              if (searchTimer.current) clearTimeout(searchTimer.current);
+              setSearch("");
+              updateQuery({ jobId: addJob.id, stage: "", q: "", page: 1, revision: query.revision + 1 });
+            }} />}
+        </div>}
+        <div className="applications-filters">
           <div className="applications-search">
             <Label className="sr-only" htmlFor="applications-search">
               Search applicants or positions
             </Label>
             <Search aria-hidden="true" />
             <Input
-              ref={searchInput}
               id="applications-search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setSearch(value);
+                if (searchTimer.current) clearTimeout(searchTimer.current);
+                searchTimer.current = setTimeout(() => {
+                  updateQuery({ q: value.trim(), page: 1 });
+                }, 300);
+              }}
               placeholder="Search name, email or position..."
               maxLength={200}
             />
@@ -235,28 +271,14 @@ export function ApplicationsPage() {
               }
             >
               <option value="">All stages</option>
-              {applicationStages.map((stage) => (
+              {applicationStages.filter((stage) => stage !== "Hired").map((stage) => (
                 <option key={stage} value={stage}>
                   {stage === "Review" ? "Applied" : stage}
                 </option>
               ))}
             </NativeSelect>
           </div>
-          <Button type="submit" size="sm">
-            <Search aria-hidden="true" />
-            Search
-          </Button>
-          {filtered && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={clearFilters}
-            >
-              Clear
-            </Button>
-          )}
-        </form>
+        </div>
         {jobsError && (
           <FeedbackMessage role="alert">
             Job filter unavailable: {jobsError}
@@ -339,7 +361,13 @@ export function ApplicationsPage() {
               applications={applications}
               downloadId={downloadId}
               onDownload={(application) => void download(application)}
+              onPreview={preview}
               onView={view}
+              selectedId={selected?.id ?? null}
+              onStageSaved={(application, stage) => {
+                setApplications((rows) => rows.map((row) => row.id === application.id ? { ...row, stage } : row));
+                setSelected((current) => current?.id === application.id ? { ...current, stage } : current);
+              }}
             />
           )}
           <footer>
@@ -360,57 +388,9 @@ export function ApplicationsPage() {
           </footer>
         </section>
         <p className="applications-privacy-note">
-          CVs are private. Open an application to review it and choose the next
-          step.
+          CVs are private. Open an application to review its details and choose the next step.
         </p>
+        <PrivateDocumentPreview {...documentPreview} onClose={documentPreview.close} />
       </div>
-      <SheetContent
-        className="applications-detail-sheet"
-        onCloseAutoFocus={(event) => {
-          const trigger = lastFocus.current;
-          const target =
-            trigger?.isConnected && !trigger.matches(":disabled")
-              ? trigger
-              : searchInput.current;
-          if (target?.isConnected) {
-            event.preventDefault();
-            target.focus();
-          }
-        }}
-      >
-        <SheetHeader>
-          <SheetTitle>Application Details</SheetTitle>
-          <SheetDescription>
-            Review the submitted information and private CV.
-          </SheetDescription>
-        </SheetHeader>
-        {selected && (
-          <>
-            <Button asChild variant="outline" className="w-fit">
-              <Link to={`/communication?application=${encodeURIComponent(selected.id)}&template=acknowledgement`}>Acknowledge applicant</Link>
-            </Button>
-            <ApplicationStageControl
-              key={selected.id}
-              id={selected.id}
-              stage={selected.stage}
-              onSaved={(stage) => {
-                setSelected({ ...selected, stage });
-                setApplications((rows) =>
-                  rows.map((row) =>
-                    row.id === selected.id ? { ...row, stage } : row,
-                  ),
-                );
-              }}
-            />
-            <ApplicationDetails
-              application={selected}
-              downloadId={downloadId}
-              downloadError={downloadError}
-              onDownload={(application) => void download(application)}
-            />
-          </>
-        )}
-      </SheetContent>
-    </Sheet>
   );
 }

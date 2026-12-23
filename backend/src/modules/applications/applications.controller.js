@@ -170,6 +170,7 @@ async function listApplications(req, res, next) {
       FROM public.applications a
 JOIN public.jobs j ON j.id = a.job_id
 WHERE ($2::uuid IS NULL OR a.job_id = $2::uuid)
+  AND a.stage <> 'Hired'
   AND ($3::text IS NULL OR a.stage = $3::text)
   AND ($4::text IS NULL OR strpos(lower(a.full_name), lower($4::text)) > 0
     OR strpos(lower(a.email), lower($4::text)) > 0
@@ -214,6 +215,10 @@ async function downloadResume(req, res, next) {
     const file = result.rows[0];
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
+    if (req.query.preview === "text" && /\.docx$/i.test(file.resume_original_name)) {
+      const { readDocxText } = require("../documents/docx-preview");
+      return res.json({ name: file.resume_original_name, text: await readDocxText(file.content) });
+    }
     res.attachment(file.resume_original_name);
     res.type(file.resume_media_type);
     res.send(file.content);

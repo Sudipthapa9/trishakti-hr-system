@@ -21,6 +21,7 @@ test("interview date and status filters run before pagination and reject invalid
   try {
     pool.query = async (sql, values) => {
       assert.match(sql, /ANY\(\$3::text\[\]\)/);
+      assert.ok(sql.indexOf("a.stage <> 'Hired'") < sql.indexOf("LIMIT 21"));
       assert.ok(sql.indexOf("ANY") < sql.indexOf("LIMIT 21"));
       assert.deepEqual(values, ["2026-11-16", 20, ["Scheduled", "Completed"]]);
       return { rows: Array.from({ length: 21 }, (_, id) => ({ id })) };

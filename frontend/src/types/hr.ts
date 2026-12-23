@@ -18,7 +18,5 @@ export type Job = {
   responsibilities?: string;
   requiredSkills?: { name: string; weight: number }[];
   preferredSkills?: { name: string; weight: number }[];
-  vacancies?: number;
-  shortlistMultiplier?: number;
   previousStatus?: Exclude<JobStatus, "Archived">;
 };

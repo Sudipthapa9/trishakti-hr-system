@@ -1,4 +1,5 @@
-import { Eye, Download, FileText } from "lucide-react";
+import { Fragment } from "react";
+import { Pencil, Download, FileText } from "lucide-react";
 import { Person } from "@/components/shared/data-display/person";
 import { StatusBadge } from "@/components/shared/data-display/status-badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ import {
 } from "@/components/ui/table";
 import type { ApplicationRecord } from "@/data/applications-api";
 import { ScreeningScore } from "@/components/shared/data-display/screening-score";
+import type { ApplicationStage } from "@/data/application-stages";
+import { ApplicationDetails } from "./application-details";
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -22,12 +25,18 @@ export function ApplicationsTable({
   applications,
   downloadId,
   onDownload,
+  onPreview,
   onView,
+  onStageSaved,
+  selectedId,
 }: {
   applications: ApplicationRecord[];
   downloadId: string | null;
   onDownload: (record: ApplicationRecord) => void;
+  onPreview: (record: ApplicationRecord) => void;
   onView: (record: ApplicationRecord) => void;
+  onStageSaved: (record: ApplicationRecord, stage: ApplicationStage) => void;
+  selectedId: string | null;
 }) {
   return (
     <Table aria-label="Submitted job applications">
@@ -44,7 +53,8 @@ export function ApplicationsTable({
       </TableHeader>
       <TableBody>
         {applications.map((record) => (
-          <TableRow key={record.id}>
+          <Fragment key={record.id}>
+          <TableRow>
             <TableCell>
               <button
                 type="button"
@@ -73,7 +83,10 @@ export function ApplicationsTable({
               <small className="application-timezone">Nepal time</small>
             </TableCell>
             <TableCell>
-              <span
+              <button
+                type="button"
+                disabled={!record.hasResume}
+                onClick={() => onPreview(record)}
                 className={
                   "application-resume-label " +
                   (record.hasResume ? "has-resume" : "")
@@ -81,8 +94,8 @@ export function ApplicationsTable({
                 title={record.resumeName || undefined}
               >
                 <FileText aria-hidden="true" />
-                {record.hasResume ? "CV attached" : "Not provided"}
-              </span>
+                {record.hasResume ? "View CV" : "Not provided"}
+              </button>
             </TableCell>
             <TableCell>
               <div className="application-row-actions">
@@ -97,16 +110,24 @@ export function ApplicationsTable({
                   <Download aria-hidden="true" />
                 </Button>
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => onView(record)}
+                  aria-expanded={selectedId === record.id}
+                  aria-label={"Open application details for " + record.fullName}
+                  title="Application details"
                 >
-                  <Eye aria-hidden="true" />
-                  View
+                  <Pencil aria-hidden="true" />
                 </Button>
               </div>
             </TableCell>
           </TableRow>
+          {selectedId === record.id && <TableRow className="application-expanded-row">
+            <TableCell colSpan={7}>
+              <ApplicationDetails application={record} onStageSaved={(stage) => onStageSaved(record, stage)} />
+            </TableCell>
+          </TableRow>}
+          </Fragment>
         ))}
       </TableBody>
     </Table>

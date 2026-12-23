@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Job, JobStatus } from "@/types/hr";
 const pageSize = 8;
+const todayInNepal = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const isExpired = (job: Job, today: string) => job.status === "Open" && Boolean(job.closingDate) && job.closingDate < today;
 const tableHeadings = [
   "Job Title",
   "Department",
@@ -67,6 +69,7 @@ export function JobsPage({
   const [status, setStatus] = useState("All Statuses");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const today = todayInNepal();
   const filtered = useMemo(
     () =>
       jobs.filter(
@@ -75,9 +78,10 @@ export function JobsPage({
             .toLowerCase()
             .includes(search.toLowerCase()) &&
           (department === "All Departments" || j.department === department) &&
-          (status === "All Statuses" || j.status === status),
+          (status === "All Statuses" ||
+            (status === "Expired" ? isExpired(j, today) : j.status === status && !isExpired(j, today))),
       ),
-    [jobs, search, department, status],
+    [jobs, search, department, status, today],
   );
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
   return (
@@ -137,6 +141,7 @@ export function JobsPage({
           >
             <option>All Statuses</option>
             <option value="Open">Active</option>
+            <option value="Expired">Expired</option>
             <option value="Draft">Saved</option>
             <option value="Archived">Closed</option>
           </NativeSelect>
@@ -166,8 +171,10 @@ export function JobsPage({
                     <TableCell>{j.department}</TableCell>
                     <TableCell>{j.location}</TableCell>
                     <TableCell>
-                      <StatusBadge domain="job" status={j.status}>
-                        {j.status === "Open"
+                      <StatusBadge domain="job" status={isExpired(j, today) ? "Archived" : j.status}>
+                        {isExpired(j, today)
+                          ? "Expired"
+                          : j.status === "Open"
                           ? "Active"
                           : j.status === "Archived"
                             ? "Closed"
@@ -211,6 +218,7 @@ export function JobsPage({
                               <Button
                                 type="button"
                                 size="sm"
+                                disabled={Boolean(j.closingDate && j.closingDate < today)}
                                 onClick={() =>
                                   void runAction(() =>
                                     onStatusChange(j.id, "Open"),

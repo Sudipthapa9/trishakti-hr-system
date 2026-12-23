@@ -12,7 +12,7 @@ export function HireButton({ offer }: { offer: OfferRecord }) {
   if (offer.employeeId)
     return (
       <Button asChild>
-        <Link to={"/employees/" + offer.employeeId}>View employee</Link>
+        <Link to="/employees">View employees</Link>
       </Button>
     );
   async function hire() {
@@ -21,11 +21,11 @@ export function HireButton({ offer }: { offer: OfferRecord }) {
     setBusy(true);
     setError("");
     try {
-      const result = await hrRequest("offers/" + offer.id + "/hire", {
+      await hrRequest("offers/" + offer.id + "/hire", {
         method: "POST",
         body: JSON.stringify({ expectedVersion: offer.version }),
       });
-      navigate("/employees/" + result.employeeId);
+      navigate("/employees");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not confirm hire.");
     } finally {

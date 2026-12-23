@@ -21,11 +21,6 @@ const NewJobPage = lazy(() =>
     default: m.NewJobPage,
   })),
 );
-const CandidatesPage = lazy(() =>
-  import("@/pages/candidates/candidates-page").then((m) => ({
-    default: m.CandidatesPage,
-  })),
-);
 const ScreeningRankingPage = lazy(() =>
   import("@/pages/screening/screening-ranking-page").then((m) => ({
     default: m.ScreeningRankingPage,
@@ -64,10 +59,6 @@ export function NewJobRoute() {
 }
 
 // Read the required workspace values and pass them to the corresponding page component.
-export function CandidatesRoute() {
-  return <CandidatesPage />;
-}
-
 // Read the required workspace values and pass them to the corresponding page component.
 export function ScreeningRankingRoute() {
   return <ScreeningRankingPage />;

@@ -37,3 +37,8 @@ export async function downloadApplicationResume(
     true,
   );
 }
+export function addInternalApplication(data: FormData): Promise<{
+  application: { reference: string; candidateName: string; jobId: string };
+}> {
+  return hrRequest("applications/internal", { method: "POST", body: data });
+}

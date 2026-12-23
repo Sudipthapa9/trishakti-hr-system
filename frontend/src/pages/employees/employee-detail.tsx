@@ -1,14 +1,11 @@
 import { Tabs } from "radix-ui";
 import { DetailHeader } from "@/components/Layout/detail-header";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import {
-  ArrowRight,
   Download,
   Pencil,
   UserRound,
   HeartPulse,
-  History,
   RotateCcw,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -79,7 +76,7 @@ export function EmployeeDetail({
             aria-expanded={editing}
             aria-controls="employee-editor-panel"
             onClick={() => {
-              setTab("History");
+              setTab("Overview");
               setEditing((current) => !current);
             }}
           >
@@ -93,7 +90,7 @@ export function EmployeeDetail({
           aria-label="Employee details"
           className="flex flex-wrap gap-1 rounded-xl border bg-white p-2 print:hidden"
         >
-          {["Overview", "Documents", "Employment", "History"].map((tab) => (
+          {["Overview", "Documents"].map((tab) => (
             <Tabs.Trigger
               disabled={busy || editing}
               className="rounded-lg px-4 py-2 text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
@@ -168,42 +165,8 @@ export function EmployeeDetail({
         <Tabs.Content value="Documents">
           <EmployeeDocuments employeeId={employee.id} title="Documents" />
         </Tabs.Content>
-        <Tabs.Content value="Employment">
-          <section className="employee-journey">
-            <h2>
-              <History aria-hidden="true" /> Recruitment Journey
-            </h2>
-            <p>
-              View the source candidate profile and accepted offer linked to
-              this employee record.
-            </p>
-            <Button asChild size="sm">
-              <Link to={"/candidates/" + employee.candidateId}>
-                Source Candidate Profile <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            {employee.offerId && (
-              <Link
-                className="employee-offer-link"
-                to={"/offers/" + employee.offerId}
-              >
-                View accepted offer
-              </Link>
-            )}
-          </section>
-          <p className="employee-created-note">
-            Created from the accepted offer and application on{" "}
-            {new Date(employee.createdAt).toLocaleString("en-GB", {
-              timeZone: "Asia/Kathmandu",
-            })}{" "}
-            (Nepal). The joining date is recorded separately.
-          </p>
-        </Tabs.Content>
-        <Tabs.Content
-          value="History"
-          forceMount
-          className={editing ? "" : "data-[state=inactive]:hidden"}
-        >
+      </Tabs.Root>
+        {editing && (
           <EmployeeEditor
             key={employee.version}
             employee={employee}
@@ -215,8 +178,7 @@ export function EmployeeDetail({
               onSaved(record);
             }}
           />
-        </Tabs.Content>
-      </Tabs.Root>
+        )}
     </>
   );
 }

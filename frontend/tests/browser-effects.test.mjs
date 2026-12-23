@@ -145,12 +145,8 @@ test("leaving before the response finishes prevents saving the file", async (t) 
   assert.deepEqual(events, []);
 });
 
-test("print visibility selectors only apply when their export page is rendered", () => {
+test("offer print visibility selectors only apply when its page is rendered", () => {
   for (const [file, scope] of [
-    [
-      "employees/employee-record-page.css",
-      ".page-employees-employee-record-page",
-    ],
     [
       "offers/offer-generation-page.css",
       ".page-recruitment-offer-generation-page",

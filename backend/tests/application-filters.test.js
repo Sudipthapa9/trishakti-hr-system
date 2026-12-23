@@ -25,6 +25,7 @@ test("application search and stage combine with the job filter before paging", a
   try {
     pool.query = async (sql, values) => {
       assert.ok(sql.indexOf("a.stage = $3") < sql.indexOf("LIMIT 21"));
+      assert.ok(sql.indexOf("a.stage <> 'Hired'") < sql.indexOf("LIMIT 21"));
       assert.ok(sql.indexOf("strpos(lower(a.email)") < sql.indexOf("LIMIT 21"));
       assert.ok(sql.includes("strpos(lower(j.title)"));
       assert.deepEqual(values, [20, jobId, "Shortlisted", "100%_ HR"]);

@@ -10,7 +10,6 @@ export function RecruitmentLayout() {
         {[
           ["/recruitment/screening", "Screening"],
           ["/recruitment", "Applicants"],
-          ["/recruitment/pipeline", "Pipeline"],
         ].map(([to, label]) => (
           <NavLink
             key={to}

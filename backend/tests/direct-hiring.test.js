@@ -170,9 +170,12 @@ test("direct hire requires a completed interview, delivery and acceptance, and i
     offer,
   );
   assert.equal(
-    (await call(offers.listOffers, offer, {}, { status: "Accepted" })).data
-      .offers[0].employeeId,
+    (await call(offers.getOffer, offer)).data.offer.employeeId,
     result.data.employeeId,
+  );
+  assert.deepEqual(
+    (await call(offers.listOffers, offer, {}, { status: "Accepted" })).data.offers,
+    [],
   );
   assert.equal(
     (await call(documents.list, result.data.employeeId)).data.documents.length,

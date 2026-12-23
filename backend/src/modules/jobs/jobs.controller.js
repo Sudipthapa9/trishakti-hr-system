@@ -7,8 +7,7 @@ const jobColumns = `
   id, title, department, location, employment_type AS "employmentType",
   description, status, to_char(closing_date, 'YYYY-MM-DD') AS "closingDate",
   responsibilities, required_skills AS "requiredSkills",
-  preferred_skills AS "preferredSkills", vacancies,
-  shortlist_multiplier AS "shortlistMultiplier",
+  preferred_skills AS "preferredSkills",
   (SELECT count(*)::int FROM public.applications a WHERE a.job_id = jobs.id) AS applicants
 `;
 
@@ -30,23 +29,21 @@ async function createJob(req, res, next) {
     title, department, location, employmentType, description,
     closingDate = "", responsibilities = "",
     requiredSkills = [], preferredSkills = [],
-    vacancies = 1, shortlistMultiplier = 5,
     status = "Draft",
   } = req.body;
   try {
     const result = await pool.query(`
       INSERT INTO public.jobs (
         title, department, location, employment_type, description, status,
-        closing_date, responsibilities, required_skills, preferred_skills,
-        vacancies, shortlist_multiplier
+        closing_date, responsibilities, required_skills, preferred_skills
       )
-      VALUES ($1, $2, $3, $4, $5, $12, $6, $7, $8::jsonb, $9::jsonb, $10, $11)
+      VALUES ($1, $2, $3, $4, $5, $10, $6, $7, $8::jsonb, $9::jsonb)
       RETURNING ${jobColumns}
     `, [
       title, department, location, employmentType, description,
       closingDate || null, responsibilities,
       JSON.stringify(requiredSkills), JSON.stringify(preferredSkills),
-      vacancies, shortlistMultiplier, status,
+      status,
     ]);
     res.status(201).json({ job: result.rows[0] });
   } catch (error) {
@@ -61,6 +58,7 @@ async function getPublicJobs(req, res, next) {
         employment_type AS "employmentType", description, status,
         to_char(closing_date, 'YYYY-MM-DD') AS "closingDate", responsibilities
       FROM public.jobs WHERE status = 'Open'
+        AND (closing_date IS NULL OR closing_date >= (now() AT TIME ZONE 'Asia/Kathmandu')::date)
       ORDER BY created_at DESC
     `);
     res.json({ jobs: result.rows });
@@ -77,9 +75,18 @@ async function updateJob(req, res, next) {
   const {
     title, department, location, employmentType, description, status,
     closingDate, responsibilities, requiredSkills, preferredSkills,
-    vacancies, shortlistMultiplier,
   } = req.body;
   try {
+    if (status === "Open" && closingDate === undefined) {
+      const current = await pool.query(
+        "SELECT closing_date < (now() AT TIME ZONE 'Asia/Kathmandu')::date AS expired FROM public.jobs WHERE id = $1",
+        [req.params.id],
+      );
+      if (current.rows[0]?.expired) {
+        res.locals.fields = { closingDate: "Choose today or a future date." };
+        return res.sendStatus(422);
+      }
+    }
     const result = await pool.query(`
       UPDATE public.jobs SET
         title = COALESCE($1, title),
@@ -92,17 +99,15 @@ async function updateJob(req, res, next) {
         responsibilities = COALESCE($9, responsibilities),
         required_skills = COALESCE($10::jsonb, required_skills),
         preferred_skills = COALESCE($11::jsonb, preferred_skills),
-        vacancies = COALESCE($12, vacancies),
-        shortlist_multiplier = COALESCE($13, shortlist_multiplier),
         updated_at = now()
-      WHERE id = $14
+      WHERE id = $12
       RETURNING ${jobColumns}
     `, [
       title, department, location, employmentType, description, status,
       closingDate !== undefined, closingDate || null, responsibilities,
       requiredSkills === undefined ? null : JSON.stringify(requiredSkills),
       preferredSkills === undefined ? null : JSON.stringify(preferredSkills),
-      vacancies, shortlistMultiplier, req.params.id,
+      req.params.id,
     ]);
     if (!result.rows.length) return res.status(404).json({ error: "Job not found" });
     res.json({ job: result.rows[0] });

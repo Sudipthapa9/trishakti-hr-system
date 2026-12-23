@@ -26,7 +26,7 @@ router.get("/:jobId", authenticate, requireRole("hr","hr-head"), async (req,res)
        a.screened_at IS NOT NULL AND a.screening_job_updated_at IS DISTINCT FROM j.updated_at AS "screeningStale"
      FROM public.applications a JOIN public.jobs j ON j.id=a.job_id
        LEFT JOIN public.application_resumes r ON r.application_id=a.id
-     WHERE a.job_id=$1 ORDER BY a.created_at,a.id LIMIT 101`,[id]);
+     WHERE a.job_id=$1 AND a.stage <> 'Hired' ORDER BY a.created_at,a.id LIMIT 101`,[id]);
   if (rows.length > 100) return res.status(422).json({reason:"batch_limit"});
   const ranked = rows.filter(row => row.score !== null).sort((a,b) => b.score-a.score);
   const manual = rows.filter(row => row.screenedAt && row.score === null)
@@ -41,7 +41,7 @@ router.post("/:jobId", authenticate, requireRole("hr","hr-head"), async (req,res
   if (!z.string().uuid().safeParse(id).success) return res.status(400).json({error:"Invalid job."});
   const {rows:[job]} = await db.query(
     `SELECT title,description,responsibilities,required_skills,preferred_skills,updated_at,
-       (SELECT count(*)::int FROM public.applications WHERE job_id=$1) AS "totalApplications"
+       (SELECT count(*)::int FROM public.applications WHERE job_id=$1 AND stage <> 'Hired') AS "totalApplications"
      FROM public.jobs WHERE id=$1`, [id]);
   if (!job) return res.status(404).json({error:"Job not found."});
   const skills = [...job.required_skills,...job.preferred_skills].map(skill => skill.name);
@@ -51,7 +51,7 @@ router.post("/:jobId", authenticate, requireRole("hr","hr-head"), async (req,res
     `SELECT a.id, a.stage, a.full_name AS "fullName", a.candidate_id AS "candidateId",
        a.resume_original_name AS "resumeName", r.application_id IS NOT NULL AS "hasResume"
      FROM public.applications a LEFT JOIN public.application_resumes r ON r.application_id=a.id
-     WHERE a.job_id=$1 ORDER BY a.created_at,a.id LIMIT 101`, [id]);
+     WHERE a.job_id=$1 AND a.stage <> 'Hired' ORDER BY a.created_at,a.id LIMIT 101`, [id]);
   if (rows.length > 100) return res.status(422).json({reason: "batch_limit"});
   const candidates = [];
   const manual = [];

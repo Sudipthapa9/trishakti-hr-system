@@ -5,10 +5,13 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 def make_vectorizer() -> TfidfVectorizer:
-    # Each batch learns its own vocabulary. Keep the original sklearn defaults.
+    # Each batch learns its own vocabulary with stop-word removal, bigrams,
+    # and sublinear term frequency scaling to reduce noise from repeated words.
     return TfidfVectorizer(
         lowercase=True,
-        ngram_range=(1, 1),  # Individual words
+        stop_words="english",
+        ngram_range=(1, 2),  # Individual words and two-word phrases
+        sublinear_tf=True,   # Dampen repeated keyword stuffing (1 + log(tf))
         use_idf=True,        # Downweight words shared across documents
         norm="l2",           # Scale each nonzero vector to unit length
     )
