@@ -138,7 +138,10 @@ export function JobDetailsPage() {
                   >
                     <Input
                       name="fullName"
+                      minLength={2}
                       maxLength={200}
+                      pattern={"[\\p{L}\\p{M}][\\p{L}\\p{M} .'-]*"}
+                      title="Use letters, spaces, apostrophes, periods or hyphens."
                       id="fullName"
                       autoComplete="name"
                       required
@@ -172,12 +175,16 @@ export function JobDetailsPage() {
                     <Input
                       type="tel"
                       name="phone"
-                      minLength={5}
-                      maxLength={50}
+                      inputMode="numeric"
+                      minLength={10}
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      title="Enter exactly 10 digits."
                       id="phone"
                       autoComplete="tel"
                       required
                     />
+                    <small>Enter exactly 10 digits, without spaces or a country code.</small>
                   </FormField>
                   <FormField
                     htmlFor="resume"

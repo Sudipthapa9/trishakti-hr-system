@@ -35,7 +35,7 @@ test("application submission, retries, private CVs and rollback", {
   }
   function form(jobId, requestId, overrides = {}) {
     const data = new FormData();
-    const fields = { jobId, requestId, fullName: "Verification Person", email, phone: "+977 0000000000", coverLetter: "Verification", ...overrides };
+    const fields = { jobId, requestId, fullName: "Verification Person", email, phone: "9800000000", coverLetter: "Verification", ...overrides };
     for (const [name, value] of Object.entries(fields)) data.set(name, value);
     data.set("resume", new Blob([pdf], { type: "application/pdf" }), "resume.pdf");
     return data;
