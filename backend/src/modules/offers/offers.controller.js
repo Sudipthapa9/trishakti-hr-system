@@ -28,7 +28,7 @@ async function listOffers(req, res, next) {
     const result = await pool.query(`
       SELECT ${details} FROM public.offers o
       JOIN public.applications a ON a.id=o.application_id JOIN public.jobs j ON j.id=a.job_id
-      WHERE ($2::text IS NULL OR o.status=$2)
+      WHERE a.stage <> 'Hired' AND ($2::text IS NULL OR o.status=$2)
       ORDER BY o.created_at DESC, o.id DESC LIMIT 21 OFFSET $1
     `, [(page.data - 1) * 20,status.data ?? null]);
     res.json({ offers: result.rows.slice(0, 20), hasMore: result.rows.length > 20 });

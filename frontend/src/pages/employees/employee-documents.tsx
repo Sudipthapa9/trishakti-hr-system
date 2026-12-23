@@ -7,6 +7,8 @@ import { PaginationControls } from "@/components/shared/navigation/pagination-co
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { usePrivateDownload } from "@/hooks/use-private-download";
+import { usePrivatePreview } from "@/hooks/use-private-preview";
+import { PrivateDocumentPreview } from "@/components/shared/data-display/private-document-preview";
 import { hrRequest } from "@/data/hr-api";
 type Document = { id: string; name: string; size: number; createdAt: string };
 export function EmployeeDocuments({
@@ -30,6 +32,7 @@ export function EmployeeDocuments({
     download: downloadFile,
     clearError: clearDownloadError,
   } = usePrivateDownload();
+  const preview = usePrivatePreview();
   const isBusy = saving || downloadId !== null;
   const busy = useRef(false);
   const uploadId = useRef(crypto.randomUUID());
@@ -93,6 +96,12 @@ export function EmployeeDocuments({
       )) as Blob,
       name: document.name,
     }));
+  }
+  function openDocument(document: Document) {
+    void preview.open(document.name, async (signal, text) => {
+      const result = await hrRequest(base + "/" + document.id + (text ? "?preview=text" : ""), { signal }, !text);
+      return text ? (result.text as string) : (result as Blob);
+    });
   }
   return (
     <section className="employee-documents">
@@ -161,6 +170,7 @@ export function EmployeeDocuments({
                 key={document.id}
                 name={document.name}
                 metadata={Math.ceil(document.size / 1024) + " KB"}
+                onOpen={() => openDocument(document)}
                 action={
                   <Button
                     variant="outline"
@@ -199,6 +209,7 @@ export function EmployeeDocuments({
           </Button>
         </div>
       </div>
+      <PrivateDocumentPreview {...preview} onClose={preview.close} />
     </section>
   );
 }

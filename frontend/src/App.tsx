@@ -11,7 +11,6 @@ import {
   JobsRoute,
   NewJobRoute,
   EditJobRoute,
-  CandidatesRoute,
   ScreeningRankingRoute,
   CommunicationRoute,
   OfferGenerationRoute,
@@ -67,11 +66,6 @@ const CareersLayout = lazy(() =>
 const CareersPage = lazy(() =>
   import("@/pages/public/careers-page").then((m) => ({
     default: m.CareersPage,
-  })),
-);
-const CandidateDetailPage = lazy(() =>
-  import("@/pages/candidates/candidate-detail-page").then((m) => ({
-    default: m.CandidateDetailPage,
   })),
 );
 const ApplicationsPage = lazy(() =>
@@ -136,7 +130,7 @@ export default function App() {
               <Route path="/jobs" element={<JobsRoute />} />
               <Route path="/recruitment" element={<RecruitmentLayout />}>
                 <Route index element={<ApplicationsPage />} />
-                <Route path="pipeline" element={<CandidatesRoute />} />
+                <Route path="pipeline" element={<Navigate to="/recruitment" replace />} />
                 <Route path="screening" element={<ScreeningRankingRoute />} />
               </Route>
               <Route
@@ -147,11 +141,11 @@ export default function App() {
               <Route path="/jobs/:jobId/edit" element={<EditJobRoute />} />
               <Route
                 path="/candidates"
-                element={<Navigate to="/recruitment/pipeline" replace />}
+                element={<Navigate to="/recruitment" replace />}
               />
               <Route
                 path="/candidates/:candidateId"
-                element={<CandidateDetailPage />}
+                element={<Navigate to="/recruitment" replace />}
               />
               <Route
                 path="/screening"

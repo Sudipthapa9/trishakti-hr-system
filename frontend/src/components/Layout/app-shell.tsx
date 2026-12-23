@@ -64,9 +64,7 @@ export function AppShell({
     ? "Communication Hub"
     : pathname.startsWith("/recruitment")
       ? "Recruitment"
-      : pathname.startsWith("/candidates")
-        ? "Candidate Pipeline"
-        : pathname.startsWith("/offers")
+      : pathname.startsWith("/offers")
           ? "Offers"
           : "Trikshati Poly Packs";
   return (
@@ -196,7 +194,6 @@ function WorkspaceNavigation({
             asChild
             isActive={
               pathname === to ||
-              (to === "/recruitment" && pathname.startsWith("/candidates/")) ||
               (to !== "/dashboard" && pathname.startsWith(to + "/"))
             }
             tooltip={label}

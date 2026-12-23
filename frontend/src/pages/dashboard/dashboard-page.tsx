@@ -251,7 +251,7 @@ export function DashboardPage() {
                                 .map((a) => (
                                   <TableRow key={a.id}>
                                     <TableCell>
-                                      <Link to={"/candidates/" + a.candidateId}>
+                                      <Link to={"/recruitment?application=" + encodeURIComponent(a.id)}>
                                         <Person name={a.name} />
                                       </Link>
                                     </TableCell>

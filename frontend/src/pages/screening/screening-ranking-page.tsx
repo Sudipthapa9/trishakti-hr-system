@@ -14,7 +14,8 @@ import {
   downloadApplicationResume,
   type ApplicationRecord,
 } from "@/data/applications-api";
-import { usePrivateDownload } from "@/hooks/use-private-download";
+import { usePrivatePreview } from "@/hooks/use-private-preview";
+import { PrivateDocumentPreview } from "@/components/shared/data-display/private-document-preview";
 
 type Entry = Pick<
   ApplicationRecord,
@@ -37,7 +38,7 @@ export function ScreeningRankingPage() {
   const [loadedJob, setLoadedJob] = useState("");
   const autoAttempted = useRef(new Set<string>());
   const current = useRef<AbortController | null>(null);
-  const files = usePrivateDownload();
+  const preview = usePrivatePreview();
   const selectedJob = jobs.find((job) => job.id === jobId);
   const loadingSaved = Boolean(jobId && loadedJob !== jobId);
   useEffect(() => () => current.current?.abort(), []);
@@ -76,7 +77,6 @@ export function ScreeningRankingPage() {
     current.current = controller;
     setBusy(true);
     setError("");
-    files.clearError();
     try {
       const data = await hrRequest("screening/" + encodeURIComponent(jobId), {
         method: "POST",
@@ -118,7 +118,6 @@ export function ScreeningRankingPage() {
                 );
                 setResults(null);
                 setError("");
-                files.clearError();
               }}
             >
               <option value="">
@@ -146,9 +145,9 @@ export function ScreeningRankingPage() {
           move to Screening; later decisions stay as they are. Review each CV before acting.
         </p>
       </section>
-      {(error || jobsError || files.error) && (
+      {(error || jobsError) && (
         <p role="alert" className="text-destructive">
-          {error || jobsError || files.error}
+          {error || jobsError}
         </p>
       )}
       {loadingSaved && <p role="status">Loading saved screening results…</p>}
@@ -221,15 +220,17 @@ export function ScreeningRankingPage() {
               {row.hasResume && (
                 <Button
                   variant="outline" size="sm"
-                  disabled={!!files.downloadId}
                   onClick={() =>
-                    files.download(row.id, async (signal) => ({
-                      blob: await downloadApplicationResume(row.id, signal),
-                      name: row.resumeName || "resume",
-                    }))
+                    void preview.open(row.resumeName || "resume.pdf", async (signal, text) => {
+                      if (text) {
+                        const result = await hrRequest("applications/" + encodeURIComponent(row.id) + "/resume?preview=text", { signal });
+                        return result.text as string;
+                      }
+                      return downloadApplicationResume(row.id, signal);
+                    })
                   }
                 >
-                  <FileText className="size-4" aria-hidden="true" /> CV
+                  <FileText className="size-4" aria-hidden="true" /> View CV
                 </Button>
               )}
               </div>
@@ -238,6 +239,7 @@ export function ScreeningRankingPage() {
           </div>
         </section>
       )}
+      <PrivateDocumentPreview {...preview} onClose={preview.close} />
     </div>
   );
 }

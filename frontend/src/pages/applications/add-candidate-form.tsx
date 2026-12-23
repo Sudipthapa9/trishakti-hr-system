@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/shared/forms/form-field";
 import { FileUploadField } from "@/components/shared/forms/file-upload-field";
 import { FeedbackMessage } from "@/components/shared/feedback/feedback-message";
-import { addPipelineCandidate } from "@/data/candidate-pipeline-api";
+import { addInternalApplication } from "@/data/applications-api";
 
 export function AddCandidateForm({
   jobId,
@@ -49,7 +49,7 @@ export function AddCandidateForm({
     setError("");
     let created = false;
     try {
-      await addPipelineCandidate(data);
+      await addInternalApplication(data);
       created = true;
     } catch (error) {
       setError(

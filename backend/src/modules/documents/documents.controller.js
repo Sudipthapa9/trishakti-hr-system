@@ -84,6 +84,10 @@ async function download(req, res, next) {
       return res.status(404).json({ error: "Document not found." });
     const file = result.rows[0];
     res.set("X-Content-Type-Options", "nosniff");
+    if (req.query.preview === "text" && /\.docx$/i.test(file.original_name)) {
+      const { readDocxText } = require("./docx-preview");
+      return res.json({ name: file.original_name, text: await readDocxText(file.content) });
+    }
     res.attachment(file.original_name);
     res.type(file.media_type);
     res.send(file.content);

@@ -183,8 +183,7 @@
   gap: 20px;
   min-width: 0;
 }
-.employee-personal h2,
-.employee-journey h2 {
+.employee-personal h2 {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -244,68 +243,9 @@
   min-width: 0;
   max-width: 100%;
 }
-.employee-journey {
-  position: relative;
-  padding: 22px;
-  overflow: hidden;
-  border-radius: 9px;
-  background: var(--color-action-primary);
-  color: white;
-}
-.employee-journey h2 svg {
-  width: 17px;
-  height: 17px;
-}
-.employee-journey p {
-  margin-top: 12px;
-  color: var(--color-control-border);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.employee-journey [data-slot="button"] {
-  position: relative;
-  z-index: 1;
-  max-width: 100%;
-  height: auto;
-  min-height: 28px;
-  margin-top: 18px;
-  padding: 8px;
-  background: var(--color-bg-canvas);
-  color: var(--color-action-primary);
-  white-space: normal;
-  font-size: 11px;
-}
-.employee-offer-link {
-  position: relative;
-  z-index: 1;
-  display: block;
-  margin-top: 14px;
-  color: var(--color-action-soft);
-  font-size: 11px;
-  text-decoration: underline;
-}
-.employee-journey::after {
-  position: absolute;
-  right: -25px;
-  bottom: -30px;
-  width: 130px;
-  height: 130px;
-  border: 24px solid #ffffff08;
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
-}
-.employee-created-note {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  line-height: 1.6;
-}
 .employee-editor h2 {
   font-size: 15px;
   font-weight: 600;
-}
-.employee-editor > .flex {
-  margin-top: 12px;
 }
 .employee-editor label {
   display: grid;
@@ -318,13 +258,6 @@
 .employee-editor form fieldset > p {
   grid-column: 1 / -1;
   color: var(--color-text-secondary);
-  font-size: 12px;
-}
-.employee-editor article {
-  padding: 14px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 6px;
-  overflow-wrap: anywhere;
   font-size: 12px;
 }
 @media (max-width: 1100px) {

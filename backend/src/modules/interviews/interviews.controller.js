@@ -22,6 +22,7 @@ async function list(req, res, next) {
     const result = await pool.query(
       `SELECT ${columns} ${joins}
       WHERE ($1::date IS NULL OR (i.starts_at AT TIME ZONE 'Asia/Kathmandu')::date=$1::date)
+      AND a.stage <> 'Hired'
       AND ($3::text[] IS NULL OR i.status = ANY($3::text[]))
       ORDER BY i.starts_at DESC,i.id DESC LIMIT 21 OFFSET $2`,
       [
