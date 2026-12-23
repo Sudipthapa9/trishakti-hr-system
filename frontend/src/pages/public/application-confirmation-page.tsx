@@ -13,6 +13,7 @@ export function ApplicationConfirmationPage() {
     reference?: string;
     candidateName?: string;
     jobTitle?: string;
+    notification?: string;
   } | null;
   if (!details?.reference) {
     return (
@@ -43,6 +44,9 @@ export function ApplicationConfirmationPage() {
               successfully received your application and our HR team will review
               it shortly.
             </p>
+            {details.notification === "Accepted" && <p>We also submitted an acknowledgement email to your address.</p>}
+            {details.notification === "Failed" && <p>Your application is saved. The acknowledgement email could not be sent; keep your reference below.</p>}
+            {details.notification === "Unknown" && <p>Your application is saved. Email delivery is being checked; keep your reference below.</p>}
             {details?.reference ? (
               <small className="confirmation-reference">
                 Application reference: {details.reference}

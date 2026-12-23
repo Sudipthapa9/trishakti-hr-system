@@ -7,6 +7,7 @@ const {
   applicationStageSchema,
 } = require("./applications.schema");
 const { validateResume } = require("./resume-validation");
+const { queueApplicationNotice, sendApplicationNotice } = require("./application-notifications");
 
 async function submitApplication(req, res, next) {
   const parsed = applicationSchema.safeParse(req.body);
@@ -115,10 +116,14 @@ async function submitApplication(req, res, next) {
     `,
       [requestId, req.file.buffer],
     );
+    const noticeId = await queueApplicationNotice(client, {
+      id: requestId, fullName, email, jobTitle: job.rows[0].title,
+    }, "acknowledgement");
     await client.query("COMMIT");
+    const notification = await sendApplicationNotice(noticeId);
     return res
       .status(201)
-      .json({ application: { ...receipt, jobTitle: job.rows[0].title } });
+      .json({ application: { ...receipt, jobTitle: job.rows[0].title }, notification });
   } catch (error) {
     await client.query("ROLLBACK");
     if (error.code === "23505") {
@@ -236,30 +241,52 @@ async function updateApplicationStage(req, res, next) {
   const allowed = stage === "Shortlisted" ? ["Review","Screening"] :
     ["Rejected","Withdrawn"].includes(stage) ? ["Review","Screening","Shortlisted","Interview"] : [];
   if (!allowed.includes(expectedStage)) return res.status(409).json({reason:"invalid_transition"});
+  const client = await pool.connect();
   try {
-    const result = await pool.query(
+    await client.query("BEGIN");
+    const result = await client.query(
       `
       UPDATE public.applications SET stage = $1, updated_at = now()
-      WHERE id = $2 AND (stage = $3 OR stage = $1)
+      WHERE id = $2 AND stage = $3
         AND NOT EXISTS (SELECT 1 FROM public.interviews WHERE application_id=$2 AND status='Scheduled')
         AND NOT EXISTS (SELECT 1 FROM public.offers WHERE application_id=$2 AND send_status IN ('Sending','Unknown','Accepted'))
       RETURNING id, stage, updated_at AS "updatedAt"
     `,
       [stage, req.params.id, expectedStage],
     );
-    if (result.rows.length) return res.json({ application: result.rows[0] });
-    const existing = await pool.query(
+    if (result.rows.length) {
+      let noticeId = null;
+      if (stage === "Shortlisted" || stage === "Rejected") {
+        const target = await client.query(`
+          SELECT a.id, a.full_name AS "fullName", a.email, j.title AS "jobTitle"
+          FROM public.applications a JOIN public.jobs j ON j.id = a.job_id
+          WHERE a.id = $1
+        `, [req.params.id]);
+        noticeId = await queueApplicationNotice(client, target.rows[0],
+          stage === "Shortlisted" ? "shortlisted" : "rejected");
+      }
+      await client.query("COMMIT");
+      const notification = await sendApplicationNotice(noticeId);
+      return res.json({ application: result.rows[0], notification });
+    }
+    const existing = await client.query(
       "SELECT stage FROM public.applications WHERE id = $1",
       [req.params.id],
     );
+    await client.query("ROLLBACK");
     if (!existing.rows.length)
       return res.status(404).json({ error: "Application not found." });
+    if (existing.rows[0].stage === stage)
+      return res.json({ application: { id: req.params.id, stage }, notification: "Already recorded" });
     return res.status(409).json({
       reason: "stage_changed",
       currentStage: existing.rows[0].stage,
     });
   } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
     next(error);
+  } finally {
+    client.release();
   }
 }
 

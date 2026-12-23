@@ -63,7 +63,7 @@ export function JobDetailsPage() {
       );
       const body = await readData(response);
       navigate("/careers/" + jobId + "/application/confirmation", {
-        state: body.application,
+        state: { ...body.application, notification: body.notification },
       });
     } catch (error) {
       setError(
