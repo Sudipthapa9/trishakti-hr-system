@@ -218,13 +218,21 @@ export function InterviewsPage() {
     setNotice("");
     try {
       if (["Passed", "Rejected", "Another interview"].includes(action)) {
-        await hrRequest(`interviews/${record.id}/decision`, {
+        const result = await hrRequest(`interviews/${record.id}/decision`, {
           method: "POST",
           body: JSON.stringify({ expectedVersion: record.version, decision: action }),
         });
         setLoading(true);
         setRevision((v) => v + 1);
-        setNotice("Interview decision saved.");
+        if (action === "Another interview") {
+          setNotice("Interview decision saved. You can schedule another interview.");
+        } else if (result.notification === "Accepted") {
+          setNotice("Interview decision saved. Result email submitted to Brevo; check Recent History for delivery.");
+        } else if (result.notification === "Skipped") {
+          setNotice("Interview decision saved. This demo address cannot receive a result email.");
+        } else {
+          setError("Interview decision saved, but the result email was not submitted. Check Recent History before retrying.");
+        }
       } else {
         const result = await hrRequest(`interviews/${record.id}/status`, {
           method: "POST",

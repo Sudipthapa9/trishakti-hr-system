@@ -29,7 +29,7 @@ async function claimMessage(id, expectedVersion, allowOffer) {
   finally { if(client) client.release(); }
 }
 
-async function deliverMessage(id, expectedVersion, allowOffer = false) {
+async function deliverMessage(id, expectedVersion, allowOffer = false, attachment) {
   const {rows:[recipient]} = await pool.query(
     "SELECT recipient_email,status FROM public.communications WHERE id=$1",[id]);
   if (recipient && ["Draft","Failed"].includes(recipient.status) &&
@@ -53,6 +53,7 @@ async function deliverMessage(id, expectedVersion, allowOffer = false) {
     providerId = await brevo.sendTransactionalEmail({
       email: claimed.recipientEmail, name: claimed.recipientName,
       subject: claimed.subject, body: claimed.body,
+      ...(attachment ? { attachment } : {}),
     });
   } catch (error) {
     const status = error instanceof brevo.BrevoSendError ? error.deliveryStatus : "Unknown";

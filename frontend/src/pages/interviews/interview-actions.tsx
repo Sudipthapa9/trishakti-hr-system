@@ -86,10 +86,10 @@ export function InterviewActions({
         {record.status === "Completed" && !record.decision && (
           <div className="interview-decision-actions">
             <p className="interview-action-help">Interview complete. Record the candidate decision:</p>
-            <ConfirmAction title="Pass this candidate?" description="This makes the candidate eligible for an offer." action="Pass interview" onConfirm={() => void action(record, "Passed")}>
+            <ConfirmAction title="Pass this candidate?" description="This makes the candidate eligible for an offer and emails them that HR will follow up with the formal offer." action="Pass interview" onConfirm={() => void action(record, "Passed")}>
               <Button disabled={saving}>Pass interview</Button>
             </ConfirmAction>
-            <ConfirmAction title="Reject this candidate?" description="This closes the application after the interview." action="Reject candidate" onConfirm={() => void action(record, "Rejected")}>
+            <ConfirmAction title="Reject this candidate?" description="This closes the application after the interview and emails them the result." action="Reject candidate" onConfirm={() => void action(record, "Rejected")}>
               <Button disabled={saving} variant="outline">Reject candidate</Button>
             </ConfirmAction>
             <ConfirmAction title="Schedule another interview?" description="This returns the application to the scheduling list." action="Continue" onConfirm={() => void action(record, "Another interview")}>

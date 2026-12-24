@@ -78,7 +78,7 @@ class BrevoSendError extends Error {
   }
 }
 
-async function sendTransactionalEmail({ email, name, subject, body, resetLink, actionLink, actionLabel }) {
+async function sendTransactionalEmail({ email, name, subject, body, resetLink, actionLink, actionLabel, attachment }) {
   const parsed = configSchema.safeParse(process.env);
   if (!parsed.success) throw new BrevoSendError("Email sender settings are incomplete.", "Failed");
   const config = parsed.data;
@@ -98,6 +98,7 @@ async function sendTransactionalEmail({ email, name, subject, body, resetLink, a
           ? '<p><a href="' + encodeURI(actionLink || resetLink) + '">' + (actionLink ? "Review account request" : "Reset my password") + '</a></p>'
           : "") + "</body></html>",
         ...((actionLink || resetLink) ? { textContent: body + "\n\n" + (actionLabel || "Open link") + ": " + (actionLink || resetLink) } : {}),
+        ...(attachment ? { attachment: [{ name: attachment.name, content: attachment.content.toString("base64") }] } : {}),
       }),
       signal: AbortSignal.timeout(15000),
       redirect: "error",

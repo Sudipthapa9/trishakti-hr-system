@@ -15,6 +15,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.3",
     "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "yauzl": "^3.4.0",

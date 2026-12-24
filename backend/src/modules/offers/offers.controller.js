@@ -2,6 +2,7 @@ const { z } = require("zod");
 const { randomUUID } = require("node:crypto");
 const { deliverMessage } = require("../communications/communications.delivery");
 const pool = require("../../config/db");
+const { renderOfferPdf } = require("./offer-pdf");
 
 const columns = `o.id, o.application_id AS "applicationId", o.position, o.currency,
   o.annual_salary::text AS "annualSalary", o.sign_on_bonus::text AS "signOnBonus",
@@ -59,6 +60,18 @@ async function getOffer(req, res, next) {
     const offer = await readOffer(req.params.id);
     if (!offer) return res.status(404).json({ error: "Offer not found." });
     res.json({ offer });
+  } catch (error) { next(error); }
+}
+
+async function getOfferPdf(req, res, next) {
+  try {
+    const offer = await readOffer(req.params.id);
+    if (!offer) return res.status(404).json({ error: "Offer not found." });
+    const pdf = await renderOfferPdf(offer);
+    res.type("application/pdf");
+    res.set("Content-Disposition", `inline; filename="offer-${offer.id}.pdf"`);
+    res.set("X-Content-Type-Options", "nosniff");
+    res.send(pdf);
   } catch (error) { next(error); }
 }
 
@@ -121,6 +134,7 @@ async function sendOffer(req, res, next) {
   const client = await pool.connect();
   let messageId;
   let messageVersion;
+  let pdfAttachment;
   try {
     await client.query("BEGIN");
     const result = await client.query(`
@@ -160,6 +174,10 @@ async function sendOffer(req, res, next) {
       await client.query("ROLLBACK");
       return res.status(409).json({ reason: "offer_expired" });
     }
+    pdfAttachment = {
+      name: `offer-${offer.id}.pdf`,
+      content: await renderOfferPdf(offer),
+    };
     const body = [
       "Dear " + offer.candidateName + ",",
       "Trikshati Poly Packs offers you the position of " + offer.position + ".",
@@ -169,7 +187,7 @@ async function sendOffer(req, res, next) {
       "Offer expiry: " + offer.expiryDate,
       "Benefits:\n" + (offer.benefits || "No benefits specified."),
       "Reference: TSH-OFFER-" + offer.id,
-      "Please contact our HR team to discuss this offer.",
+      "Your formal offer is attached as a PDF. Please review it, sign the candidate acceptance section if you accept, and return the signed copy to the HR team by the offer expiry date. Contact HR if you have any questions.",
       "Trikshati HR",
     ].join("\n\n");
     if (body.includes("{{")) {
@@ -208,7 +226,7 @@ async function sendOffer(req, res, next) {
   }
 
   try {
-    const outcome = await deliverMessage(messageId, messageVersion, true);
+    const outcome = await deliverMessage(messageId, messageVersion, true, pdfAttachment);
     const state = outcome.body.message?.status ?? "Unknown";
     await pool.query(`
       WITH sent AS (UPDATE public.offers SET send_status=$1,
@@ -274,4 +292,4 @@ async function recordOfferResponse(req, res, next) {
   }
 }
 
-module.exports = { listOffers, listReady, getOffer, createOffer, updateOffer, sendOffer, recordOfferResponse };
+module.exports = { listOffers, listReady, getOffer, getOfferPdf, createOffer, updateOffer, sendOffer, recordOfferResponse };

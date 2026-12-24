@@ -38,13 +38,21 @@ export function OfferPreview({
           <Eye aria-hidden="true" />
           {dirty ? "Document Preview / Unsaved" : "Document Preview"}
         </h2>
-        <Button
-          variant="outline"
-          disabled={isSaving}
-          onClick={() => window.print()}
-        >
-          <Printer aria-hidden="true" /> Generate PDF
-        </Button>
+        {saved && !dirty ? (
+          <Button asChild variant="outline">
+            <a
+              href={`${(import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "")}/api/offers/${saved.id}/pdf`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Printer aria-hidden="true" /> View PDF
+            </a>
+          </Button>
+        ) : (
+          <Button variant="outline" disabled={isSaving} onClick={() => window.print()}>
+            <Printer aria-hidden="true" /> Print preview
+          </Button>
+        )}
       </header>
       <article className="offer-paper">
         <div className="offer-letterhead">

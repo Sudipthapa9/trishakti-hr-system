@@ -18,6 +18,7 @@ router.param("id", (req, res, next, id) => {
 router.get("/", handlers.listOffers);
 router.get("/ready", handlers.listReady);
 router.get("/:id", handlers.getOffer);
+router.get("/:id/pdf", handlers.getOfferPdf);
 router.post("/", validate(createOfferSchema), handlers.createOffer);
 router.patch("/:id", validate(updateOfferSchema), handlers.updateOffer);
 router.post("/:id/send", validate(sendSchema), handlers.sendOffer);

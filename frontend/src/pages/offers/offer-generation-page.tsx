@@ -156,6 +156,8 @@ function OfferEditor({
       ([name, value]) => value !== saved[name as keyof OfferFields],
     );
   function change(name: keyof OfferFields, value: string) {
+    if ((name === "annualSalary" || name === "signOnBonus") &&
+      !/^\d{0,12}(?:\.\d{0,2})?$/.test(value)) return;
     setFields((current) => ({ ...current, [name]: value }));
     if (!saved) id.current = crypto.randomUUID();
     setNotice("");
@@ -165,6 +167,10 @@ function OfferEditor({
     if (lock.current || !editable) return;
     if (!applicationId) {
       setError("Select an application.");
+      return;
+    }
+    if (Number(fields.annualSalary) <= 0) {
+      setError("Annual base salary must be greater than zero.");
       return;
     }
     if (fields.expiryDate > fields.joiningDate) {
