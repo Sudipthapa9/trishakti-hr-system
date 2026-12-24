@@ -1,5 +1,6 @@
 const { z } = require("zod");
 const pool = require("../../config/db");
+const { queueApplicationNotice, sendApplicationNotice } = require("../applications/application-notifications");
 const columns = `i.id, i.application_id AS "applicationId", i.starts_at AS "startsAt", i.ends_at AS "endsAt",
   i.interviewer,i.meeting_url AS "meetingUrl",i.location,i.notes,i.status,i.decision,i.version,
   a.full_name AS "candidateName",a.email,j.title AS "jobTitle"`;
@@ -39,7 +40,7 @@ async function list(req, res, next) {
     next(error);
   }
 }
-async function get(req, res, next) {
+async function get(req, res, next, notification) {
   try {
     const result = await pool.query(
       `SELECT ${columns} ${joins} WHERE i.id=$1`,
@@ -47,7 +48,7 @@ async function get(req, res, next) {
     );
     if (!result.rows.length)
       return res.status(404).json({ error: "Interview not found." });
-    res.json({ interview: result.rows[0] });
+    res.json({ interview: result.rows[0], ...(notification ? { notification } : {}) });
   } catch (error) {
     next(error);
   }
@@ -207,8 +208,10 @@ async function decision(req, res, next) {
   try {
     await client.query("BEGIN");
     const found = await client.query(
-      `SELECT i.application_id, i.status, i.decision, i.version, a.stage
+      `SELECT i.application_id, i.status, i.decision, i.version, a.stage,
+              a.full_name AS "fullName", a.email, j.title AS "jobTitle"
        FROM public.interviews i JOIN public.applications a ON a.id=i.application_id
+       JOIN public.jobs j ON j.id=a.job_id
        WHERE i.id=$1 FOR UPDATE OF i,a`, [req.params.id]);
     const record = found.rows[0];
     if (!record) {
@@ -228,8 +231,16 @@ async function decision(req, res, next) {
       await client.query("UPDATE public.applications SET stage=$1,updated_at=now() WHERE id=$2",
         [req.body.decision === "Rejected" ? "Rejected" : "Shortlisted", record.application_id]);
     }
+    const noticeId = req.body.decision === "Another interview" ? null :
+      await queueApplicationNotice(client, {
+        id: record.application_id,
+        fullName: record.fullName,
+        email: record.email,
+        jobTitle: record.jobTitle,
+      }, req.body.decision === "Passed" ? "interview_passed" : "interview_rejected");
     await client.query("COMMIT");
-    return get(req, res, next);
+    const notification = await sendApplicationNotice(noticeId);
+    return get(req, res, next, notification);
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     next(error);

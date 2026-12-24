@@ -20,10 +20,11 @@ test("direct hire requires a completed interview, delivery and acceptance, and i
   };
   t.mock.method(pool, "query", query);
   t.mock.method(pool, "connect", async () => ({ query, release() {} }));
+  const sentEmails = [];
   t.mock.method(
     require("../src/services/brevo"),
     "sendTransactionalEmail",
-    async () => "test-message",
+    async (message) => { sentEmails.push(message); return "test-message"; },
   );
   const dir = require("node:path").join(__dirname, "../migrations");
   for (const file of fs
@@ -136,8 +137,18 @@ test("direct hire requires a completed interview, delivery and acceptance, and i
     1,
   );
   assert.equal((await call(offers.createOffer, offer, fields)).status, 201);
+  let previewPdf;
+  await offers.getOfferPdf({ params: { id: offer } }, {
+    type(value) { assert.equal(value, "application/pdf"); return this; },
+    set() { return this; },
+    send(value) { previewPdf = value; return this; },
+  }, (error) => { throw error; });
+  assert.equal(previewPdf.subarray(0, 5).toString(), "%PDF-");
   const sent = await call(offers.sendOffer, offer, { expectedVersion: 1 });
   assert.equal(sent.status, 200);
+  const offerEmail = sentEmails.find((message) => message.subject.startsWith("Employment offer"));
+  assert.equal(offerEmail.attachment.name, `offer-${offer}.pdf`);
+  assert.equal(offerEmail.attachment.content.subarray(0, 5).toString(), "%PDF-");
   assert.equal(await stage(), "Offer");
   assert.equal(
     (await call(hire, offer, { expectedVersion: sent.data.offer.version }))

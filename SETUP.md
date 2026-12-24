@@ -16,7 +16,7 @@ scripts/dev.mjs          Local process launcher
 
 ## Run locally
 
-Install Node.js 24 LTS with npm (Node.js 22.13+ remains supported) and Python 3.12–3.14 with pip and venv. Configure backend/.env from backend/.env.example with the existing Supabase PostgreSQL connection and Brevo settings. A new database needs the numbered backend migrations in order. The launcher never runs migrations or imports users.
+Install Node.js 22.13 or later with npm and Python 3.12–3.14 with pip and venv. Configure backend/.env from backend/.env.example with the existing Supabase PostgreSQL connection and Brevo settings. A new database needs the numbered backend migrations in order. The launcher never runs migrations or imports users.
 
 From the project root:
 
@@ -38,7 +38,7 @@ Scheduled workflows run only after the workflow is on the repository's default b
 
 New registrations supply a recovery address. Confirm the address belongs to the staff member before assigning privileges. To update an address, verify identity and run `node scripts/account.js email USERNAME address@example.com` from a private terminal in backend.
 
-Run `npm run email:check` to check Brevo without sending mail. Set FRONTEND_ORIGIN to the exact browser origin users can reach from their email client. The default localhost link only works on the development machine. **Forgot password?** sends a single-use link valid for 20 minutes, with a two-minute cooldown. Saving a password revokes current sessions and outstanding setup codes.
+Run `npm --prefix backend run email:check` from the repository root to check Brevo without sending mail. Set FRONTEND_ORIGIN to the exact browser origin users can reach from their email client. The default localhost link only works on the development machine. **Forgot password?** sends a single-use link valid for 20 minutes, with a two-minute cooldown. Saving a password revokes current sessions and outstanding setup codes.
 
 From a private terminal in backend:
 
@@ -50,7 +50,7 @@ Set FRONTEND_ORIGIN to the exact frontend origin. Use same-site HTTPS and NODE_E
 
 ## Tests
 
-After setup, run `npm test` at the root. Account and role tests use an in-memory PostgreSQL instance with synthetic data. Seven older business integration tests require a dedicated test database and are disabled by default. Do not enable RUN_DATABASE_TESTS against the shared application database.
+After setup, run `npm test` at the root. Account and role tests use an in-memory PostgreSQL instance with synthetic data. Database integration tests requiring a dedicated test database are disabled by default. Do not enable RUN_DATABASE_TESTS against the shared application database.
 
 With the local services running, run `npm run test:screening` from another terminal to exercise the authenticated Express route against the Python service with synthetic PDF, DOCX, blank and missing CVs.
 
@@ -89,7 +89,7 @@ The MVP uses:
 - Vacancy title, description, responsibilities and skill names as the reference text
 - HR review as the final decision step
 
-In **CV Screening**, select a job with a description, responsibilities or skills and click **Run screening**. Each request considers up to 100 applications for a single vacancy. Unreadable or missing files require manual review. Scores are computed on demand without saving extracted text or changing stages. Scores measure word overlap, not hiring probability. Skill weights are not applied.
+In **CV Screening**, select a job with a description, responsibilities or skills. Missing or outdated scores are screened automatically when the view opens; **Rescreen CVs** runs them again. Each request considers up to 100 applications for a single vacancy. Unreadable or missing files require manual review. Scores are saved per application, while extracted CV text is not saved. Screening can move newly applied records to Screening; later HR decisions remain unchanged. Scores measure word overlap, not hiring probability. Skill weights are not applied.
 
 The MVP does not train or call a GPT, BERT, Llama, or other generative model for candidate decisions.
 
@@ -107,6 +107,6 @@ git push origin HEAD
 
 ## Recruitment and direct hiring
 
-Apply migrations through 015 in order, each in a transaction. Keep the historical onboarding migrations. Migration 015 renames the document table, connects existing documents to employees, and leaves old checklist records intact. Deploy the matching API with this migration.
+Apply migrations through 018 in numeric order to a new database. Keep the historical onboarding migrations. Migration 015 connects existing documents to employees; 016 adds account approval; 017 saves screening scores; 018 records interview decisions. Deploy the matching API and database schema together.
 
-Use Recruitment to review applications or run optional screening. Shortlist a candidate, schedule and complete their interview, then prepare and send an offer. Record the candidate's response in Offers. Email provider acceptance alone never creates an employee. HR or HR Head can confirm a recorded acceptance. The hire and application stage update commit together. Employees own new documents directly.
+Use Recruitment to review applications and screening scores. Shortlist a candidate, schedule and complete the interview, then record Passed, Rejected, or Another interview. Passed candidates become eligible for an offer. Review the saved PDF before sending: the candidate email includes that PDF and instructions to sign and return it. Record the candidate's response in Offers. Email provider acceptance alone never creates an employee. HR or HR Head can confirm a recorded acceptance. The hire and application stage update commit together. Employees own new documents directly.

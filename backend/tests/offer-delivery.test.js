@@ -22,6 +22,8 @@ test("offer delivery snapshots, retries and uncertain outcomes", {
     assert.equal(message.email, email);
     assert(message.body.includes("NPR 600000.50"));
     assert(message.body.includes("TSH-OFFER-"));
+    assert.equal(message.attachment.name.endsWith(".pdf"), true);
+    assert.equal(message.attachment.content.subarray(0, 5).toString(), "%PDF-");
     return "offer-verification-id";
   };
   const successfulSend = brevo.sendTransactionalEmail;

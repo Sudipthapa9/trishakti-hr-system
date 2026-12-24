@@ -82,10 +82,10 @@ export function OfferDetailsForm({
         <FormField htmlFor="offer-salary" label="Annual base salary">
           <Input
             id="offer-salary"
-            type="number"
-            min="0.01"
-            max="999999999999.99"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
+            pattern="[0-9]{1,12}(\.[0-9]{1,2})?"
+            maxLength={15}
             required
             value={fields.annualSalary}
             onChange={(event) => change("annualSalary", event.target.value)}
@@ -94,10 +94,10 @@ export function OfferDetailsForm({
         <FormField htmlFor="offer-bonus" label="Sign-on bonus">
           <Input
             id="offer-bonus"
-            type="number"
-            min="0"
-            max="999999999999.99"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
+            pattern="[0-9]{1,12}(\.[0-9]{1,2})?"
+            maxLength={15}
             required
             value={fields.signOnBonus}
             onChange={(event) => change("signOnBonus", event.target.value)}

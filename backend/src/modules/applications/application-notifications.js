@@ -15,6 +15,14 @@ const notices = {
     subject: `Application update — ${job}`,
     body: `Hi ${name},\n\nThank you for your interest in ${job}. We will not be progressing this application at this time.\n\nBest regards,\nTrishakti HR`,
   }),
+  interview_passed: (name, job) => ({
+    subject: `Interview result — ${job}`,
+    body: `Hi ${name},\n\nYou passed your interview for ${job}. Our HR team will contact you with an offer and the next steps. Please wait for the formal offer before making any arrangements.\n\nBest regards,\nTrishakti HR`,
+  }),
+  interview_rejected: (name, job) => ({
+    subject: `Interview result — ${job}`,
+    body: `Hi ${name},\n\nThank you for interviewing for ${job}. After reviewing your interview, we will not be moving forward with your application. We appreciate the time you spent with us.\n\nBest regards,\nTrishakti HR`,
+  }),
 };
 
 function noticeId(applicationId, kind) {
