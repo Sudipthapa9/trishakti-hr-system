@@ -76,7 +76,7 @@ The last command is a review aid, not proof that a value is safe. Inspect every 
 
 ## Current Scope
 
-The MVP focuses on authentication and RBAC, job management, candidate management, CV upload and metadata, TF-IDF plus cosine-similarity screening, job-specific skills, interviews, communication, offer generation, hire confirmation, employee record creation, security, testing, and documentation.
+The MVP focuses on authentication and RBAC, job management, application review, CV upload and metadata, TF-IDF plus cosine-similarity screening, job-specific skills, interviews, communication, offer generation, hire confirmation, employee record creation, security, testing, and documentation. Recruitment is managed through applications; the former standalone candidate profile API and Pipeline page have been removed.
 
 Payroll, attendance, performance management, contract renewal, full offboarding, external job-platform integrations, and advanced analytics remain future enhancements.
 

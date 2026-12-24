@@ -33,7 +33,6 @@ export function CommunicationPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState("");
   const [current, setCurrent] = useState<MessageRecord | null>(null);
   const applicationId = current?.applicationId ?? recipient?.id ?? "";
   const demoRecipient = /\.invalid$/i.test(current?.recipientEmail ?? recipient?.email ?? "");
@@ -158,7 +157,6 @@ export function CommunicationPage() {
     setRecipient(null);
 
     setError(null);
-    setNotice("");
   }
   function open(record: MessageRecord) {
     setConfirmSend(false);
@@ -172,7 +170,6 @@ export function CommunicationPage() {
     setSubject(record.subject);
     setBody(record.body);
     setError(null);
-    setNotice("");
   }
   function chooseTemplate(name: keyof typeof templates, target = recipient) {
     if (!target || busy.current || current) return;
@@ -190,9 +187,9 @@ export function CommunicationPage() {
         .replaceAll("{{job_title}}", target.jobTitle),
     );
   }
-  async function save(send: boolean) {
+  async function sendMessage() {
     if (busy.current) return;
-    if (send && demoRecipient) {
+    if (demoRecipient) {
       setError("Demo email addresses cannot receive messages. Choose a real test recipient.");
       return;
     }
@@ -203,7 +200,6 @@ export function CommunicationPage() {
     busy.current = true;
     setIsSaving(true);
     setError(null);
-    setNotice("");
     try {
       let saved = current;
       // A send retry for a saved immutable record must never create another draft.
@@ -221,8 +217,7 @@ export function CommunicationPage() {
         saved = data.message as MessageRecord;
       } else if (
         saved.subject !== subject.trim() ||
-        saved.body !== body.trim() ||
-        (!send && saved.status === "Failed")
+        saved.body !== body.trim()
       ) {
         const data = await communicationRequest("communications/" + saved.id, {
           method: "PATCH",
@@ -236,20 +231,15 @@ export function CommunicationPage() {
       }
       setCurrent(saved);
       openedId.current = saved.id;
-      if (send) {
-        setCurrent({ ...saved, status: "Sending" });
-        const data = await communicationRequest(
-          "communications/" + saved.id + "/send",
-          {
-            method: "POST",
-            body: JSON.stringify({ expectedVersion: saved.version }),
-          },
-        );
-        setCurrent(data.message);
-        setNotice("");
-      } else {
-        setNotice("Message saved.");
-      }
+      setCurrent({ ...saved, status: "Sending" });
+      const data = await communicationRequest(
+        "communications/" + saved.id + "/send",
+        {
+          method: "POST",
+          body: JSON.stringify({ expectedVersion: saved.version }),
+        },
+      );
+      setCurrent(data.message);
       refresh();
     } catch (error) {
       if (error instanceof CommunicationError && error.record)
@@ -282,7 +272,6 @@ export function CommunicationPage() {
       );
       setMessages((items) => items.map((item) => item.id === record.id ? result.message : item));
       setCurrent((item) => item?.id === record.id ? result.message : item);
-      setNotice("");
       refresh();
     } catch (error) {
       setError(
@@ -306,7 +295,6 @@ export function CommunicationPage() {
           </div>
         )}
         {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
-        {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
         <ConfirmAction
           open={confirmSend}
           onOpenChange={setConfirmSend}
@@ -323,7 +311,7 @@ export function CommunicationPage() {
             </>
           }
           action="Send email"
-          onConfirm={() => void save(true)}
+          onConfirm={() => void sendMessage()}
         />
         <div className="communication-layout">
           <Card asChild className="gap-0 py-0 ring-0">
@@ -481,7 +469,7 @@ export function CommunicationPage() {
                       title="Send interview email?"
                       description={<>Send this saved interview notification to <strong>{current.recipientEmail}</strong>?</>}
                       action="Send email"
-                      onConfirm={() => void save(true)}
+                      onConfirm={() => void sendMessage()}
                     >
                       <Button type="button" className="w-fit" disabled={isSaving || demoRecipient}>
                         Send notification

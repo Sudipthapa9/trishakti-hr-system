@@ -108,7 +108,7 @@ test("register pending accounts and enforce them with local sessions", async t =
     ]) {
       assert.equal((await request(path,body)).status,expected,path);
     }
-    if (!hr) for (const path of ["jobs","applications","candidates","communications","offers",
+    if (!hr) for (const path of ["jobs","applications","communications","offers",
       "employees","interviews","dashboard","employees/"+sub+"/documents"])
       assert.equal((await request(path)).status,403,path);
     if (!hr) assert.equal((await request("offers/"+sub+"/hire",{expectedVersion:1})).status,403);

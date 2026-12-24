@@ -1,7 +1,7 @@
 import { DetailList } from "@/components/shared/data-display/detail-list";
 import type { ApplicationRecord } from "@/data/applications-api";
 import { screeningScoreText } from "@/components/shared/data-display/screening-score-text";
-import { ApplicationStageControl } from "@/pages/candidates/application-stage-control";
+import { ApplicationStageControl } from "./application-stage-control";
 import type { ApplicationStage } from "@/data/application-stages";
 
 export function ApplicationDetails({

@@ -1,4 +1,4 @@
-import { ApplicationStageControl } from "../candidates/application-stage-control";
+import { ApplicationStageControl } from "../applications/application-stage-control";
 import { useSearchParams } from "react-router-dom";
 import { FormField } from "@/components/shared/forms/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
