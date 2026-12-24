@@ -9,7 +9,7 @@ const pool = require("../src/config/db");
 const tables = {
   public: ["application_resumes", "applications", "candidates", "communications",
     "employee_changes", "employee_documents", "employees", "interviews", "jobs",
-    "offer_responses", "offers", "onboarding"],
+    "offer_responses", "offers"],
   tshr_auth: ["accounts", "sessions"],
 };
 const names = Object.entries(tables).flatMap(([schema, list]) =>

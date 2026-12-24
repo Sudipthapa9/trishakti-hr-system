@@ -31,19 +31,17 @@ const restoreOrder = [
   "application_resumes",
   "offers",
   "offer_responses",
-  "onboarding",
   "employees",
   "employee_changes",
   "interviews",
   "communications",
-  "onboarding_documents",
+  "employee_documents",
 ];
 const deleteOrder = [
   "employee_changes",
-  "onboarding_documents",
+  "employee_documents",
   "communications",
   "employees",
-  "onboarding",
   "offer_responses",
   "offers",
   "interviews",
@@ -109,14 +107,10 @@ async function main() {
     ]);
     const offersIds = offers.map((o) => o.id);
     await read("offer_responses", "offer_id=ANY($1::uuid[])", [offersIds]);
-    const onboard = await read("onboarding", "offer_id=ANY($1::uuid[])", [
-      offersIds,
-    ]);
-    const onboardIds = onboard.map((o) => o.id);
     const employees = await read(
       "employees",
-      "application_id=ANY($1::uuid[]) OR onboarding_id=ANY($2::uuid[])",
-      [appsIds, onboardIds],
+      "application_id=ANY($1::uuid[])",
+      [appsIds],
     );
     await read("employee_changes", "employee_id=ANY($1::uuid[])", [
       employees.map((e) => e.id),
@@ -131,8 +125,8 @@ async function main() {
       "application_id=ANY($1::uuid[]) OR offer_id=ANY($2::uuid[]) OR interview_id=ANY($3::uuid[])",
       [appsIds, offersIds, interviews.map((i) => i.id)],
     );
-    await read("onboarding_documents", "onboarding_id=ANY($1::uuid[])", [
-      onboardIds,
+    await read("employee_documents", "employee_id=ANY($1::uuid[])", [
+      employees.map((employee) => employee.id),
     ]);
     const counts = Object.fromEntries(
       restoreOrder.map((t) => [t, data[t].length]),
