@@ -9,7 +9,7 @@ The current screening service compares CV text with a job using TF-IDF and cosin
 You need Node.js 22.13 or later, npm, Python 3.12–3.14 with `pip` and `venv`, and a configured PostgreSQL database. The project runs without Docker.
 
 1. Copy `backend/.env.example` to `backend/.env`. Set `DATABASE_URL` to the PostgreSQL connection string. Add the Brevo settings if you want email delivery.
-2. If this is a new database, apply the numbered SQL files in `backend/migrations/` in order, from `001` through `018`. Startup does not apply migrations or create staff accounts.
+2. If this is a new database, apply the numbered SQL files in `backend/migrations/` in order, from `001` through `019`. Startup does not apply migrations or create staff accounts. Migration `019` removes the unused onboarding schema and retired job settings.
 3. From the repository root, run:
 
    ```sh

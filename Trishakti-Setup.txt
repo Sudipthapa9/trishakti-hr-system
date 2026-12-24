@@ -60,6 +60,11 @@ The project launcher does not run these migrations.
 012_local_auth.sql
 013_password_setup.sql
 014_recovery_email.sql
+015_direct_hiring.sql
+016_account_approval.sql
+017_application_screening_scores.sql
+018_interview_decisions.sql
+019_remove_legacy_onboarding_and_job_settings.sql
 
 If you have an authorized, previously configured development database,
 ask its owner which migrations are already applied. Do not rerun them.

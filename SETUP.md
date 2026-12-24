@@ -107,6 +107,6 @@ git push origin HEAD
 
 ## Recruitment and direct hiring
 
-Apply migrations through 018 in numeric order to a new database. Keep the historical onboarding migrations. Migration 015 connects existing documents to employees; 016 adds account approval; 017 saves screening scores; 018 records interview decisions. Deploy the matching API and database schema together.
+Apply migrations through 019 in numeric order to a new database. Keep the historical onboarding migrations because they establish the schema before migration 019 removes its unused parts. Migration 015 connects existing documents to employees; 016 adds account approval; 017 saves screening scores; 018 records interview decisions; 019 removes unused onboarding structures and retired job fields. Deploy the matching API and database schema together.
 
 Use Recruitment to review applications and screening scores. Shortlist a candidate, schedule and complete the interview, then record Passed, Rejected, or Another interview. Passed candidates become eligible for an offer. Review the saved PDF before sending: the candidate email includes that PDF and instructions to sign and return it. Record the candidate's response in Offers. Email provider acceptance alone never creates an employee. HR or HR Head can confirm a recorded acceptance. The hire and application stage update commit together. Employees own new documents directly.

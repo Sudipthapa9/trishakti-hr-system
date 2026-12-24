@@ -53,12 +53,6 @@ module.exports = async function confirmHire(req, res, next) {
       "UPDATE public.applications SET stage='Hired',updated_at=now() WHERE id=$1",
       [record.application_id],
     );
-    // Link documents from any unfinished legacy checklist without changing its history.
-    await client.query(
-      `UPDATE public.employee_documents d SET employee_id=$1
-      FROM public.onboarding n WHERE n.offer_id=$2 AND n.id=d.onboarding_id AND d.employee_id IS NULL`,
-      [employee.id, req.params.id],
-    );
     await client.query("COMMIT");
     res.status(201).json({ employeeId: employee.id });
   } catch (err) {
