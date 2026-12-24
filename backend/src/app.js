@@ -1,6 +1,5 @@
 const jobsRoutes = require("./modules/jobs/jobs.routes");
 const applicationsRoutes = require("./modules/applications/applications.routes");
-const candidatesRoutes = require("./modules/candidates/candidates.routes");
 const communicationsRoutes = require("./modules/communications/communications.routes");
 const offersRoutes = require("./modules/offers/offers.routes");
 const express = require("express");
@@ -24,7 +23,6 @@ app.use("/api/auth", require("./modules/auth/auth.routes"));
 app.use("/api/jobs", jobsRoutes);
 app.use("/api/screening", require("./modules/screening/screening.routes"));
 app.use("/api/applications", applicationsRoutes);
-app.use("/api/candidates", candidatesRoutes);
 app.use("/api/communications", communicationsRoutes);
 app.use("/api/offers", offersRoutes);
 app.use("/api/employees", require("./modules/employees/employees.routes"));

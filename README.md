@@ -19,6 +19,7 @@ You need Node.js 22.13 or later, npm, Python 3.12–3.14 with `pip` and `venv`, 
 Open <http://localhost:5173/> after the ready message. The launcher starts the React frontend on port 5173, the Express API on port 4000, and the local Python screening service on port 8000. On first run it installs missing dependencies and creates `cv-screening/.venv`. Press Ctrl+C in that terminal to stop them. If a port is already in use, stop the previous project process before starting another one.
 
 See [SETUP.md](SETUP.md) for account administration, environment details, and testing commands.
+For a step-by-step Windows handoff, see [Trishakti-Setup.txt](Trishakti-Setup.txt).
 
 ## How recruitment works
 
@@ -30,6 +31,8 @@ See [SETUP.md](SETUP.md) for account administration, environment details, and te
 6. HR records the candidate's offer response. A recorded acceptance can be confirmed as a hire, creating an employee record. A Brevo acceptance or a screening score alone never hires anyone.
 
 The **Communication** page keeps candidate email history and delivery checks. Brevo accepting a message means it accepted the send request; check delivery history for later delivery or bounce events. Demo addresses ending in `.invalid` do not receive email.
+
+Recruitment uses application records directly. The former standalone candidate profile API and Pipeline page are no longer part of the active workflow. Old database migrations remain in place because existing data may depend on them.
 
 ## Staff access
 

@@ -1,7 +1,7 @@
 const { randomUUID } = require("node:crypto");
 const logger = require("pino")({ base: null });
 
-const modules = new Set("auth jobs screening applications candidates communications offers employees interviews dashboard".split(" "));
+const modules = new Set("auth jobs screening applications communications offers employees interviews dashboard".split(" "));
 const errors = {
   400: ["bad_request", "invalid_request", "Check the request and try again."],
   401: ["authentication_failed", "session_invalid", "Please sign in again."],

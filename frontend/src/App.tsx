@@ -130,7 +130,6 @@ export default function App() {
               <Route path="/jobs" element={<JobsRoute />} />
               <Route path="/recruitment" element={<RecruitmentLayout />}>
                 <Route index element={<ApplicationsPage />} />
-                <Route path="pipeline" element={<Navigate to="/recruitment" replace />} />
                 <Route path="screening" element={<ScreeningRankingRoute />} />
               </Route>
               <Route
@@ -140,20 +139,8 @@ export default function App() {
               <Route path="/jobs/new" element={<NewJobRoute />} />
               <Route path="/jobs/:jobId/edit" element={<EditJobRoute />} />
               <Route
-                path="/candidates"
-                element={<Navigate to="/recruitment" replace />}
-              />
-              <Route
-                path="/candidates/:candidateId"
-                element={<Navigate to="/recruitment" replace />}
-              />
-              <Route
                 path="/screening"
                 element={<Navigate to="/recruitment/screening" replace />}
-              />
-              <Route
-                path="/screening/:candidateId"
-                element={<Navigate to="/screening" replace />}
               />
               <Route path="/interviews" element={<InterviewsPage />} />
               <Route path="/communication" element={<CommunicationRoute />} />
@@ -162,10 +149,6 @@ export default function App() {
               <Route
                 path="/offers/:offerId"
                 element={<OfferGenerationRoute />}
-              />
-              <Route
-                path="/onboarding/*"
-                element={<Navigate to="/employees" replace />}
               />
               <Route path="/employees" element={<EmployeeRecordPage />} />
               <Route
